@@ -1,52 +1,282 @@
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import "./App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
 import axios from "axios";
+import { Button } from "./components/ui/button";
+import { Input } from "./components/ui/input";
+import { Label } from "./components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger `} from "./components/ui/select";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./components/ui/tabs";
+import { Badge } from "./components/ui/badge";
+import { Separator } from "./components/ui/separator";
+import { Loader2, Sparkles, Zap, Palette } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
+function App() {
+  const [prompt, setPrompt] = useState("");
+  const [style, setStyle] = useState("fat_furs");
+  const [generator, setGenerator] = useState("gemini");
+  const [weightCategory, setWeightCategory] = useState("overweight");
+  const [loading, setLoading] = useState(false);
+  const [generatedArt, setGeneratedArt] = useState(null);
+  const [gallery, setGallery] = useState([]);
+  
+  useEffect(() => {
+    fetchGallery();
+  }, []);
+
+  const fetchGallery = async () => {
     try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
+      const response = await axios.get(`${API}/gallery`);
+      setGallery(response.data);
+    } catch (error) {
+      console.error("Failed to fetch gallery:", error);
     }
   };
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
+  const generateArt = async () => {
+    if (!prompt.trim()) return;
+    
+    setLoading(true);
+    try {
+      const response = await axios.post(`${API}/generate-art`, {
+        prompt,
+        style,
+        generator,
+        weight_category: weightCategory
+      });
+      
+      setGeneratedArt(response.data);
+      fetchGallery(); // Refresh gallery
+    } catch (error) {
+      console.error("Art generation failed:", error);
+      alert("Art generation failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const renderImage = (art) => {
+    if (art.image_data) {
+      return (
+        <img 
+          src={`data:image/png;base64,${art.image_data}`}
+          alt={art.prompt}
+          className="w-full h-auto rounded-lg shadow-lg"
+        />
+      );
+    } else if (art.image_url) {
+      return (
+        <img 
+          src={art.image_url}
+          alt={art.prompt}
+          className="w-full h-auto rounded-lg shadow-lg"
+        />
+      );
+    }
+    return <div className="w-full h-64 bg-gray-800 rounded-lg flex items-center justify-center">No image available</div>;
+  };
 
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+    <div className="min-h-screen bg-gradient-to-br from-blue-950 via-slate-900 to-indigo-950">
+      {/* Cyber Grid Background */}
+      <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Cpath d="M0 0h100v100H0z" fill="none"/%3E%3Cpath d="M0 20h100M0 40h100M0 60h100M0 80h100M20 0v100M40 0v100M60 0v100M80 0v100" stroke="%23334155" stroke-width="0.5" opacity="0.3"/%3E%3C/svg%3E')] opacity-20"></div>
+      
+      <div className="relative z-10">
+        {/* Header with Wolf Logo */}
+        <header className="bg-black/40 backdrop-blur-lg border-b border-blue-500/30">
+          <div className="container mx-auto px-6 py-4">
+            <div className="flex items-center space-x-4">
+              <div className="w-16 h-16 bg-gradient-to-br from-blue-400 to-cyan-300 rounded-lg flex items-center justify-center shadow-lg shadow-blue-500/50">
+                <span className="text-2xl font-bold text-white">G</span>
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-400 via-cyan-300 to-blue-200 bg-clip-text text-transparent">
+                  FurGen Studio
+                </h1>
+                <p className="text-blue-200/80 text-sm">Advanced Anthropomorphic Art Generator</p>
+              </div>
+            </div>
+          </div>
+        </header>
 
-function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+        <div className="container mx-auto px-6 py-8">
+          <Tabs defaultValue="generator" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 bg-black/40 backdrop-blur-lg border border-blue-500/30">
+              <TabsTrigger value="generator" className="data-[state=active]:bg-blue-600/50 data-[state=active]:text-blue-100">
+                <Sparkles className="w-4 h-4 mr-2" />
+                Art Generator
+              </TabsTrigger>
+              <TabsTrigger value="gallery" className="data-[state=active]:bg-blue-600/50 data-[state=active]:text-blue-100">
+                <Palette className="w-4 h-4 mr-2" />
+                Gallery
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="generator" className="mt-8">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {/* Generation Controls */}
+                <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="flex items-center text-blue-100">
+                      <Zap className="w-5 h-5 mr-2 text-yellow-400" />
+                      Create Your Art
+                    </CardTitle>
+                    <CardDescription className="text-blue-200/70">
+                      Describe your anthropomorphic character and let AI bring it to life
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div className="space-y-2">
+                      <Label htmlFor="prompt" className="text-blue-200">Art Description</Label>
+                      <Input
+                        id="prompt"
+                        placeholder="e.g., A friendly wolf character in a cozy sweater..."
+                        value={prompt}
+                        onChange={(e) => setPrompt(e.target.value)}
+                        className="bg-slate-800/50 border-blue-500/30 text-blue-100 placeholder:text-blue-300/50 focus:border-blue-400"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="text-blue-200">Art Style</Label>
+                        <Select value={style} onValueChange={setStyle}>
+                          <SelectTrigger className="bg-slate-800/50 border-blue-500/30 text-blue-100">
+                            <span>{style === "fat_furs" ? "Fat Furs" : style === "furry" ? "Classic Furry" : "Anthropomorphic"}</span>
+                          </SelectTrigger>
+                          <SelectContent className="bg-slate-800 border-blue-500/30">
+                            <SelectItem value="fat_furs">Fat Furs</SelectItem>
+                            <SelectItem value="furry">Classic Furry</SelectItem>
+                            <SelectItem value="anthropomorphic">Anthropomorphic</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label className="text-blue-200">Body Type</Label>
+                        <Select value={weightCategory} onValueChange={setWeightCategory}>
+                          <SelectTrigger className="bg-slate-800/50 border-blue-500/30 text-blue-100">
+                            <span>{weightCategory.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}</span>
+                          </SelectTrigger>
+                          <SelectContent className="bg-slate-800 border-blue-500/30">
+                            <SelectItem value="slim">Slim</SelectItem>
+                            <SelectItem value="overweight">Overweight</SelectItem>
+                            <SelectItem value="heavy">Heavy</SelectItem>
+                            <SelectItem value="extra_heavy">Extra Heavy</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-blue-200">AI Engine</Label>
+                      <div className="flex space-x-2">
+                        <Button
+                          variant={generator === "gemini" ? "default" : "outline"}
+                          onClick={() => setGenerator("gemini")}
+                          className={generator === "gemini" ? "bg-blue-600 hover:bg-blue-700" : "border-blue-500/30 text-blue-200 hover:bg-blue-600/20"}
+                        >
+                          Gemini
+                        </Button>
+                        <Button
+                          variant={generator === "fal" ? "default" : "outline"}
+                          onClick={() => setGenerator("fal")}
+                          className={generator === "fal" ? "bg-blue-600 hover:bg-blue-700" : "border-blue-500/30 text-blue-200 hover:bg-blue-600/20"}
+                        >
+                          FAL.AI
+                        </Button>
+                      </div>
+                    </div>
+
+                    <Button 
+                      onClick={generateArt}
+                      disabled={loading || !prompt.trim()}
+                      className="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-semibold py-3 shadow-lg shadow-blue-500/30"
+                    >
+                      {loading ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Generating Art...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="w-4 h-4 mr-2" />
+                          Generate Art
+                        </>
+                      )}
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                {/* Generated Art Display */}
+                <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl">
+                  <CardHeader>
+                    <CardTitle className="text-blue-100">Generated Artwork</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {generatedArt ? (
+                      <div className="space-y-4">
+                        {renderImage(generatedArt)}
+                        <div className="space-y-2">
+                          <p className="text-blue-200 text-sm">{generatedArt.prompt}</p>
+                          <div className="flex gap-2">
+                            <Badge className="bg-blue-600/50 text-blue-100">{generatedArt.style}</Badge>
+                            <Badge className="bg-cyan-600/50 text-cyan-100">{generatedArt.generator}</Badge>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="h-64 bg-gradient-to-br from-slate-800/50 to-slate-700/50 rounded-lg flex items-center justify-center border-2 border-dashed border-blue-500/30">
+                        <div className="text-center">
+                          <Sparkles className="w-12 h-12 text-blue-400/50 mx-auto mb-2" />
+                          <p className="text-blue-300/70">Your generated art will appear here</p>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="gallery" className="mt-8">
+              <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl">
+                <CardHeader>
+                  <CardTitle className="text-blue-100">Art Gallery</CardTitle>
+                  <CardDescription className="text-blue-200/70">
+                    Recent creations from the community
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {gallery.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {gallery.map((art, index) => (
+                        <div key={art.id || index} className="space-y-3">
+                          {renderImage(art)}
+                          <div className="space-y-2">
+                            <p className="text-blue-200 text-sm line-clamp-2">{art.prompt}</p>
+                            <div className="flex gap-2">
+                              <Badge className="bg-blue-600/50 text-blue-100 text-xs">{art.style}</Badge>
+                              <Badge className="bg-cyan-600/50 text-cyan-100 text-xs">{art.generator}</Badge>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-12">
+                      <Palette className="w-16 h-16 text-blue-400/50 mx-auto mb-4" />
+                      <p className="text-blue-300/70">No artworks in gallery yet. Create your first piece!</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        </div>
+      </div>
     </div>
   );
 }

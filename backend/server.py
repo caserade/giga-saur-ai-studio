@@ -1,15 +1,18 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
+import asyncio
+import base64
 from pathlib import Path
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Optional
 import uuid
 from datetime import datetime
-
+import fal_client
+from emergentintegrations.llm.chat import LlmChat, UserMessage
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -25,8 +28,23 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
-
 # Define Models
+class ArtGenerationRequest(BaseModel):
+    prompt: str
+    style: str = "furry"  # "furry", "anthropomorphic", "fat_furs"
+    generator: str = "gemini"  # "gemini" or "fal"
+    weight_category: Optional[str] = "overweight"  # "slim", "overweight", "heavy", "extra_heavy"
+
+class ArtGenerationResponse(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    prompt: str
+    style: str
+    generator: str
+    image_url: Optional[str] = None
+    image_data: Optional[str] = None  # base64 encoded
+    status: str = "completed"
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
 class StatusCheck(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     client_name: str
@@ -35,10 +53,134 @@ class StatusCheck(BaseModel):
 class StatusCheckCreate(BaseModel):
     client_name: str
 
+# Helper function to enhance prompts for fat furry art
+def enhance_furry_prompt(prompt: str, style: str, weight_category: str) -> str:
+    style_modifiers = {
+        "furry": "anthropomorphic furry character, detailed fur texture",
+        "anthropomorphic": "anthropomorphic animal character, humanoid features",
+        "fat_furs": "chubby anthropomorphic furry character, soft round features, cute and cuddly"
+    }
+    
+    weight_modifiers = {
+        "slim": "athletic build",
+        "overweight": "chubby, soft curves, round belly",
+        "heavy": "very chubby, large belly, thick thighs",
+        "extra_heavy": "extremely chubby, very large belly, very thick build"
+    }
+    
+    base_style = style_modifiers.get(style, style_modifiers["furry"])
+    weight_desc = weight_modifiers.get(weight_category, weight_modifiers["overweight"])
+    
+    enhanced_prompt = f"{prompt}, {base_style}, {weight_desc}, high quality digital art, detailed shading, vibrant colors, professional artwork style similar to DeviantArt bassxx"
+    
+    return enhanced_prompt
+
+# Gemini Image Generation
+async def generate_with_gemini(prompt: str, style: str, weight_category: str):
+    try:
+        enhanced_prompt = enhance_furry_prompt(prompt, style, weight_category)
+        
+        emergent_key = os.environ.get('EMERGENT_LLM_KEY')
+        if not emergent_key:
+            raise HTTPException(status_code=500, detail="EMERGENT_LLM_KEY not found")
+        
+        chat = LlmChat(api_key=emergent_key, session_id=str(uuid.uuid4()), system_prompt="You are an expert digital artist specializing in anthropomorphic art.")
+        chat = chat.with_model("gemini", "gemini-2.5-flash-image-preview").with_params(modalities=["image", "text"])
+        
+        msg = UserMessage(text=enhanced_prompt)
+        text, images = await chat.send_message_multimodal_response(msg)
+        
+        if images and len(images) > 0:
+            return {
+                "image_data": images[0]['data'],
+                "mime_type": images[0]['mime_type'],
+                "text_response": text
+            }
+        else:
+            raise HTTPException(status_code=500, detail="No image generated")
+            
+    except Exception as e:
+        logging.error(f"Gemini generation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Gemini generation failed: {str(e)}")
+
+# FAL.AI Image Generation  
+async def generate_with_fal(prompt: str, style: str, weight_category: str):
+    try:
+        enhanced_prompt = enhance_furry_prompt(prompt, style, weight_category)
+        
+        # Use a furry-focused model on FAL
+        handler = await fal_client.submit_async(
+            "fal-ai/flux/dev",
+            arguments={
+                "prompt": enhanced_prompt,
+                "image_size": "square_hd",
+                "num_inference_steps": 28,
+                "guidance_scale": 3.5,
+                "seed": None,
+                "enable_safety_checker": True
+            }
+        )
+        
+        result = await handler.get()
+        
+        if result and result.get('images') and len(result['images']) > 0:
+            image_url = result['images'][0]['url']
+            return {
+                "image_url": image_url,
+                "result": result
+            }
+        else:
+            raise HTTPException(status_code=500, detail="No image generated")
+            
+    except Exception as e:
+        logging.error(f"FAL generation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"FAL generation failed: {str(e)}")
+
 # Add your routes to the router instead of directly to app
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Furry Art Generator API Ready!"}
+
+@api_router.post("/generate-art", response_model=ArtGenerationResponse)
+async def generate_art(request: ArtGenerationRequest):
+    try:
+        art_response = ArtGenerationResponse(
+            prompt=request.prompt,
+            style=request.style,
+            generator=request.generator
+        )
+        
+        if request.generator == "gemini":
+            result = await generate_with_gemini(request.prompt, request.style, request.weight_category)
+            art_response.image_data = result["image_data"]
+            
+        elif request.generator == "fal":
+            result = await generate_with_fal(request.prompt, request.style, request.weight_category)
+            art_response.image_url = result["image_url"]
+            
+        else:
+            raise HTTPException(status_code=400, detail="Invalid generator. Use 'gemini' or 'fal'")
+        
+        # Store in database
+        art_dict = art_response.dict()
+        await db.art_generations.insert_one(art_dict)
+        
+        return art_response
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Art generation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Art generation failed: {str(e)}")
+
+@api_router.get("/gallery", response_model=List[ArtGenerationResponse])
+async def get_gallery():
+    try:
+        art_pieces = await db.art_generations.find().sort("created_at", -1).limit(20).to_list(20)
+        return [ArtGenerationResponse(**art) for art in art_pieces]
+    except Exception as e:
+        logging.error(f"Gallery fetch error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch gallery")
 
 @api_router.post("/status", response_model=StatusCheck)
 async def create_status_check(input: StatusCheckCreate):
