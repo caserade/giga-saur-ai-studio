@@ -84,7 +84,7 @@ async def generate_with_gemini(prompt: str, style: str, weight_category: str):
         if not emergent_key:
             raise HTTPException(status_code=500, detail="EMERGENT_LLM_KEY not found")
         
-        chat = LlmChat(api_key=emergent_key, session_id=str(uuid.uuid4()), system_prompt="You are an expert digital artist specializing in anthropomorphic art.")
+        chat = LlmChat(api_key=emergent_key, session_id=str(uuid.uuid4()))
         chat = chat.with_model("gemini", "gemini-2.5-flash-image-preview").with_params(modalities=["image", "text"])
         
         msg = UserMessage(text=enhanced_prompt)
