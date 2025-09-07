@@ -1,0 +1,263 @@
+import requests
+import sys
+import json
+from datetime import datetime
+
+class FurGenAPITester:
+    def __init__(self, base_url="https://creative-fur-gen.preview.emergentagent.com"):
+        self.base_url = base_url
+        self.api_url = f"{base_url}/api"
+        self.tests_run = 0
+        self.tests_passed = 0
+        self.test_results = []
+
+    def log_test(self, name, success, details=""):
+        """Log test results"""
+        self.tests_run += 1
+        if success:
+            self.tests_passed += 1
+            print(f"✅ {name} - PASSED")
+        else:
+            print(f"❌ {name} - FAILED: {details}")
+        
+        self.test_results.append({
+            "name": name,
+            "success": success,
+            "details": details
+        })
+
+    def test_health_check(self):
+        """Test basic API health endpoint"""
+        try:
+            response = requests.get(f"{self.api_url}/", timeout=10)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                expected_message = "Furry Art Generator API Ready!"
+                if data.get("message") == expected_message:
+                    self.log_test("Health Check", True, f"Response: {data}")
+                else:
+                    self.log_test("Health Check", False, f"Unexpected message: {data}")
+            else:
+                self.log_test("Health Check", False, f"Status: {response.status_code}, Response: {response.text}")
+                
+        except Exception as e:
+            self.log_test("Health Check", False, f"Exception: {str(e)}")
+
+    def test_gallery_endpoint(self):
+        """Test gallery retrieval"""
+        try:
+            response = requests.get(f"{self.api_url}/gallery", timeout=15)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                self.log_test("Gallery Retrieval", True, f"Found {len(data)} artworks")
+                return data
+            else:
+                self.log_test("Gallery Retrieval", False, f"Status: {response.status_code}, Response: {response.text}")
+                return []
+                
+        except Exception as e:
+            self.log_test("Gallery Retrieval", False, f"Exception: {str(e)}")
+            return []
+
+    def test_art_generation_gemini(self):
+        """Test art generation with Gemini"""
+        payload = {
+            "prompt": "A friendly chubby fox character in pajamas",
+            "style": "fat_furs",
+            "generator": "gemini",
+            "weight_category": "overweight"
+        }
+        
+        try:
+            print(f"🔄 Testing Gemini generation with prompt: '{payload['prompt']}'...")
+            response = requests.post(
+                f"{self.api_url}/generate-art", 
+                json=payload, 
+                timeout=60,  # Longer timeout for AI generation
+                headers={'Content-Type': 'application/json'}
+            )
+            
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                # Check if response has expected fields
+                required_fields = ['id', 'prompt', 'style', 'generator', 'status']
+                missing_fields = [field for field in required_fields if field not in data]
+                
+                if missing_fields:
+                    self.log_test("Gemini Art Generation", False, f"Missing fields: {missing_fields}")
+                elif data.get('generator') != 'gemini':
+                    self.log_test("Gemini Art Generation", False, f"Wrong generator in response: {data.get('generator')}")
+                elif not data.get('image_data'):
+                    self.log_test("Gemini Art Generation", False, "No image_data in response")
+                else:
+                    self.log_test("Gemini Art Generation", True, f"Generated art with ID: {data.get('id')}")
+                    return data
+            else:
+                self.log_test("Gemini Art Generation", False, f"Status: {response.status_code}, Response: {response.text}")
+                
+        except Exception as e:
+            self.log_test("Gemini Art Generation", False, f"Exception: {str(e)}")
+        
+        return None
+
+    def test_art_generation_fal(self):
+        """Test art generation with FAL.AI"""
+        payload = {
+            "prompt": "Overweight dragon character eating pizza",
+            "style": "fat_furs", 
+            "generator": "fal",
+            "weight_category": "heavy"
+        }
+        
+        try:
+            print(f"🔄 Testing FAL.AI generation with prompt: '{payload['prompt']}'...")
+            response = requests.post(
+                f"{self.api_url}/generate-art",
+                json=payload,
+                timeout=60,  # Longer timeout for AI generation
+                headers={'Content-Type': 'application/json'}
+            )
+            
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                # Check if response has expected fields
+                required_fields = ['id', 'prompt', 'style', 'generator', 'status']
+                missing_fields = [field for field in required_fields if field not in data]
+                
+                if missing_fields:
+                    self.log_test("FAL.AI Art Generation", False, f"Missing fields: {missing_fields}")
+                elif data.get('generator') != 'fal':
+                    self.log_test("FAL.AI Art Generation", False, f"Wrong generator in response: {data.get('generator')}")
+                elif not data.get('image_url'):
+                    self.log_test("FAL.AI Art Generation", False, "No image_url in response")
+                else:
+                    self.log_test("FAL.AI Art Generation", True, f"Generated art with ID: {data.get('id')}")
+                    return data
+            else:
+                self.log_test("FAL.AI Art Generation", False, f"Status: {response.status_code}, Response: {response.text}")
+                
+        except Exception as e:
+            self.log_test("FAL.AI Art Generation", False, f"Exception: {str(e)}")
+        
+        return None
+
+    def test_invalid_generator(self):
+        """Test error handling with invalid generator"""
+        payload = {
+            "prompt": "Test prompt",
+            "style": "fat_furs",
+            "generator": "invalid_generator",
+            "weight_category": "overweight"
+        }
+        
+        try:
+            response = requests.post(
+                f"{self.api_url}/generate-art",
+                json=payload,
+                timeout=10,
+                headers={'Content-Type': 'application/json'}
+            )
+            
+            # Should return 400 for invalid generator
+            success = response.status_code == 400
+            
+            if success:
+                self.log_test("Invalid Generator Error Handling", True, f"Correctly returned 400 status")
+            else:
+                self.log_test("Invalid Generator Error Handling", False, f"Expected 400, got {response.status_code}")
+                
+        except Exception as e:
+            self.log_test("Invalid Generator Error Handling", False, f"Exception: {str(e)}")
+
+    def test_empty_prompt(self):
+        """Test behavior with empty prompt"""
+        payload = {
+            "prompt": "",
+            "style": "fat_furs",
+            "generator": "gemini",
+            "weight_category": "overweight"
+        }
+        
+        try:
+            response = requests.post(
+                f"{self.api_url}/generate-art",
+                json=payload,
+                timeout=10,
+                headers={'Content-Type': 'application/json'}
+            )
+            
+            # Check if it handles empty prompt gracefully
+            if response.status_code in [400, 422]:  # Validation error expected
+                self.log_test("Empty Prompt Handling", True, f"Correctly rejected empty prompt with status {response.status_code}")
+            elif response.status_code == 200:
+                self.log_test("Empty Prompt Handling", True, "Accepted empty prompt (may have default handling)")
+            else:
+                self.log_test("Empty Prompt Handling", False, f"Unexpected status: {response.status_code}")
+                
+        except Exception as e:
+            self.log_test("Empty Prompt Handling", False, f"Exception: {str(e)}")
+
+    def run_all_tests(self):
+        """Run all backend API tests"""
+        print("🚀 Starting FurGen Studio Backend API Tests")
+        print(f"📡 Testing endpoint: {self.api_url}")
+        print("=" * 60)
+        
+        # Test basic connectivity first
+        self.test_health_check()
+        
+        # Test gallery endpoint
+        initial_gallery = self.test_gallery_endpoint()
+        
+        # Test art generation endpoints
+        gemini_result = self.test_art_generation_gemini()
+        fal_result = self.test_art_generation_fal()
+        
+        # Test error handling
+        self.test_invalid_generator()
+        self.test_empty_prompt()
+        
+        # Test gallery again to see if new items were added
+        if gemini_result or fal_result:
+            print("\n🔄 Re-checking gallery after art generation...")
+            final_gallery = self.test_gallery_endpoint()
+            
+            if len(final_gallery) > len(initial_gallery):
+                self.log_test("Database Storage", True, f"Gallery grew from {len(initial_gallery)} to {len(final_gallery)} items")
+            else:
+                self.log_test("Database Storage", False, "Gallery size didn't increase after generation")
+        
+        # Print summary
+        print("\n" + "=" * 60)
+        print("📊 TEST SUMMARY")
+        print("=" * 60)
+        
+        for result in self.test_results:
+            status = "✅ PASS" if result["success"] else "❌ FAIL"
+            print(f"{status} - {result['name']}")
+            if not result["success"] and result["details"]:
+                print(f"    Details: {result['details']}")
+        
+        print(f"\n🎯 Overall: {self.tests_passed}/{self.tests_run} tests passed")
+        
+        if self.tests_passed == self.tests_run:
+            print("🎉 All tests passed! Backend is working correctly.")
+            return 0
+        else:
+            print("⚠️  Some tests failed. Check the details above.")
+            return 1
+
+def main():
+    tester = FurGenAPITester()
+    return tester.run_all_tests()
+
+if __name__ == "__main__":
+    sys.exit(main())
