@@ -82,7 +82,11 @@ function App() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-950 via-slate-900 to-indigo-950">
       {/* Cyber Grid Background */}
-      <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Cpath d="M0 0h100v100H0z" fill="none"/%3E%3Cpath d="M0 20h100M0 40h100M0 60h100M0 80h100M20 0v100M40 0v100M60 0v100M80 0v100" stroke="%23334155" stroke-width="0.5" opacity="0.3"/%3E%3C/svg%3E')] opacity-20"></div>
+      <div className="absolute inset-0 opacity-20">
+        <div className="w-full h-full" style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M0 0h100v100H0z' fill='none'/%3E%3Cpath d='M0 20h100M0 40h100M0 60h100M0 80h100M20 0v100M40 0v100M60 0v100M80 0v100' stroke='%23334155' stroke-width='0.5' opacity='0.3'/%3E%3C/svg%3E")`
+        }}></div>
+      </div>
       
       <div className="relative z-10">
         {/* Header with Wolf Logo */}
@@ -145,7 +149,9 @@ function App() {
                         <Label className="text-blue-200">Art Style</Label>
                         <Select value={style} onValueChange={setStyle}>
                           <SelectTrigger className="bg-slate-800/50 border-blue-500/30 text-blue-100">
-                            <span>{style === "fat_furs" ? "Fat Furs" : style === "furry" ? "Classic Furry" : "Anthropomorphic"}</span>
+                            <SelectValue placeholder="Select style">
+                              {style === "fat_furs" ? "Fat Furs" : style === "furry" ? "Classic Furry" : "Anthropomorphic"}
+                            </SelectValue>
                           </SelectTrigger>
                           <SelectContent className="bg-slate-800 border-blue-500/30">
                             <SelectItem value="fat_furs">Fat Furs</SelectItem>
@@ -159,7 +165,9 @@ function App() {
                         <Label className="text-blue-200">Body Type</Label>
                         <Select value={weightCategory} onValueChange={setWeightCategory}>
                           <SelectTrigger className="bg-slate-800/50 border-blue-500/30 text-blue-100">
-                            <span>{weightCategory.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}</span>
+                            <SelectValue placeholder="Select body type">
+                              {weightCategory.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                            </SelectValue>
                           </SelectTrigger>
                           <SelectContent className="bg-slate-800 border-blue-500/30">
                             <SelectItem value="slim">Slim</SelectItem>
