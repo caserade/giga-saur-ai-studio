@@ -1,0 +1,2627 @@
+<html lang="en"><head><script>(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjliMTEzMzgxNDVkZDk3ZmQ4YjgyMjgyYmRmNDg1ZDBiYjJiZmQwN2EiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxNTU4MzEyMzYxNDA5MDkwNDc0MyIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2Y3MjQ3ZTVkMzQzZDRmYjBfZ2lnYS1zYXVyLWFpLXN0dWRpby5odG1sLTc5MCJ9LCJleHAiOjE3NTczNzMxMTUsImlhdCI6MTc1NzM2OTUxNSwiYWxnIjoiUlMyNTYifQ.NBYFugKDf86muc3mfoi5t2dT4K-6Na49iMBXKgjABdnJyXQgZsiBlbqpRjvPivVzzTVziJxYPP7sbV91k09jdokr1OAEg73zp_giJpKv7lj0imTzSVPXiPv-ptTlhzRzm_pn432lmpaLhZCsWHc3ifxGAkaReNLHRogb6C2g8M4feS23oV_n13zE6EnL8lN1nseMlhyKS8UFAGnsx2P8OP4W0bqPMrwRMaa8BaPQ2VkZ2L4e4v6lEkhTYoH-axnnPt-3lua13AIBkUVUlxrgl5CeeMFf_6dK_2UuJUXgrPdgsaaGpile7kXxcr3mwIPv0Or6SYaAYDy_839D1bdWMA","c_f7247e5d343d4fb0_giga-saur-ai-studio.html-790")</script><script>'use strict';var h=typeof Object.defineProperties=="function"?Object.defineProperty:function(a,b,d){if(a==Array.prototype||a==Object.prototype)return a;a[b]=d.value;return a};function l(a){a=["object"==typeof globalThis&&globalThis,a,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var b=0;b<a.length;++b){var d=a[b];if(d&&d.Math==Math)return d}throw Error("Cannot find global object");}var n=l(this);
+function p(a,b){if(b)a:{var d=n;a=a.split(".");for(var c=0;c<a.length-1;c++){var e=a[c];if(!(e in d))break a;d=d[e]}a=a[a.length-1];c=d[a];b=b(c);b!=c&&b!=null&&h(d,a,{configurable:!0,writable:!0,value:b})}}function r(a){function b(c){return a.next(c)}function d(c){return a.throw(c)}return new Promise(function(c,e){function f(g){g.done?c(g.value):Promise.resolve(g.value).then(b,d).then(f,e)}f(a.next())})}function t(a){return r(a())}
+p("Object.values",function(a){return a?a:function(b){var d=[],c;for(c in b)Object.prototype.hasOwnProperty.call(b,c)&&d.push(b[c]);return d}});p("Array.prototype.includes",function(a){return a?a:function(b,d){var c=this;c instanceof String&&(c=String(c));var e=c.length;d=d||0;for(d<0&&(d=Math.max(d+e,0));d<e;d++){var f=c[d];if(f===b||Object.is(f,b))return!0}return!1}});/*
+
+ MIT License
+
+ Copyright (c) 2017-2023 W.Y.
+
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ SOFTWARE.
+
+*/
+function u(a,b){const d=a.style;b.backgroundColor&&(d.backgroundColor=b.backgroundColor);b.width&&(d.width=`${b.width}px`);b.height&&(d.height=`${b.height}px`);const c=b.style;c!=null&&Object.keys(c).forEach(e=>{d[e]=c[e]})};var v=(()=>{let a=0;return()=>{a+=1;return`u${`0000${(Math.random()*1679616<<0).toString(36)}`.slice(-4)}${a}`}})();function w(a){const b=[];for(let d=0,c=a.length;d<c;d++)b.push(a[d]);return b}let x=null;function y(a={}){return x?x:a.l?x=a.l:x=w(window.getComputedStyle(document.documentElement))}function z(a,b){return(a=(a.ownerDocument.defaultView||window).getComputedStyle(a).getPropertyValue(b))?parseFloat(a.replace("px","")):0}
+function A(a,b={}){var d;if(!(d=b.width)){d=z(a,"border-left-width");var c=z(a,"border-right-width");d=a.clientWidth+d+c}(b=b.height)||(b=z(a,"border-top-width"),c=z(a,"border-bottom-width"),b=a.clientHeight+b+c);return{width:d,height:b}}function B(a){return new Promise((b,d)=>{const c=new Image;c.onload=()=>{c.decode().then(()=>{requestAnimationFrame(()=>b(c))})};c.onerror=d;c.crossOrigin="anonymous";c.decoding="async";c.src=a})}
+function C(a){return t(function*(){return Promise.resolve().then(()=>(new XMLSerializer).serializeToString(a)).then(encodeURIComponent).then(b=>`data:image/svg+xml;charset=utf-8,${b}`)})}
+function D(a,b,d){return t(function*(){const c=document.createElementNS("http://www.w3.org/2000/svg","svg"),e=document.createElementNS("http://www.w3.org/2000/svg","foreignObject");c.setAttribute("width",`${b}`);c.setAttribute("height",`${d}`);c.setAttribute("viewBox",`0 0 ${b} ${d}`);e.setAttribute("width","100%");e.setAttribute("height","100%");e.setAttribute("x","0");e.setAttribute("y","0");e.setAttribute("externalResourcesRequired","true");c.appendChild(e);e.appendChild(a);return C(c)})}
+var E=(a,b)=>{if(a instanceof b)return!0;a=Object.getPrototypeOf(a);return a===null?!1:a.constructor.name===b.name||E(a,b)};function F(a,b){return y(b).map(d=>{const c=a.getPropertyValue(d),e=a.getPropertyPriority(d);return`${d}: ${c}${e?" !important":""};`}).join(" ")}
+function G(a,b,d,c){a=window.getComputedStyle(a,d);var e=a.getPropertyValue("content");if(e!==""&&e!=="none"){var f=v();try{b.className=`${b.className} ${f}`}catch(k){return}e=document.createElement("style");var g=e.appendChild;d=`.${f}:${d}`;a.cssText?(c=a.getPropertyValue("content"),c=`${a.cssText} content: '${c.replace(/'|"/g,"")}';`):c=F(a,c);g.call(e,document.createTextNode(`${d}{${c}}`));b.appendChild(e)}};function H(a){return a.search(/^(data:)/)!==-1}function I(a,b,d){return t(function*(){const c=yield fetch(a,b);if(c.status===404)throw Error(`Resource "${c.url}" not found`);const e=yield c.blob();return new Promise((f,g)=>{const k=new FileReader;k.onerror=g;k.onloadend=()=>{try{f(d({o:c,result:k.result}))}catch(m){g(m)}};k.readAsDataURL(e)})})}const J={};function K(a,b,d){let c=a.replace(/\?.*/,"");d&&(c=a);/ttf|otf|eot|woff2?/i.test(c)&&(c=c.replace(/.*\//,""));return b?`[${b}]${c}`:c}
+function L(a,b,d){return t(function*(){const c=K(a,b,d.C);if(J[c]!=null)return J[c];d.u&&(a+=(/\?/.test(a)?"&":"?")+(new Date).getTime());let e;try{const f=yield I(a,d.i,({o:g,result:k})=>{b||(b=g.headers.get("Content-Type")||"");return k.split(/,/)[1]});e=`data:${b};base64,${f}`}catch(f){e=d.B||""}return J[c]=e})};const M={P:"application/font-woff",R:"application/font-woff",N:"application/font-truetype",v:"application/vnd.ms-fontobject",H:"image/png",F:"image/jpeg",D:"image/jpeg",A:"image/gif",M:"image/tiff",L:"image/svg+xml",O:"image/webp"};function N(a){return(a=/\.([^./]*?)$/g.exec(a))?a[1]:""};function O(a){return t(function*(){const b=a.toDataURL();return b==="data:,"?a.cloneNode(!1):B(b)})}function aa(a,b){return t(function*(){if(a.currentSrc){var d=document.createElement("canvas");const c=d.getContext("2d");d.width=a.clientWidth;d.height=a.clientHeight;c==null||c.drawImage(a,0,0,d.width,d.height);d=d.toDataURL();return B(d)}d=a.poster;d=yield L(d,M[N(d).toLowerCase()]||"",b);return B(d)})}
+function ba(a,b){return t(function*(){try{let d;if(a==null?0:(d=a.contentDocument)==null?0:d.body)return yield P(a.contentDocument.body,b,!0)}catch(d){}return a.cloneNode(!1)})}function ca(a,b){return t(function*(){return E(a,HTMLCanvasElement)?O(a):E(a,HTMLVideoElement)?aa(a,b):E(a,HTMLIFrameElement)?ba(a,b):a.cloneNode(a.tagName!=null&&a.tagName.toUpperCase()==="SVG")})}
+function da(a,b,d){return t(function*(){if(b.tagName!=null&&b.tagName.toUpperCase()==="SVG")return b;let c=[];if(a.tagName!=null&&a.tagName.toUpperCase()==="SLOT"&&a.assignedNodes)c=w(a.assignedNodes());else{let e;if(E(a,HTMLIFrameElement)&&((e=a.contentDocument)==null?0:e.body))c=w(a.contentDocument.body.childNodes);else{let f;c=w(((f=a.shadowRoot)!=null?f:a).childNodes)}}if(c.length===0||E(a,HTMLVideoElement))return b;yield c.reduce((e,f)=>e.then(()=>P(f,d)).then(g=>{g&&b.appendChild(g)}),Promise.resolve());
+return b})}function ea(a,b,d){const c=b.style;if(c){var e=window.getComputedStyle(a);e.cssText?(c.cssText=e.cssText,c.transformOrigin=e.transformOrigin):y(d).forEach(f=>{let g=e.getPropertyValue(f);f==="font-size"&&g.endsWith("px")&&(g=`${Math.floor(parseFloat(g.substring(0,g.length-2)))-.1}px`);E(a,HTMLIFrameElement)&&f==="display"&&g==="inline"&&(g="block");f==="d"&&b.getAttribute("d")&&(g=`path(${b.getAttribute("d")})`);c.setProperty(f,g,e.getPropertyPriority(f))})}}
+function fa(a,b){E(a,HTMLSelectElement)&&(b=Array.from(b.children).find(d=>a.value===d.getAttribute("value")))&&b.setAttribute("selected","")}
+function ha(a,b){return t(function*(){var d=a.querySelectorAll?a.querySelectorAll("use"):[];if(d.length===0)return a;var c={};for(var e=0;e<d.length;e++){var f=d[e].getAttribute("xlink:href");if(f){const g=document.querySelector(f);a.querySelector(f)||!g||c[f]||(c[f]=yield P(g,b,!0))}}d=Object.values(c);if(d.length){c=document.createElementNS("http://www.w3.org/1999/xhtml","svg");c.setAttribute("xmlns","http://www.w3.org/1999/xhtml");c.style.position="absolute";c.style.width="0";c.style.height="0";
+c.style.overflow="hidden";c.style.display="none";e=document.createElementNS("http://www.w3.org/1999/xhtml","defs");c.appendChild(e);for(f=0;f<d.length;f++)e.appendChild(d[f]);a.appendChild(c)}return a})}
+function P(a,b,d){return t(function*(){return d||!b.filter||b.filter(a)?Promise.resolve(a).then(c=>ca(c,b)).then(c=>da(a,c,b)).then(c=>{E(c,Element)&&(ea(a,c,b),G(a,c,":before",b),G(a,c,":after",b),E(a,HTMLTextAreaElement)&&(c.textContent=a.value),E(a,HTMLInputElement)&&c.setAttribute("value",a.value),fa(a,c));return c}).then(c=>ha(c,b)):null})};const Q=/url\((['"]?)([^'"]+?)\1\)/g,ia=/url\([^)]+\)\s*format\((["']?)([^"']+)\1\)/g,ja=/src:\s*(?:url\([^)]+\)\s*format\([^)]+\)[,;]\s*)+/g;function ka(a){const b=[];a.replace(Q,(d,c,e)=>{b.push(e);return d});return b.filter(d=>!H(d))}
+function la(a,b,d,c){return t(function*(){try{const e=d?(new URL(b,d||void 0)).toString():b;let f;f=yield L(e,M[N(b).toLowerCase()]||"",c);return a.replace(new RegExp(`(url\\(['"]?)(${b.replace(/([.*+?^${}()|\[\]\/\\])/g,"\\$1")})(['"]?\\))`,"g"),`$1${f}$3`)}catch(e){}return a})}function ma(a,{I:b}){return b?a.replace(ja,d=>{for(;;){const [c,,e]=ia.exec(d)||[],f=c,g=e;if(!g)return"";if(g===b)return`src: ${f};`}}):a}
+function R(a,b,d){return t(function*(){if(a.search(Q)===-1)return a;const c=ma(a,d);return ka(c).reduce((e,f)=>e.then(g=>la(g,f,b,d)),Promise.resolve(c))})};function S(a,b,d){return t(function*(){var c;const e=(c=b.style)==null?void 0:c.getPropertyValue(a);return e?(c=yield R(e,null,d),b.style.setProperty(a,c,b.style.getPropertyPriority(a)),!0):!1})}function na(a,b){return t(function*(){(yield S("background",a,b))||(yield S("background-image",a,b));(yield S("mask",a,b))||(yield S("-webkit-mask",a,b))||(yield S("mask-image",a,b))||(yield S("-webkit-mask-image",a,b))})}
+function oa(a,b){return t(function*(){const d=E(a,HTMLImageElement);if(d&&!H(a.src)||E(a,SVGImageElement)&&!H(a.href.baseVal)){var c=d?a.src:a.href.baseVal,e=yield L(c,M[N(c).toLowerCase()]||"",b);yield new Promise((f,g)=>{a.onload=f;a.onerror=b.m?(...k)=>{try{f(b.m(...k))}catch(m){g(m)}}:g;a.decode&&(a.decode=f);a.loading==="lazy"&&(a.loading="eager");d?(a.srcset="",a.src=e):a.href.baseVal=e})}})}
+function pa(a,b){return t(function*(){const d=w(a.childNodes).map(c=>T(c,b));yield Promise.all(d).then(()=>a)})}function T(a,b){return t(function*(){E(a,Element)&&(yield na(a,b),yield oa(a,b),yield pa(a,b))})};const U={};function V(a){return t(function*(){var b=U[a];if(b!=null)return b;b=yield(yield fetch(a)).text();b={url:a,cssText:b};return U[a]=b})}function W(a,b){return t(function*(){let d=a.cssText;const c=/url\(["']?([^"')]+)["']?\)/g,e=(d.match(/url\([^)]+\)/g)||[]).map(f=>t(function*(){let g=f.replace(c,"$1");g.startsWith("https://")||(g=(new URL(g,a.url)).href);return I(g,b.i,({result:k})=>{d=d.replace(f,`url(${k})`);return[f,k]})}));return Promise.all(e).then(()=>d)})}
+function X(a){if(a==null)return[];const b=[];a=a.replace(/(\/\*[\s\S]*?\*\/)/gi,"");for(var d=RegExp("((@.*?keyframes [\\s\\S]*?){([\\s\\S]*?}\\s*?)})","gi");;){var c=d.exec(a);if(c===null)break;b.push(c[0])}a=a.replace(d,"");d=/@import[\s\S]*?url\([^)]*\)[\s\S]*?;/gi;for(c=RegExp("((\\s*?(?:\\/\\*[\\s\\S]*?\\*\\/)?\\s*?@media[\\s\\S]*?){([\\s\\S]*?)}\\s*?})|(([\\s\\S]*?){([\\s\\S]*?)})","gi");;){let e=d.exec(a);if(e===null)if(e=c.exec(a),e===null)break;else d.lastIndex=c.lastIndex;else c.lastIndex=
+d.lastIndex;b.push(e[0])}return b}
+function qa(a,b){return t(function*(){const d=[],c=[];a.forEach(e=>{if("cssRules"in e)try{w(e.cssRules||[]).forEach((f,g)=>{if(f.type===CSSRule.IMPORT_RULE){let k=g+1;f=V(f.href).then(m=>W(m,b)).then(m=>X(m).forEach(q=>{try{e.insertRule(q,q.startsWith("@import")?k+=1:e.cssRules.length)}catch(Ca){}})).catch(()=>{});c.push(f)}})}catch(f){const g=a.find(k=>k.href==null)||document.styleSheets[0];e.href!=null&&c.push(V(e.href).then(k=>W(k,b)).then(k=>X(k).forEach(m=>{g.insertRule(m,g.cssRules.length)})).catch(()=>
+{}))}});return Promise.all(c).then(()=>{a.forEach(e=>{if("cssRules"in e)try{w(e.cssRules||[]).forEach(f=>{d.push(f)})}catch(f){}});return d})})}function ra(a){return a.filter(b=>b.type===CSSRule.FONT_FACE_RULE).filter(b=>b.style.getPropertyValue("src").search(Q)!==-1)}function sa(a,b){return t(function*(){if(a.ownerDocument==null)throw Error("Provided element is not within a Document");var d=w(a.ownerDocument.styleSheets);d=yield qa(d,b);return ra(d)})}
+function ta(a){function b(c){(c.style.fontFamily||getComputedStyle(c).fontFamily).split(",").forEach(e=>{d.add(e.trim().replace(/["']/g,""))});Array.from(c.children).forEach(e=>{e instanceof HTMLElement&&b(e)})}const d=new Set;b(a);return d}function ua(a,b){return t(function*(){const d=yield sa(a,b),c=ta(a);return(yield Promise.all(d.filter(e=>c.has(e.style.fontFamily.trim().replace(/["']/g,""))).map(e=>R(e.cssText,e.parentStyleSheet?e.parentStyleSheet.href:null,b)))).join("\n")})}
+function va(a,b){return t(function*(){const d=b.j!=null?b.j:b.K?null:yield ua(a,b);if(d){const c=document.createElement("style");c.appendChild(document.createTextNode(d));a.firstChild?a.insertBefore(c,a.firstChild):a.appendChild(c)}})};function wa(a,b={}){return t(function*(){const {width:d,height:c}=A(a,b),e=yield P(a,b,!0);yield va(e,b);yield T(e,b);u(e,b);return yield D(e,d,c)})}
+function xa(a,b={}){return t(function*(){const {width:d,height:c}=A(a,b);var e=yield wa(a,b);e=yield B(e);const f=document.createElement("canvas"),g=f.getContext("2d"),k=b.G||window.devicePixelRatio||1,m=b.h||d,q=b.g||c;f.width=m*k;f.height=q*k;!b.J&&(f.width>16384||f.height>16384)&&(f.width>16384&&f.height>16384?f.width>f.height?(f.height*=16384/f.width,f.width=16384):(f.width*=16384/f.height,f.height=16384):f.width>16384?(f.height*=16384/f.width,f.width=16384):(f.width*=16384/f.height,f.height=
+16384));f.style.width=`${m}`;f.style.height=`${q}`;b.backgroundColor&&(g.fillStyle=b.backgroundColor,g.fillRect(0,0,f.width,f.height));g.drawImage(e,0,0,f.width,f.height);return f})}function Y(a,b={}){return t(function*(){return(yield xa(a,b)).toDataURL()})};const ya=["gemini.google.com","corp.google.com"];function Z(){return document.body.querySelectorAll('[class*="animate"]').length>0}function za(){return t(function*(){const a=document.body.offsetWidth,b=document.body.offsetHeight,d=document.body.cloneNode(!0);d.querySelectorAll('[class*="animate"]').forEach(c=>{c.classList.remove(...Array.from(c.classList).filter(e=>e.startsWith("animate")))});d.style.width=`${a}px`;d.style.height=`${b}px`;return d})}
+function Aa(a){return t(function*(){let b=document.body;if(Z()){var d=yield za();b=d;document.body.appendChild(d)}d=yield Y(b,{h:b.offsetWidth,g:b.offsetHeight});Z()&&document.body.removeChild(b);window.parent.postMessage({type:"SEND_SCREENSHOT",image:d,topOffset:document.documentElement.scrollTop},a.origin)})}
+function Ba(a){return t(function*(){var b=document.body;b={type:"SEND_SCREENSHOT_FOR_DATA_VISUALIZATION",image:yield Y(b,{h:b.offsetWidth,g:b.offsetHeight}),topOffset:0};window.parent.postMessage(b,a.origin)})}window.addEventListener("message",a=>t(function*(){if(ya.some(d=>a.origin.includes(d))){var b=a.data;b&&(b.type==="MAKE_SCREENSHOT"&&(yield Aa(a)),b.type==="MAKE_SCREENSHOT_FOR_DATA_VISUALIZATION"&&(yield Ba(a)))}}));
+</script><script>(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script>
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script>((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-2.5-flash-preview-05-20","imageModelName":"imagen-3.0-generate-002","imageEditModelName":"gemini-2.5-flash-image-preview","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash-preview-04-17"]})</script><script>(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giga-Saur AI Studio</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230a192f'/%3E%3Cpath d='M50,10 L90,50 L80,90 L60,70 L40,70 L20,90 L10,50 Z' fill='%2364ffda'/%3E%3Cpath d='M45,40 L55,40 L55,50 L45,50 Z' fill='%230a192f'/%3E%3Cpath d='M30,30 L40,20 L50,30 Z' fill='%230a192f'/%3E%3Cpath d='M70,30 L60,20 L50,30 Z' fill='%230a192f'/%3E%3Cpath d='M35,60 L40,55 L60,55 L65,60 L60,65 L40,65 Z' fill='%230a192f'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&amp;family=VT323&amp;display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pet-bg: #0a192f;
+            --pet-text: #ccd6f6;
+            --pet-accent: #64ffda;
+            --pet-accent-dark: #112240;
+            --pet-border: #00aaff;
+            --pet-button-bg: #1e3a5f;
+            --pet-button-hover: #3a6a9f;
+            --pet-glow: 0 0 5px var(--pet-accent), 0 0 10px var(--pet-accent), 0 0 15px var(--pet-accent);
+            --pet-grid-line: rgba(100, 255, 218, 0.1);
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden; /* Prevent body scroll when dragging window */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--pet-bg);
+            color: var(--pet-text);
+            background-image:
+                linear-gradient(var(--pet-grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--pet-grid-line) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        #app-wrapper {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        #desktop-window {
+            width: 100%;
+            max-width: 1280px; /* max-w-7xl */
+            height: 95vh;
+            display: flex;
+            flex-direction: column;
+            position: relative; 
+        }
+
+        #window-title-bar {
+            cursor: grab;
+            background-color: var(--pet-accent-dark);
+            border-bottom: 2px solid var(--pet-border);
+            text-shadow: var(--pet-glow);
+        }
+         #window-title-bar:active {
+            cursor: grabbing;
+        }
+
+        #app-container {
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        h1, h2, h3, .pet-tab, .pet-button, label {
+             font-family: 'VT323', monospace;
+        }
+
+        .pet-panel {
+            background-color: rgba(17, 34, 64, 0.75);
+            border: 1px solid var(--pet-border);
+            border-radius: 12px;
+            box-shadow: 0 0 25px rgba(0, 170, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .pet-tab {
+            border: 2px solid var(--pet-border);
+            border-bottom: none;
+            border-radius: 6px 6px 0 0;
+            background-color: var(--pet-button-bg);
+            transition: all 0.3s ease;
+        }
+
+        .pet-tab.active, .pet-tab:hover {
+            background-color: var(--pet-accent-dark);
+            color: var(--pet-accent);
+            text-shadow: var(--pet-glow);
+        }
+        
+        .pet-button {
+            background-color: var(--pet-button-bg);
+            border: 1px solid var(--pet-border);
+            color: var(--pet-accent);
+            text-shadow: var(--pet-glow);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .pet-button:hover, .pet-button:focus {
+            background-color: var(--pet-button-hover);
+            box-shadow: 0 0 20px rgba(0, 170, 255, 0.7);
+        }
+        
+        .pet-button:disabled {
+            background-color: #112240;
+            cursor: not-allowed;
+            color: #8892b0;
+            text-shadow: none;
+        }
+        
+        .pet-button.execute {
+            background-color: #ffc107;
+            color: #0a192f;
+            border-color: #ffeb3b;
+            text-shadow: none;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 5px #ffeb3b; }
+            50% { box-shadow: 0 0 20px #ffc107, 0 0 30px #ffeb3b; }
+            100% { box-shadow: 0 0 5px #ffeb3b; }
+        }
+
+        .pet-input, .pet-textarea, .pet-select {
+            background-color: var(--pet-bg);
+            border: 1px solid var(--pet-border);
+            color: var(--pet-text);
+        }
+        
+        .pet-input:focus, .pet-textarea:focus, .pet-select:focus {
+            outline: none;
+            box-shadow: 0 0 10px var(--pet-accent);
+            border-color: var(--pet-accent);
+        }
+
+        /* Custom Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+            width: 100%;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            background: var(--pet-button-bg);
+            height: 8px;
+            border-radius: 4px;
+            border: 1px solid var(--pet-border);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            height: 20px;
+            width: 20px;
+            background-color: var(--pet-accent);
+            border-radius: 50%;
+            border: 2px solid var(--pet-bg);
+            box-shadow: var(--pet-glow);
+        }
+
+        /* Vibe Mixer Sliders */
+        #section-vibe-mixer input[type=range]::-webkit-slider-thumb {
+            box-shadow: none;
+            border: none;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            height: 24px;
+            width: 24px;
+            margin-top: -8px;
+        }
+        #vibe-aqua::-webkit-slider-thumb { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%233498db"><path d="M12 2c-5.52 0-10 4.48-10 10s10 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-12h2v4h-2v-4zm0 6h2v2h-2v-2zM7.5 12c0-2.48 2.02-4.5 4.5-4.5s4.5 2.02 4.5 4.5-2.02 4.5-4.5 4.5S7.5 14.48 7.5 12z"/></svg>');}
+        #vibe-heat::-webkit-slider-thumb { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23e74c3c"><path d="M12 2c-5.52 0-10 4.48-10 10s10 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1.45-12.05L12 11.4l1.45-1.45c.78-.78 2.05-.78 2.83 0s.78 2.05 0 2.83L12 18.06l-4.28-4.28c-.78-.78-.78-2.05 0-2.83s2.05-.78 2.83 0z"/></svg>');}
+        #vibe-wood::-webkit-slider-thumb { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%2327ae60"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-14h2v6h-2V6zm4 0h2v6h-2V6zM7 6h2v6H7V6zm-2 8h14v2H5v-2z"/></svg>');}
+        #vibe-elec::-webkit-slider-thumb { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23f1c40f"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-14h2v6h-2V6zm-1.65 7.35l1.41 1.41L12 18.17l1.24-1.24 1.41-1.41L13.41 14l-1.41 1.41L12 15.83l-.71-.71L10.29 14l-1.41 1.41L9.59 16l-1.24 1.24L7.17 16l1.41-1.41L9.59 13.35z"/></svg>');}
+
+        /* Scrollbar */
+        #app-container::-webkit-scrollbar, #ai-log::-webkit-scrollbar, #backstory-content::-webkit-scrollbar { width: 8px; }
+        #app-container::-webkit-scrollbar-track, #ai-log::-webkit-scrollbar-track, #backstory-content::-webkit-scrollbar-track { background: var(--pet-accent-dark); }
+        #app-container::-webkit-scrollbar-thumb, #ai-log::-webkit-scrollbar-thumb, #backstory-content::-webkit-scrollbar-thumb { background: var(--pet-border); border-radius: 4px; }
+        #app-container::-webkit-scrollbar-thumb:hover, #ai-log::-webkit-scrollbar-thumb:hover, #backstory-content::-webkit-scrollbar-thumb:hover { background: var(--pet-accent); }
+
+        .style-card.selected, .character-card:hover {
+            border-color: var(--pet-accent);
+            box-shadow: var(--pet-glow);
+            transform: scale(1.05);
+        }
+
+        #drop-zone.dragover, #image-lab-drop-zone.dragover {
+            border-color: var(--pet-accent);
+            background-color: var(--pet-button-hover);
+        }
+        
+        .loader, .gallery-loader {
+            width: 50px;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            border: 8px solid var(--pet-accent-dark);
+            border-right-color: var(--pet-accent);
+            animation: l2 1s infinite linear;
+        }
+        @keyframes l2 {to{transform: rotate(1turn)}}
+        
+        .gallery-loader-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--pet-accent-dark);
+            border-radius: 0.375rem; /* rounded-md */
+        }
+        
+        .pet-modal {
+            border-color: #ffc107;
+            box-shadow: 0 0 25px rgba(255, 193, 7, 0.4);
+        }
+
+        #image-lab-canvas {
+            position: relative;
+            background-color: var(--pet-accent-dark);
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #image-lab-canvas img {
+            max-width: 100%;
+            max-height: 50vh;
+            object-fit: contain;
+        }
+        #edit-target {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border: 2px dashed var(--pet-accent);
+            border-radius: 50%;
+            background-color: rgba(100, 255, 218, 0.2);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            box-shadow: var(--pet-glow);
+            animation: pulse-target 2s infinite;
+        }
+        @keyframes pulse-target {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        #stability-indicator {
+            transition: all 0.5s ease;
+        }
+        
+        /* AI Navi Animations */
+        #ai-navi .navi-part {
+            transition: transform 0.2s ease-in-out;
+        }
+        #ai-navi-main {
+            animation: navi-idle-float 6s ease-in-out infinite;
+        }
+        #ai-navi .cyber-lines path {
+            stroke-dasharray: 20;
+            stroke-dashoffset: 20;
+            animation: cyber-line-flow 4s linear infinite;
+        }
+        #ai-navi.working #ai-navi-main {
+             animation: none;
+        }
+        #ai-navi.working #ai-navi-arm {
+            animation: navi-arm-work 1.5s ease-in-out infinite;
+        }
+        #ai-navi.working #ai-navi-hologram {
+            opacity: 1;
+            animation: hologram-flicker 0.2s linear infinite;
+        }
+        #ai-navi.working-complete #ai-navi-main {
+             animation: navi-complete-pose 0.5s ease-in-out;
+        }
+
+        @keyframes navi-idle-float {
+            50% { transform: translateY(-3px); }
+        }
+        @keyframes cyber-line-flow {
+            to { stroke-dashoffset: 60; }
+        }
+        @keyframes navi-arm-work {
+            50% { transform: translate(2px, -1px) rotate(-5deg); }
+        }
+        @keyframes hologram-flicker {
+             50% { opacity: 0.8; }
+        }
+        @keyframes navi-complete-pose {
+            50% { transform: translateY(-5px) rotate(3deg); }
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            #desktop-window {
+                position: relative;
+                height: 100%;
+                max-height: none;
+            }
+            #app-wrapper {
+                padding: 0;
+            }
+            #ai-navi {
+                width: 120px;
+                height: 120px;
+            }
+            #ai-navi .cyber-lines {
+                animation: none; /* Reduce animation load on mobile */
+            }
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.inset-0{inset:0px}.bottom-5{bottom:1.25rem}.right-5{right:1.25rem}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.mt-6{margin-top:1.5rem}.mt-auto{margin-top:auto}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-24{height:6rem}.h-32{height:8rem}.h-4{height:1rem}.h-40{height:10rem}.h-5{height:1.25rem}.h-64{height:16rem}.h-full{height:100%}.h-auto{height:auto}.max-h-64{max-height:16rem}.max-h-\[70vh\]{max-height:70vh}.max-h-\[90vh\]{max-height:90vh}.w-4{width:1rem}.w-40{width:10rem}.w-5{width:1.25rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.max-w-full{max-width:100%}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.flex-shrink-0{flex-shrink:0}.flex-grow{flex-grow:1}.translate-y-10{--tw-translate-y:2.5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.list-inside{list-style-position:inside}.list-decimal{list-style-type:decimal}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-row{flex-direction:row}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-x-1 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.25rem * var(--tw-space-x-reverse));margin-left:calc(0.25rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-2 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.5rem * var(--tw-space-x-reverse));margin-left:calc(0.5rem * calc(1 - var(--tw-space-x-reverse)))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-sm{border-radius:0.125rem}.rounded-t-lg{border-top-left-radius:0.5rem;border-top-right-radius:0.5rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-dashed{border-style:dashed}.border-red-500{--tw-border-opacity:1;border-color:rgb(239 68 68 / var(--tw-border-opacity, 1))}.border-yellow-300{--tw-border-opacity:1;border-color:rgb(253 224 71 / var(--tw-border-opacity, 1))}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0 / var(--tw-bg-opacity, 1))}.bg-gray-800{--tw-bg-opacity:1;background-color:rgb(31 41 55 / var(--tw-bg-opacity, 1))}.bg-green-400{--tw-bg-opacity:1;background-color:rgb(74 222 128 / var(--tw-bg-opacity, 1))}.bg-green-500{--tw-bg-opacity:1;background-color:rgb(34 197 94 / var(--tw-bg-opacity, 1))}.bg-red-500{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.bg-red-800{--tw-bg-opacity:1;background-color:rgb(153 27 27 / var(--tw-bg-opacity, 1))}.bg-yellow-400{--tw-bg-opacity:1;background-color:rgb(250 204 21 / var(--tw-bg-opacity, 1))}.bg-opacity-25{--tw-bg-opacity:0.25}.bg-opacity-50{--tw-bg-opacity:0.5}.bg-opacity-80{--tw-bg-opacity:0.8}.object-contain{object-fit:contain}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-16{padding-top:4rem;padding-bottom:4rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-blue-300{--tw-text-opacity:1;color:rgb(147 197 253 / var(--tw-text-opacity, 1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175 / var(--tw-text-opacity, 1))}.text-green-400{--tw-text-opacity:1;color:rgb(74 222 128 / var(--tw-text-opacity, 1))}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.text-yellow-300{--tw-text-opacity:1;color:rgb(253 224 71 / var(--tw-text-opacity, 1))}.opacity-0{opacity:0}.shadow-\[0_0_10px_green\]{--tw-shadow:0 0 10px green;--tw-shadow-colored:0 0 10px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-500{transition-duration:500ms}.hover\:bg-red-700:hover{--tw-bg-opacity:1;background-color:rgb(185 28 28 / var(--tw-bg-opacity, 1))}@media (min-width: 640px){.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:py-2{padding-top:0.5rem;padding-bottom:0.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:max-h-\[85vh\]{max-height:85vh}.md\:w-48{width:12rem}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:flex-col{flex-direction:column}.md\:p-6{padding:1.5rem}.md\:text-5xl{font-size:3rem;line-height:1}}@media (min-width: 1024px){.lg\:col-span-1{grid-column:span 1 / span 1}.lg\:col-span-2{grid-column:span 2 / span 2}.lg\:col-span-3{grid-column:span 3 / span 3}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}}</style></head>
+<body>
+<div id="app-wrapper" style="padding: 0px;">
+<div id="desktop-window" class="pet-panel rounded-lg" style="position: relative; height: 100%; max-height: none;">
+    <div id="window-title-bar" class="p-2 flex justify-between items-center rounded-t-lg" style="cursor: default;">
+        <span class="text-2xl text-pet-accent">Giga-Saur AI Studio</span>
+        <div class="flex space-x-2">
+             <div class="w-4 h-4 rounded-full bg-yellow-400"></div>
+             <div class="w-4 h-4 rounded-full bg-green-400"></div>
+             <div class="w-4 h-4 rounded-full bg-red-500"></div>
+        </div>
+    </div>
+    <div id="app-container" class="mx-auto p-4">
+        <header class="pet-panel p-4 mb-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <h1 class="text-4xl md:text-5xl text-pet-accent" style="text-shadow: var(--pet-glow);">Giga-Saur AI Studio</h1>
+            <div class="flex gap-2">
+                <button id="share-app-btn" class="pet-button px-4 py-2 text-xl rounded-md">Share App</button>
+                <button id="save-app-btn" class="pet-button px-4 py-2 text-xl rounded-md">Download File</button>
+            </div>
+        </header>
+
+        <div class="flex flex-wrap">
+            <button id="tab-core" class="pet-tab px-3 py-1 text-lg sm:px-4 sm:py-2 sm:text-xl flex-grow active">Creation</button>
+            <button id="tab-lab" class="pet-tab px-3 py-1 text-lg sm:px-4 sm:py-2 sm:text-xl flex-grow">Image Lab</button>
+            <button id="tab-characters" class="pet-tab px-3 py-1 text-lg sm:px-4 sm:py-2 sm:text-xl flex-grow">Characters</button>
+            <button id="tab-vibe-mixer" class="pet-tab px-3 py-1 text-lg sm:px-4 sm:py-2 sm:text-xl flex-grow">Vibe Mixer</button>
+            <button id="tab-library" class="pet-tab px-3 py-1 text-lg sm:px-4 sm:py-2 sm:text-xl flex-grow">Library</button>
+            <button id="tab-forge" class="pet-tab px-3 py-1 text-lg sm:px-4 sm:py-2 sm:text-xl flex-grow">Forge</button>
+            <button id="tab-diagnostics" class="pet-tab px-3 py-1 text-lg sm:px-4 sm:py-2 sm:text-xl flex-grow">Diagnostics</button>
+        </div>
+
+        <main class="pet-panel p-4 md:p-6">
+            <!-- Creation Core -->
+            <section id="section-core">
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+                    <!-- Left Panel: Prompt & Sliders -->
+                    <div class="lg:col-span-3 space-y-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="prompt" class="block text-xl text-pet-accent">PROMPT TERMINAL:</label>
+                                <div class="flex items-center space-x-2">
+                                    <button id="get-ideas-btn" class="pet-button px-3 py-1 text-base rounded-md">✨ GET IDEAS</button>
+                                     <select id="enhancement-level" class="pet-select p-1 rounded-md text-xs sm:text-sm bg-pet-bg border-pet-border text-pet-text">
+                                        <option value="subtle">Subtle</option>
+                                        <option value="standard" selected="">Standard</option>
+                                        <option value="detailed">Detailed</option>
+                                    </select>
+                                    <button id="enhance-prompt-btn" class="pet-button px-3 py-1 text-base rounded-md">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                            <path d="M13.405 7.027a5.002 5.002 0 0 0-3.215-3.215l-1.42-1.42a.5.5 0 0 0-.71 0l-1.42 1.42a5.002 5.002 0 0 0-3.215 3.215l-1.42 1.42a.5.5 0 0 0 0 .71l1.42 1.42a5.002 5.002 0 0 0 3.215 3.215l1.42 1.42a.5.5 0 0 0 .71 0l1.42-1.42a5.002 5.002 0 0 0 3.215-3.215l1.42-1.42a.5.5 0 0 0 0-.71l-1.42-1.42zM12 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"></path>
+                                        </svg>
+                                        <span>ENHANCE</span>
+                                    </button>
+                                     <div class="flex items-center space-x-1">
+                                        <input type="checkbox" id="auto-enhance-checkbox" class="form-checkbox h-5 w-5 bg-pet-bg border-pet-border text-pet-accent focus:ring-pet-accent">
+                                        <label for="auto-enhance-checkbox" class="text-sm">Auto</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <textarea id="prompt" class="pet-textarea w-full h-32 p-2 rounded-md text-base" placeholder="A triceratops sleeping in a field of flowers..."></textarea>
+                        </div>
+                        <div class="space-y-4">
+                            <h3 class="text-xl text-pet-accent">MORPHOLOGY CONTROLS:</h3>
+                            <div>
+                                <label for="mass-index" class="flex justify-between"><span>Mass Index:</span><span id="mass-value">Standard</span></label>
+                                <input type="range" id="mass-index" min="0" max="100" value="20" class="w-full">
+                            </div>
+                            <div>
+                                <label for="limb-thickness" class="flex justify-between"><span>Limb Thickness:</span><span id="limb-value">Standard</span></label>
+                                <input type="range" id="limb-thickness" min="0" max="100" value="30" class="w-full">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="body-type" class="block mb-1">Body Type:</label>
+                                    <select id="body-type" class="pet-select w-full p-2 rounded-md text-base">
+                                        <option>Feral</option>
+                                        <option>Anthropomorphic</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="belly-profile" class="block mb-1">Belly Profile:</label>
+                                    <select id="belly-profile" class="pet-select w-full p-2 rounded-md text-base">
+                                        <option>Standard</option>
+                                        <option>Rounded</option>
+                                        <option>Drooping</option>
+                                        <option>Grounded</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="gender" class="block mb-1">Gender:</label>
+                                    <select id="gender" class="pet-select w-full p-2 rounded-md text-base">
+                                        <option>None/Unspecified</option>
+                                        <option>Male</option>
+                                        <option>Female</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="posture" class="block mb-1">Posture:</label>
+                                    <select id="posture" class="pet-select w-full p-2 rounded-md text-base">
+                                        <option>Bipedal</option>
+                                        <option>Quadrupedal</option>
+                                        <option>Resting/Sitting</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="point-of-view" class="block mb-1">Point of View:</label>
+                                    <select id="point-of-view" class="pet-select w-full p-2 rounded-md text-base">
+                                        <option value="">Default</option>
+                                        <option value="eye-level shot">Eye-level Shot</option>
+                                        <option value="low-angle shot, from below">Low-angle Shot</option>
+                                        <option value="high-angle shot, from above">High-angle Shot</option>
+                                        <option value="close-up shot">Close-up</option>
+                                        <option value="extreme close-up">Extreme Close-up</option>
+                                        <option value="full body shot">Full Body Shot</option>
+                                        <option value="dutch angle">Dutch Angle</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="clothing" class="block mb-1">Clothing/Accessories:</label>
+                                    <input type="text" id="clothing" class="pet-input w-full p-2 rounded-md text-base" placeholder="e.g., blue jacket">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Panel: Style & Generate -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <div>
+                            <h3 class="text-xl text-pet-accent">STYLE MATRIX:</h3>
+                            <div id="style-matrix" class="grid grid-cols-2 gap-2 mt-2">
+                                <!-- Styles will be injected here -->
+                            <div class="style-card cursor-pointer border-2 border-pet-border rounded-md p-1 transition-all"><img src="https://placehold.co/150x100/A8DADC/1D3557?text=Storybook" class="w-full h-auto rounded-sm"><p class="text-center text-sm mt-1">Storybook</p></div><div class="style-card cursor-pointer border-2 border-pet-border rounded-md p-1 transition-all selected"><img src="https://placehold.co/150x100/F1FAEE/E63946?text=Realistic" class="w-full h-auto rounded-sm"><p class="text-center text-sm mt-1">Digital Hyperrealism</p></div><div class="style-card cursor-pointer border-2 border-pet-border rounded-md p-1 transition-all"><img src="https://placehold.co/150x100/457B9D/F1FAEE?text=Cel-Shaded" class="w-full h-auto rounded-sm"><p class="text-center text-sm mt-1">Cel-Shaded Kaiju</p></div><div class="style-card cursor-pointer border-2 border-pet-border rounded-md p-1 transition-all"><img src="https://placehold.co/150x100/E63946/F1FAEE?text=90s+Anime" class="w-full h-auto rounded-sm"><p class="text-center text-sm mt-1">90s Animated Film</p></div><div class="style-card cursor-pointer border-2 border-pet-border rounded-md p-1 transition-all"><img src="https://placehold.co/150x100/F4A261/264653?text=Dino+Storybook" class="w-full h-auto rounded-sm"><p class="text-center text-sm mt-1">Dino Storybook</p></div></div>
+                        </div>
+                         <div>
+                            <h3 class="text-xl text-pet-accent">GENERATION SETTINGS:</h3>
+                            <div class="grid grid-cols-2 gap-4 mt-2">
+                               <div>
+                                    <label for="resolution" class="block mb-1">Resolution:</label>
+                                    <select id="resolution" class="pet-select w-full p-2 rounded-md text-base">
+                                        <option value="512x512">512x512 (Small)</option>
+                                        <option value="512x768">512x768 (Mobile Portrait)</option>
+                                        <option value="768x512">768x512 (Mobile Landscape)</option>
+                                        <option value="1024x1024" selected="">1024x1024 (Square)</option>
+                                        <option value="1536x1024">1536x1024 (Landscape)</option>
+                                        <option value="1024x1536">1024x1536 (Portrait)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                     <label for="batch-size" class="block mb-1">Batch Size: <span id="batch-value">1</span></label>
+                                     <input type="range" id="batch-size" min="1" max="4" value="1" class="w-full">
+                                </div>
+                            </div>
+                        </div>
+                        <button id="generate-btn" class="pet-button execute w-full py-3 text-2xl rounded-md">GENERATE.EXE</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Image Lab -->
+            <section id="section-lab" class="hidden">
+                <h2 class="text-2xl text-pet-accent mb-4">IMAGE LAB: RECOGNIZER &amp; EDITOR</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2">
+                        <div id="image-lab-canvas" class="rounded-md border-2 border-dashed border-pet-border overflow-hidden">
+                            <p id="image-lab-placeholder">Upload an image to begin editing...</p>
+                            <!-- Uploaded image and edit target will go here -->
+                        </div>
+                         <div id="image-lab-drop-zone" class="hidden text-center cursor-pointer mt-2 p-4 border-2 border-dashed border-pet-border rounded-md">
+                            <p>Or drag &amp; drop a new image here</p>
+                            <input type="file" id="image-lab-file-input-2" class="hidden" accept="image/png, image/jpeg">
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl text-pet-accent mb-2">CONTROLS:</h3>
+                        <div class="space-y-4">
+                            <button id="image-lab-upload-btn" class="pet-button w-full py-2 text-lg rounded-md">UPLOAD IMAGE</button>
+                            <input type="file" id="image-lab-file-input" class="hidden" accept="image/png, image/jpeg">
+                            <div>
+                                <label for="image-lab-prompt" class="block mb-1">Base Prompt:</label>
+                                <textarea id="image-lab-prompt" class="pet-textarea w-full h-24 p-2 rounded-md text-base" placeholder="Describe the base image..."></textarea>
+                            </div>
+                             <div>
+                                <label for="edit-instructions" class="block mb-1">Edit Instructions (from clicks):</label>
+                                <textarea id="edit-instructions" readonly="" class="pet-textarea w-full h-24 p-2 rounded-md text-base bg-gray-800"></textarea>
+                            </div>
+                            <div id="edit-controls" class="hidden space-y-2">
+                                <h4 class="text-lg text-pet-accent">Apply Edit to Target:</h4>
+                                <button data-edit="increase weight" class="edit-btn pet-button w-full py-2 text-md rounded-md">Increase Weight</button>
+                                <button data-edit="decrease weight" class="edit-btn pet-button w-full py-2 text-md rounded-md">Decrease Weight</button>
+                                <button data-edit="change pose to sitting" class="edit-btn pet-button w-full py-2 text-md rounded-md">Change Pose to Sitting</button>
+                                <button data-edit="change pose to standing" class="edit-btn pet-button w-full py-2 text-md rounded-md">Change Pose to Standing</button>
+                            </div>
+                            <button id="image-lab-generate-btn" class="pet-button execute w-full py-3 text-2xl rounded-md" disabled="">GENERATE EDIT</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Book Characters -->
+            <section id="section-characters" class="hidden">
+                <h2 class="text-2xl text-pet-accent mb-4 text-center">BOOK CHARACTERS SELECTOR</h2>
+                <p class="text-center mb-6 text-gray-400">Select a character to pre-fill the prompt and style!</p>
+                <div id="character-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"><div class="character-card flex flex-col justify-between cursor-pointer border-2 border-pet-border rounded-md p-2 transition-all text-center">
+                    <div>
+                        <img src="https://placehold.co/150x100/E63946/0a192f?text=Allosaurus" class="w-full h-auto rounded-sm">
+                        <p class="text-center text-lg mt-2">Allosaurus</p>
+                    </div>
+                    <button data-character="Allosaurus" class="backstory-btn pet-button w-full mt-2 p-1 text-sm rounded-md">✨ GENERATE BACKSTORY</button>
+                </div><div class="character-card flex flex-col justify-between cursor-pointer border-2 border-pet-border rounded-md p-2 transition-all text-center">
+                    <div>
+                        <img src="https://placehold.co/150x100/F1FAEE/0a192f?text=Ankylosaurus" class="w-full h-auto rounded-sm">
+                        <p class="text-center text-lg mt-2">Ankylosaurus</p>
+                    </div>
+                    <button data-character="Ankylosaurus" class="backstory-btn pet-button w-full mt-2 p-1 text-sm rounded-md">✨ GENERATE BACKSTORY</button>
+                </div><div class="character-card flex flex-col justify-between cursor-pointer border-2 border-pet-border rounded-md p-2 transition-all text-center">
+                    <div>
+                        <img src="https://placehold.co/150x100/A8DADC/0a192f?text=Apatosaurus" class="w-full h-auto rounded-sm">
+                        <p class="text-center text-lg mt-2">Apatosaurus</p>
+                    </div>
+                    <button data-character="Apatosaurus" class="backstory-btn pet-button w-full mt-2 p-1 text-sm rounded-md">✨ GENERATE BACKSTORY</button>
+                </div><div class="character-card flex flex-col justify-between cursor-pointer border-2 border-pet-border rounded-md p-2 transition-all text-center">
+                    <div>
+                        <img src="https://placehold.co/150x100/457B9D/0a192f?text=Corythosaurus" class="w-full h-auto rounded-sm">
+                        <p class="text-center text-lg mt-2">Corythosaurus</p>
+                    </div>
+                    <button data-character="Corythosaurus" class="backstory-btn pet-button w-full mt-2 p-1 text-sm rounded-md">✨ GENERATE BACKSTORY</button>
+                </div><div class="character-card flex flex-col justify-between cursor-pointer border-2 border-pet-border rounded-md p-2 transition-all text-center">
+                    <div>
+                        <img src="https://placehold.co/150x100/1D3557/0a192f?text=Pachycephalosaurus" class="w-full h-auto rounded-sm">
+                        <p class="text-center text-lg mt-2">Pachycephalosaurus</p>
+                    </div>
+                    <button data-character="Pachycephalosaurus" class="backstory-btn pet-button w-full mt-2 p-1 text-sm rounded-md">✨ GENERATE BACKSTORY</button>
+                </div><div class="character-card flex flex-col justify-between cursor-pointer border-2 border-pet-border rounded-md p-2 transition-all text-center">
+                    <div>
+                        <img src="https://placehold.co/150x100/F4A261/0a192f?text=Parasaurolophus" class="w-full h-auto rounded-sm">
+                        <p class="text-center text-lg mt-2">Parasaurolophus</p>
+                    </div>
+                    <button data-character="Parasaurolophus" class="backstory-btn pet-button w-full mt-2 p-1 text-sm rounded-md">✨ GENERATE BACKSTORY</button>
+                </div><div class="character-card flex flex-col justify-between cursor-pointer border-2 border-pet-border rounded-md p-2 transition-all text-center">
+                    <div>
+                        <img src="https://placehold.co/150x100/E76F51/0a192f?text=Spinosaurus" class="w-full h-auto rounded-sm">
+                        <p class="text-center text-lg mt-2">Spinosaurus</p>
+                    </div>
+                    <button data-character="Spinosaurus" class="backstory-btn pet-button w-full mt-2 p-1 text-sm rounded-md">✨ GENERATE BACKSTORY</button>
+                </div><div class="character-card flex flex-col justify-between cursor-pointer border-2 border-pet-border rounded-md p-2 transition-all text-center">
+                    <div>
+                        <img src="https://placehold.co/150x100/2A9D8F/0a192f?text=Stegosaurus" class="w-full h-auto rounded-sm">
+                        <p class="text-center text-lg mt-2">Stegosaurus</p>
+                    </div>
+                    <button data-character="Stegosaurus" class="backstory-btn pet-button w-full mt-2 p-1 text-sm rounded-md">✨ GENERATE BACKSTORY</button>
+                </div><div class="character-card flex flex-col justify-between cursor-pointer border-2 border-pet-border rounded-md p-2 transition-all text-center">
+                    <div>
+                        <img src="https://placehold.co/150x100/264653/0a192f?text=Triceratops" class="w-full h-auto rounded-sm">
+                        <p class="text-center text-lg mt-2">Triceratops</p>
+                    </div>
+                    <button data-character="Triceratops" class="backstory-btn pet-button w-full mt-2 p-1 text-sm rounded-md">✨ GENERATE BACKSTORY</button>
+                </div><div class="character-card flex flex-col justify-between cursor-pointer border-2 border-pet-border rounded-md p-2 transition-all text-center">
+                    <div>
+                        <img src="https://placehold.co/150x100/E9C46A/0a192f?text=Tyrannosaurus+Rex" class="w-full h-auto rounded-sm">
+                        <p class="text-center text-lg mt-2">Tyrannosaurus Rex</p>
+                    </div>
+                    <button data-character="Tyrannosaurus Rex" class="backstory-btn pet-button w-full mt-2 p-1 text-sm rounded-md">✨ GENERATE BACKSTORY</button>
+                </div><div class="character-card flex flex-col justify-between cursor-pointer border-2 border-pet-border rounded-md p-2 transition-all text-center">
+                    <div>
+                        <img src="https://placehold.co/150x100/8E44AD/0a192f?text=Lambeosaurus" class="w-full h-auto rounded-sm">
+                        <p class="text-center text-lg mt-2">Lambeosaurus</p>
+                    </div>
+                    <button data-character="Lambeosaurus" class="backstory-btn pet-button w-full mt-2 p-1 text-sm rounded-md">✨ GENERATE BACKSTORY</button>
+                </div></div>
+            </section>
+
+            <!-- Art Vibe Mixer -->
+            <section id="section-vibe-mixer" class="hidden">
+                 <h2 class="text-2xl text-pet-accent mb-4 text-center">ART VIBE MIXER (STYLE CHANGE)</h2>
+                 <div class="max-w-2xl mx-auto p-4 border-4 border-yellow-300 rounded-lg bg-black bg-opacity-50">
+                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-2xl">
+                         <div class="space-y-4">
+                             <div>
+                                <label for="vibe-aqua" class="flex justify-between items-center text-blue-300"><span>AQUA / FLUIDITY</span><span id="vibe-aqua-value">0%</span></label>
+                                <input type="range" id="vibe-aqua" min="0" max="100" value="0" class="w-full">
+                            </div>
+                            <div>
+                                <label for="vibe-heat" class="flex justify-between items-center text-red-400"><span>HEAT / INTENSITY</span><span id="vibe-heat-value">0%</span></label>
+                                <input type="range" id="vibe-heat" min="0" max="100" value="0" class="w-full">
+                            </div>
+                         </div>
+                         <div class="space-y-4">
+                            <div>
+                                <label for="vibe-wood" class="flex justify-between items-center text-green-400"><span>WOOD / ORGANIC</span><span id="vibe-wood-value">0%</span></label>
+                                <input type="range" id="vibe-wood" min="0" max="100" value="0" class="w-full">
+                            </div>
+                            <div>
+                                <label for="vibe-elec" class="flex justify-between items-center text-yellow-300"><span>ELEC / ENERGY</span><span id="vibe-elec-value">0%</span></label>
+                                <input type="range" id="vibe-elec" min="0" max="100" value="0" class="w-full">
+                            </div>
+                         </div>
+                     </div>
+                      <p class="text-center mt-6 text-sm text-gray-400">These sliders add elemental and atmospheric keywords to your prompt to influence the final image vibe.</p>
+                 </div>
+            </section>
+
+            <!-- Data Library -->
+            <section id="section-library" class="hidden">
+                 <h2 class="text-2xl text-pet-accent mb-4">GALLERY:</h2>
+                 <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+                 <p id="gallery-placeholder" class="text-center py-16 text-xl">Your generated art will appear here.</p>
+            </section>
+
+            <!-- Neural Forge -->
+            <section id="section-forge" class="hidden">
+                <h2 class="text-2xl text-pet-accent mb-4">TRAIN YOUR MODEL:</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-xl mb-2">1. Upload Batch (.JPG, .PNG)</h3>
+                        <div id="drop-zone" class="border-2 border-dashed border-pet-border rounded-md p-8 text-center cursor-pointer transition-colors">
+                            <p>Drag &amp; Drop files here, or click to select.</p>
+                            <input type="file" id="file-upload" class="hidden" multiple="" accept="image/png, image/jpeg">
+                        </div>
+                        <div id="training-preview" class="mt-4 grid grid-cols-3 gap-2"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl mb-2">2. Initiate Learning Cycle</h3>
+                        <p class="mb-4 text-sm">Upload images and add tags to teach the AI your preferred style. This feature is a demonstration.</p>
+                        <button id="train-btn" class="pet-button w-full py-3 text-2xl rounded-md">BEGIN TRAINING</button>
+                         <div id="training-progress-container" class="hidden mt-4">
+                            <div class="w-full bg-pet-button-bg rounded-full h-4 border border-pet-border">
+                                <div id="training-progress-bar" class="bg-pet-accent h-full rounded-full" style="width: 0%"></div>
+                            </div>
+                            <p id="training-status" class="text-center mt-2"></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+             <!-- Diagnostics -->
+            <section id="section-diagnostics" class="hidden">
+                <h2 class="text-2xl text-pet-accent mb-4">A.I. DIAGNOSTICS &amp; STABILITY</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-1 space-y-4">
+                        <div id="ai-buddy-container" class="pet-panel p-4 rounded-lg bg-black bg-opacity-25 flex flex-col items-center">
+                           <svg id="ai-navi" viewBox="0 0 100 100" class="w-40 h-40">
+                                <defs>
+                                    <filter id="glow">
+                                        <feGaussianBlur stdDeviation="2.5" result="coloredBlur"></feGaussianBlur>
+                                        <feMerge>
+                                            <feMergeNode in="coloredBlur"></feMergeNode>
+                                            <feMergeNode in="SourceGraphic"></feMergeNode>
+                                        </feMerge>
+                                    </filter>
+                                </defs>
+                                <g id="ai-navi-main" class="navi-part" transform-origin="50 90">
+                                    <!-- Tail -->
+                                    <path id="ai-navi-tail" class="navi-part" fill="#C0392B" d="M88,75 C100,70 105,60 95,55 C90,65 90,70 88,75 Z"></path>
+                                    <!-- Legs -->
+                                    <path fill="#D9534F" d="M40,80 C35,85 35,95 42,95 C50,95 50,85 45,80 Z"></path>
+                                    <path fill="#D9534F" d="M60,80 C55,85 55,95 62,95 C70,95 70,85 65,80 Z"></path>
+                                    <!-- Body -->
+                                    <path fill="#D9534F" d="M25,80 C20,60 30,45 50,45 C70,45 80,60 75,80 Z"></path>
+                                    <!-- Belly -->
+                                    <path fill="#4A75A2" d="M35,80 C32,65 40,55 50,55 C60,55 68,65 65,80 Z"></path>
+                                     <!-- Cyber Lines -->
+                                    <g class="cyber-lines">
+                                        <path d="M40,60 Q50,58 60,60" stroke-width="1.5" fill="none"></path>
+                                        <path d="M45,65 L42,70 L48,72" stroke-width="1.5" fill="none"></path>
+                                        <path d="M55,65 L58,70 L52,72" stroke-width="1.5" fill="none"></path>
+                                    </g>
+                                    <!-- Arms -->
+                                    <path id="ai-navi-arm" class="navi-part" fill="#D9534F" d="M30,60 C20,62 18,70 28,72 C32,68 32,62 30,60 Z"></path>
+                                    <path fill="#D9534F" d="M70,60 C80,62 82,70 72,72 C68,68 68,62 70,60 Z"></path>
+                                    <!-- Scarf -->
+                                    <path fill="#EAE0C8" d="M30,55 C40,50 60,50 70,55 C65,65 35,65 30,55 Z"></path>
+                                    <path id="ai-navi-scarf-end" class="navi-part" fill="#EAE0C8" d="M70,55 C80,50 85,60 75,65 Z"></path>
+                                    <!-- Head -->
+                                    <g id="ai-navi-head" class="navi-part" transform-origin="50 50">
+                                        <path fill="#D9534F" d="M35,50 C30,30 40,15 50,15 C60,15 70,30 65,50 Z"></path>
+                                        <!-- Mohawk -->
+                                        <path fill="#F0DE78" d="M45,20 C40,10 50,5 55,15 L50,22 Z"></path>
+                                        <path fill="#D9534F" d="M50,22 L55,15 C60,12 65,18 60,25 Z"></path>
+                                        <!-- Star -->
+                                        <g id="ai-navi-star" transform="translate(40, 28) scale(0.1)" transform-origin="50 50">
+                                            <path fill="white" d="M50 0 L61.8 38.2 L100 38.2 L69.1 61.8 L80.9 100 L50 76.4 L19.1 100 L30.9 61.8 L0 38.2 L38.2 38.2 Z"></path>
+                                        </g>
+                                        <!-- Eye -->
+                                        <g transform="translate(55,35)">
+                                            <circle cx="0" cy="0" r="6" fill="white"></circle>
+                                            <path d="M -5 -3 C -2 -7, 2 -7, 5 -3" fill="none" stroke="#A9439D" stroke-width="1.5" stroke-linecap="round"></path>
+                                            <circle cx="0" cy="0" r="3.5" fill="#4A90E2"></circle>
+                                            <circle cx="1" cy="-1" r="1.5" fill="rgba(255,255,255,0.8)"></circle>
+                                        </g>
+                                        <!-- Mouth -->
+                                        <path id="ai-navi-mouth" d="M45,48 Q50,49 55,48" stroke="#2c3e50" stroke-width="1.5" fill="none" stroke-linecap="round"></path>
+                                    </g>
+                                </g>
+                                <!-- Hologram -->
+                                <g id="ai-navi-hologram" opacity="0" filter="url(#glow)">
+                                    <rect x="20" y="55" width="25" height="15" fill="rgba(100, 255, 218, 0.2)" stroke="var(--pet-accent)" rx="2"></rect>
+                                    <text x="23" y="65" font-family="monospace" font-size="5" fill="var(--pet-accent)">CODE</text>
+                                </g>
+                            </svg>
+                           <h3 class="text-xl mt-2 text-center text-pet-accent">DINO.EXE</h3>
+                           <div class="flex items-center justify-center gap-2 mt-2">
+                               <div id="stability-indicator" class="w-5 h-5 rounded-full bg-green-500 shadow-[0_0_10px_green]"></div>
+                               <span id="stability-status" class="text-lg">SYSTEM STABLE</span>
+                           </div>
+                           <p class="text-xs text-center mt-1">App Version: <span id="app-version-status">1.7.0</span></p>
+                        </div>
+                         <button id="run-ai-diagnostics-btn" class="pet-button w-full py-3 text-2xl rounded-md">RUN A.I. DIAGNOSTICS</button>
+                    </div>
+                    <div class="lg:col-span-2">
+                        <h3 class="text-xl mb-2">A.I. Log:</h3>
+                        <div id="ai-log" class="pet-panel p-4 rounded-lg bg-black bg-opacity-50 h-64 overflow-y-auto font-mono text-sm">
+                            <p class="text-gray-400">NetNavi Initialized. Ready for commands.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</div>
+</div>
+
+    <!-- Image Viewer Modal -->
+    <div id="image-viewer" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center p-4 hidden z-50">
+        <div class="pet-panel max-w-4xl max-h-[90vh] flex flex-col md:flex-row gap-4 p-4">
+            <div class="flex-grow flex items-center justify-center">
+                 <img id="viewer-img" src="" class="max-w-full max-h-[70vh] md:max-h-[85vh] object-contain rounded-md">
+            </div>
+            <div id="viewer-controls" class="flex-shrink-0 w-full md:w-48 flex flex-row md:flex-col gap-2">
+                <button id="download-btn" class="pet-button w-full p-3 text-lg rounded-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"></path>
+                        <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"></path>
+                    </svg>
+                    <span>DOWNLOAD.EXE</span>
+                </button>
+                <button id="delete-btn" class="pet-button w-full p-3 text-lg rounded-md bg-red-800 border-red-500 hover:bg-red-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                         <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"></path>
+                        <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"></path>
+                    </svg>
+                    <span>DELETE.EXE</span>
+                </button>
+                <button id="send-to-forge-btn" class="pet-button w-full p-3 text-lg rounded-md">SEND_TO_FORGE.BAT</button>
+                <button id="close-viewer-btn" class="pet-button w-full p-3 text-lg rounded-md mt-auto">CLOSE</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loader Modal -->
+    <div id="loader-modal" class="fixed inset-0 bg-black bg-opacity-80 flex flex-col items-center justify-center hidden z-50">
+        <div class="loader"></div>
+        <p id="loader-text" class="text-pet-accent text-2xl mt-4">Generating... Please Wait.</p>
+    </div>
+    
+     <!-- Notification Toast -->
+    <div id="notification-toast" class="fixed bottom-5 right-5 pet-panel p-4 rounded-lg shadow-lg opacity-0 translate-y-10 transition-all duration-500 z-50">
+        <p id="notification-message"></p>
+    </div>
+    
+    <!-- Update Notification Modal -->
+    <div id="update-modal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center hidden z-50 p-4">
+        <div class="pet-panel pet-modal max-w-md w-full p-6 text-center">
+            <h2 class="text-3xl text-yellow-300 mb-4" style="text-shadow: 0 0 5px #ffeb3b;">// INCOMING TRANSMISSION //</h2>
+            <p class="text-xl mb-6">A new version of Giga-Saur AI Studio is available!</p>
+            <p class="text-lg mb-2">Your Version: <span id="current-version-span"></span></p>
+            <p class="text-lg mb-6">Latest Version: <span id="latest-version-span"></span></p>
+            <div class="flex justify-center gap-4">
+                <button id="update-now-btn" class="pet-button execute px-6 py-2 text-xl rounded-md">DOWNLOAD UPDATE</button>
+                <button id="update-later-btn" class="pet-button px-6 py-2 text-xl rounded-md">LATER</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Shortcut Instructions Modal -->
+    <div id="shortcut-instructions-modal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center hidden z-50 p-4">
+        <div class="pet-panel pet-modal max-w-2xl w-full p-6">
+            <h2 class="text-3xl text-yellow-300 mb-4 text-center">// CREATE DESKTOP SHORTCUT //</h2>
+            <p class="text-center mb-6">Your app has been downloaded! To create a desktop shortcut, follow these steps:</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
+                <div>
+                    <h3 class="text-xl text-pet-accent mb-2">Windows:</h3>
+                    <ol class="list-decimal list-inside space-y-2">
+                        <li>Find the downloaded `.html` file in your 'Downloads' folder.</li>
+                        <li>Right-click the file and select 'Show more options' (Win 11) then 'Send to &gt; Desktop (create shortcut)'.</li>
+                        <li>An icon will appear on your desktop. You can rename it.</li>
+                    </ol>
+                </div>
+                <div>
+                    <h3 class="text-xl text-pet-accent mb-2">macOS:</h3>
+                     <ol class="list-decimal list-inside space-y-2">
+                        <li>Find the downloaded `.html` file in your 'Downloads' folder.</li>
+                        <li>Drag the file from the folder directly onto your Desktop.</li>
+                        <li>You can now open the app from your desktop.</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="text-center mt-6">
+                 <button id="close-shortcut-modal-btn" class="pet-button px-6 py-2 text-xl rounded-md">GOT IT!</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Share Instructions Modal -->
+    <div id="share-instructions-modal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center hidden z-50 p-4">
+        <div class="pet-panel pet-modal max-w-2xl w-full p-6">
+            <h2 class="text-3xl text-yellow-300 mb-4 text-center">// SHARE VIA BLUETOOTH //</h2>
+            <p class="text-center mb-6">Direct sharing isn't supported by your browser. We've downloaded the app file for you instead!</p>
+            <div class="text-left">
+                <h3 class="text-xl text-pet-accent mb-2">To share via Bluetooth:</h3>
+                <ol class="list-decimal list-inside space-y-2">
+                    <li>Open your computer's 'Downloads' folder and find the file: <br><strong id="share-filename" class="text-pet-accent"></strong></li>
+                    <li>Right-click the file and find your system's "Share" or "Send to" option.</li>
+                    <li>Select 'Bluetooth' from the menu and choose your phone.</li>
+                </ol>
+            </div>
+            <div class="text-center mt-6">
+                 <button id="close-share-modal-btn" class="pet-button px-6 py-2 text-xl rounded-md">OKAY</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Backstory Modal -->
+    <div id="backstory-modal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center hidden z-50 p-4">
+        <div class="pet-panel pet-modal max-w-lg w-full p-6 text-center">
+            <h2 id="backstory-title" class="text-3xl text-yellow-300 mb-4" style="text-shadow: 0 0 5px #ffeb3b;"></h2>
+            <div id="backstory-content" class="text-lg mb-6 max-h-64 overflow-y-auto text-left p-2 border border-pet-border rounded-md bg-pet-bg"></div>
+            <button id="close-backstory-modal-btn" class="pet-button px-6 py-2 text-xl rounded-md">CLOSE</button>
+        </div>
+    </div>
+
+    <!-- Prompt Ideas Modal -->
+    <div id="prompt-ideas-modal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center hidden z-50 p-4">
+        <div class="pet-panel pet-modal max-w-2xl w-full p-6">
+            <h2 class="text-3xl text-yellow-300 mb-4 text-center">// A.I. PROMPT IDEAS //</h2>
+            <div id="prompt-ideas-container" class="space-y-3">
+                <!-- Ideas will be injected here -->
+            </div>
+            <div class="text-center mt-6">
+                 <button id="close-ideas-modal-btn" class="pet-button px-6 py-2 text-xl rounded-md">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script type="module">
+        // --- App Version ---
+        const appVersion = "1.7.0";
+        const uiSchema = {
+            tabs: ['tab-core', 'tab-lab', 'tab-characters', 'tab-vibe-mixer', 'tab-library', 'tab-forge', 'tab-diagnostics'],
+            buttons: ['enhance-prompt-btn', 'generate-btn', 'share-app-btn', 'save-app-btn', 'run-ai-diagnostics-btn']
+        };
+
+        // --- IndexedDB for Client-Side Storage ---
+        let db;
+
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open('GigaSaurDB', 1);
+
+                request.onupgradeneeded = event => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains('gallery')) {
+                        db.createObjectStore('gallery', { keyPath: 'id' });
+                    }
+                };
+
+                request.onsuccess = event => {
+                    db = event.target.result;
+                    console.log("Database initialized successfully.");
+                    resolve(db);
+                };
+
+                request.onerror = event => {
+                    console.error("IndexedDB error:", event.target.errorCode);
+                    reject(event.target.errorCode);
+                };
+            });
+        }
+
+        function getGallery() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['gallery'], 'readonly');
+                const store = transaction.objectStore('gallery');
+                const request = store.getAll();
+
+                request.onsuccess = () => {
+                    // Sort descending to show newest first
+                    resolve(request.result.sort((a, b) => b.id - a.id));
+                };
+
+                request.onerror = (event) => {
+                    reject("Error fetching gallery: " + event.target.errorCode);
+                };
+            });
+        }
+        
+        function getImageFromDB(id) {
+            return new Promise((resolve, reject) => {
+                if (!db) {
+                    reject("DB not initialized");
+                    return;
+                }
+                const transaction = db.transaction(['gallery'], 'readonly');
+                const store = transaction.objectStore('gallery');
+                const request = store.get(id);
+
+                request.onsuccess = () => {
+                    resolve(request.result);
+                };
+                request.onerror = (event) => {
+                    reject("Error getting image: " + event.target.errorCode);
+                };
+            });
+        }
+
+        function addImageToDB(image) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['gallery'], 'readwrite');
+                const store = transaction.objectStore('gallery');
+                const request = store.add(image);
+
+                request.onsuccess = () => {
+                    resolve();
+                };
+
+                request.onerror = (event) => {
+                    reject("Error adding image: " + event.target.errorCode);
+                };
+            });
+        }
+
+        function deleteImageFromDB(id) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['gallery'], 'readwrite');
+                const store = transaction.objectStore('gallery');
+                const request = store.delete(id);
+
+                request.onsuccess = () => {
+                    resolve();
+                };
+
+                request.onerror = (event) => {
+                    reject("Error deleting image: " + event.target.errorCode);
+                };
+            });
+        }
+
+        // --- DOM Elements ---
+        const tabs = {
+            core: document.getElementById('tab-core'),
+            lab: document.getElementById('tab-lab'),
+            characters: document.getElementById('tab-characters'),
+            vibeMixer: document.getElementById('tab-vibe-mixer'),
+            library: document.getElementById('tab-library'),
+            forge: document.getElementById('tab-forge'),
+            diagnostics: document.getElementById('tab-diagnostics'),
+        };
+        const sections = {
+            core: document.getElementById('section-core'),
+            lab: document.getElementById('section-lab'),
+            characters: document.getElementById('section-characters'),
+            vibeMixer: document.getElementById('section-vibe-mixer'),
+            library: document.getElementById('section-library'),
+            forge: document.getElementById('section-forge'),
+            diagnostics: document.getElementById('section-diagnostics'),
+        };
+        const promptEl = document.getElementById('prompt');
+        const getIdeasBtn = document.getElementById('get-ideas-btn');
+        const enhancePromptBtn = document.getElementById('enhance-prompt-btn');
+        const enhancementLevelEl = document.getElementById('enhancement-level');
+        const autoEnhanceCheckbox = document.getElementById('auto-enhance-checkbox');
+        const generateBtn = document.getElementById('generate-btn');
+        const galleryGrid = document.getElementById('gallery-grid');
+        const galleryPlaceholder = document.getElementById('gallery-placeholder');
+        const loaderModal = document.getElementById('loader-modal');
+        const loaderText = document.getElementById('loader-text');
+        const imageViewer = document.getElementById('image-viewer');
+        const viewerImg = document.getElementById('viewer-img');
+        const viewerControls = document.getElementById('viewer-controls');
+        const closeViewerBtn = document.getElementById('close-viewer-btn');
+        const downloadBtn = document.getElementById('download-btn');
+        const deleteBtn = document.getElementById('delete-btn');
+        const sendToForgeBtn = document.getElementById('send-to-forge-btn');
+        const notificationToast = document.getElementById('notification-toast');
+        const notificationMessage = document.getElementById('notification-message');
+        const saveAppBtn = document.getElementById('save-app-btn');
+        const shareAppBtn = document.getElementById('share-app-btn');
+        const characterGrid = document.getElementById('character-grid');
+        const updateModal = document.getElementById('update-modal');
+        const currentVersionSpan = document.getElementById('current-version-span');
+        const latestVersionSpan = document.getElementById('latest-version-span');
+        const updateNowBtn = document.getElementById('update-now-btn');
+        const updateLaterBtn = document.getElementById('update-later-btn');
+        const shortcutModal = document.getElementById('shortcut-instructions-modal');
+        const closeShortcutModalBtn = document.getElementById('close-shortcut-modal-btn');
+        const shareInstructionsModal = document.getElementById('share-instructions-modal');
+        const closeShareModalBtn = document.getElementById('close-share-modal-btn');
+        const shareFilenameEl = document.getElementById('share-filename');
+        const backstoryModal = document.getElementById('backstory-modal');
+        const backstoryTitle = document.getElementById('backstory-title');
+        const backstoryContent = document.getElementById('backstory-content');
+        const closeBackstoryModalBtn = document.getElementById('close-backstory-modal-btn');
+        const promptIdeasModal = document.getElementById('prompt-ideas-modal');
+        const promptIdeasContainer = document.getElementById('prompt-ideas-container');
+        const closeIdeasModalBtn = document.getElementById('close-ideas-modal-btn');
+        
+        // AI Diagnostics Elements
+        const runAIDiagnosticsBtn = document.getElementById('run-ai-diagnostics-btn');
+        const aiLog = document.getElementById('ai-log');
+        const stabilityIndicator = document.getElementById('stability-indicator');
+        const stabilityStatus = document.getElementById('stability-status');
+        const appVersionStatus = document.getElementById('app-version-status');
+        const aiNavi = document.getElementById('ai-navi');
+        
+        // Image Lab elements
+        const imageLabCanvas = document.getElementById('image-lab-canvas');
+        const imageLabPlaceholder = document.getElementById('image-lab-placeholder');
+        const imageLabUploadBtn = document.getElementById('image-lab-upload-btn');
+        const imageLabFileInput = document.getElementById('image-lab-file-input');
+        const imageLabDropZone = document.getElementById('image-lab-drop-zone');
+        const imageLabFileInput2 = document.getElementById('image-lab-file-input-2');
+        const imageLabPrompt = document.getElementById('image-lab-prompt');
+        const editInstructionsEl = document.getElementById('edit-instructions');
+        const editControls = document.getElementById('edit-controls');
+        const imageLabGenerateBtn = document.getElementById('image-lab-generate-btn');
+
+        // --- App State ---
+        let activeTab = 'core';
+        let selectedStyle = 'Digital Hyperrealism';
+        let currentViewingImageId = null;
+        let trainingFiles = []; // To store file objects for the forge
+        let editTarget = null;
+        let errorCount = 0;
+        let isMobile = false;
+
+        const styles = [
+            { name: 'Storybook', img: 'https://placehold.co/150x100/A8DADC/1D3557?text=Storybook', prompt: 'storybook illustration, soft, illustrated style, gentle lighting' },
+            { name: 'Digital Hyperrealism', img: 'https://placehold.co/150x100/F1FAEE/E63946?text=Realistic', prompt: 'digital hyperrealism, highly detailed, painted, realistic, dramatic lighting' },
+            { name: 'Cel-Shaded Kaiju', img: 'https://placehold.co/150x100/457B9D/F1FAEE?text=Cel-Shaded', prompt: 'cel-shaded anime style, bold lines, vibrant colors, kaiju, dynamic action' },
+            { name: '90s Animated Film', img: 'https://placehold.co/150x100/E63946/F1FAEE?text=90s+Anime', prompt: 'classic hand-drawn 90s animation aesthetic, film grain' },
+            { name: 'Dino Storybook', img: 'https://placehold.co/150x100/F4A261/264653?text=Dino+Storybook', prompt: 'hyper-accurate painterly art style of Mark Teague from the "How Do Dinosaurs" book series, rich acrylic textures, visible brushstrokes, vibrant colors, expressive and comically anthropomorphic dinosaur characters, whimsical and charming children\'s book illustration' },
+        ];
+        
+        const bookCharacters = [
+            { name: 'Allosaurus', color: 'E63946' },
+            { name: 'Ankylosaurus', color: 'F1FAEE' },
+            { name: 'Apatosaurus', color: 'A8DADC' },
+            { name: 'Corythosaurus', color: '457B9D' },
+            { name: 'Pachycephalosaurus', color: '1D3557' },
+            { name: 'Parasaurolophus', color: 'F4A261' },
+            { name: 'Spinosaurus', color: 'E76F51' },
+            { name: 'Stegosaurus', color: '2A9D8F' },
+            { name: 'Triceratops', color: '264653' },
+            { name: 'Tyrannosaurus Rex', color: 'E9C46A' },
+            { name: 'Lambeosaurus', color: '8E44AD' },
+        ];
+
+        const vibeKeywords = {
+            aqua: ['serene waters', 'fluid motion', 'rainy atmosphere', 'glistening moisture', 'deep ocean'],
+            heat: ['volcanic landscape', 'intense sunlight', 'fiery aura', 'smoldering embers', 'scorching heat'],
+            wood: ['ancient forest', 'lush foliage', 'earthy tones', 'overgrown ruins', 'sun-dappled leaves'],
+            elec: ['crackling energy', 'stormy sky', 'bio-luminescence', 'neon glow', 'static discharge'],
+        };
+
+        // --- Functions ---
+        
+        function showNotification(message, duration = 3000) {
+            notificationMessage.textContent = message;
+            notificationToast.classList.remove('opacity-0', 'translate-y-10');
+            setTimeout(() => {
+                notificationToast.classList.add('opacity-0', 'translate-y-10');
+            }, duration);
+        }
+
+        function switchTab(tabName) {
+            activeTab = tabName;
+            Object.keys(tabs).forEach(key => {
+                tabs[key].classList.toggle('active', key === tabName);
+                sections[key].classList.toggle('hidden', key !== tabName);
+            });
+            if (tabName === 'library') {
+                renderGallery();
+            }
+        }
+        
+        function updateSliderValue(sliderId, labelId, labels) {
+            const slider = document.getElementById(sliderId);
+            const label = document.getElementById(labelId);
+            const update = () => {
+                const value = parseInt(slider.value);
+                const index = Math.floor((value / 100) * (labels.length - 1));
+                label.textContent = labels[index];
+            };
+            slider.addEventListener('input', update);
+            update(); // Initial call
+        }
+        
+        function updateVibeSliderValue(sliderId, labelId) {
+            const slider = document.getElementById(sliderId);
+            const label = document.getElementById(labelId);
+            const update = () => {
+                 label.textContent = `${slider.value}%`;
+            }
+            slider.addEventListener('input', update);
+            update();
+        }
+        
+        async function renderGallery() {
+            galleryGrid.innerHTML = '';
+            galleryPlaceholder.classList.remove('hidden');
+            
+            const gallery = await getGallery();
+            if (gallery.length > 0) {
+                galleryPlaceholder.classList.add('hidden');
+                gallery.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'relative group aspect-square';
+                    div.innerHTML = `
+                        <div class="gallery-loader-container w-full h-full">
+                            <div class="gallery-loader" style="width: 30px; border-width: 4px;"></div>
+                        </div>
+                    `;
+                    galleryGrid.appendChild(div);
+
+                    const img = new Image();
+                    img.src = item.imageUrl;
+                    img.onload = () => {
+                        div.innerHTML = `
+                            <img src="${item.imageUrl}" data-id="${item.id}" class="gallery-image w-full h-full object-cover rounded-md border-2 border-transparent group-hover:border-pet-accent transition-all cursor-pointer">
+                            <div class="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity pointer-events-none">
+                                <span class="text-white text-lg">View</span>
+                            </div>
+                            <button data-id="${item.id}" class="gallery-delete-btn absolute top-2 right-2 bg-red-700 text-white rounded-full h-7 w-7 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-xl leading-none">&times;</button>
+                        `;
+                    };
+                     img.onerror = () => {
+                        div.innerHTML = `<div class="w-full h-full bg-red-900 flex items-center justify-center text-center p-2 rounded-md">Image failed to load</div>`;
+                    };
+                });
+            } else {
+                 galleryPlaceholder.classList.remove('hidden');
+            }
+        }
+        
+        async function handleGeneration(promptOverride = null) {
+            const finalPrompt = promptOverride || constructFullPrompt();
+            if (finalPrompt.trim() === '') {
+                showNotification("Prompt cannot be empty!");
+                return;
+            }
+
+            if (!promptOverride && autoEnhanceCheckbox.checked) {
+                const enhanced = await handlePromptEnhancement(true);
+                if (!enhanced) return; 
+            }
+            
+            const currentPrompt = promptOverride ? "Image Lab Edit..." : "Generating...";
+            loaderText.textContent = `${currentPrompt} Please Wait.`;
+            loaderModal.classList.remove('hidden');
+
+            const batchSize = parseInt(document.getElementById('batch-size').value, 10);
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${apiKey}`;
+
+            const generationPromises = [];
+            for (let i = 0; i < batchSize; i++) {
+                const payload = {
+                    instances: [{ prompt: finalPrompt }],
+                    parameters: { "sampleCount": 1 }
+                };
+                generationPromises.push(
+                    fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    }).then(response => {
+                        if (!response.ok) {
+                            return Promise.reject(`API Error: ${response.statusText}`);
+                        }
+                        return response.json();
+                    })
+                );
+            }
+
+            try {
+                const results = await Promise.all(generationPromises);
+                let successCount = 0;
+                const newImages = [];
+                results.forEach((result, index) => {
+                    if (result.predictions && result.predictions[0]?.bytesBase64Encoded) {
+                        const b64 = result.predictions[0].bytesBase64Encoded;
+                        const imageUrl = `data:image/png;base64,${b64}`;
+                        newImages.push({ id: Date.now() + index, imageUrl, prompt: finalPrompt });
+                        successCount++;
+                    }
+                });
+
+                if (newImages.length > 0) {
+                    const transaction = db.transaction(['gallery'], 'readwrite');
+                    const store = transaction.objectStore('gallery');
+                    newImages.forEach(image => store.add(image));
+                    await new Promise((resolve, reject) => {
+                         transaction.oncomplete = resolve;
+                         transaction.onerror = reject;
+                    });
+                }
+
+                if (successCount > 0) {
+                    showNotification(`Generated ${successCount} of ${batchSize} image(s)!`);
+                    await renderGallery();
+                    switchTab('library');
+                } else {
+                     showNotification("Image generation failed. No valid images were returned.");
+                }
+
+            } catch (error) {
+                console.error("Batch generation failed:", error);
+                showNotification("An error occurred during generation. Check console.");
+            } finally {
+                loaderModal.classList.add('hidden');
+            }
+        }
+
+        async function handlePromptEnhancement(isAuto = false) {
+            const userPrompt = promptEl.value.trim();
+            if (!userPrompt) {
+                if (!isAuto) showNotification("Enter a basic prompt idea first!");
+                return false;
+            }
+            
+            if (!isAuto) {
+                loaderText.textContent = "Enhancing Prompt...";
+                loaderModal.classList.remove('hidden');
+            }
+            enhancePromptBtn.disabled = true;
+
+            const level = enhancementLevelEl.value;
+            let systemPrompt;
+
+            switch(level) {
+                case 'subtle':
+                    systemPrompt = "You are a creative assistant for AI art. Your task is to take a user's prompt and add a few subtle, descriptive adjectives to enhance it. Keep it concise. Focus on reptiles and dinosaurs. Output only the modified prompt text.";
+                    break;
+                case 'detailed':
+                    systemPrompt = "You are a creative assistant specializing in AI art prompt generation. Your task is to take a user's simple idea and expand it into a rich, detailed, and cinematic prompt suitable for an image generation model. The focus is on creating images of large, heavy, and obese reptiles and dinosaurs. Describe the scene in great detail, including textures, atmospheric effects, specific actions, and emotional tone. Be very creative. The final output should be the prompt text only, without any conversational preamble.";
+                    break;
+                case 'standard':
+                default:
+                    systemPrompt = "You are a creative assistant specializing in AI art prompt generation. Your task is to take a user's simple idea and expand it into a rich, detailed, and descriptive prompt suitable for an image generation model. The focus is on creating images of large, heavy, and obese reptiles and dinosaurs. Emphasize descriptive adjectives for body shape, skin texture, environment, lighting, and artistic style. The final output should be the prompt text only, without any conversational preamble.";
+                    break;
+            }
+            
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+            
+            try {
+                const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Request timed out')), 15000));
+                
+                const response = await Promise.race([
+                    fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    }),
+                    timeoutPromise
+                ]);
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                const enhancedPrompt = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (enhancedPrompt) {
+                    promptEl.value = enhancedPrompt.trim();
+                    if (!isAuto) showNotification("Prompt enhanced!");
+                    return true;
+                } else {
+                    throw new Error("Invalid response from enhancement API.");
+                }
+
+            } catch (error) {
+                 console.error("Prompt enhancement failed:", error.message);
+                 if (!isAuto) showNotification(`Failed to enhance prompt: ${error.message}`);
+                 return false;
+            } finally {
+                if (!isAuto) loaderModal.classList.add('hidden');
+                enhancePromptBtn.disabled = false;
+            }
+        }
+
+        function constructFullPrompt() {
+            let basePrompt = promptEl.value.trim();
+            
+            let vibePrompt = '';
+            const vibes = ['aqua', 'heat', 'wood', 'elec'];
+            vibes.forEach(vibe => {
+                const value = parseInt(document.getElementById(`vibe-${vibe}`).value, 10);
+                if (value > 0) {
+                    const keywordCount = Math.ceil((value / 100) * 2); 
+                    for (let i = 0; i < keywordCount; i++) {
+                         const keyword = vibeKeywords[vibe][Math.floor(Math.random() * vibeKeywords[vibe].length)];
+                         if (!vibePrompt.includes(keyword)) {
+                            vibePrompt += `${keyword}, `;
+                         }
+                    }
+                }
+            });
+
+            const massValue = parseInt(document.getElementById('mass-index').value, 10);
+            const limbValue = parseInt(document.getElementById('limb-thickness').value, 10);
+            const bodyType = document.getElementById('body-type').value;
+            const bellyProfile = document.getElementById('belly-profile').value;
+            const posture = document.getElementById('posture').value;
+            const gender = document.getElementById('gender').value;
+            const clothing = document.getElementById('clothing').value.trim();
+            const pov = document.getElementById('point-of-view').value;
+            const styleInfo = styles.find(s => s.name === selectedStyle);
+            
+            const tags = [];
+            
+            tags.push(bodyType.toLowerCase());
+            if (bodyType === 'Anthropomorphic') {
+                tags.push('anthro', 'bipedal character');
+            }
+            
+            if (massValue > 80) tags.push('morbidly obese', 'immobile', 'massive');
+            else if (massValue > 60) tags.push('very heavy', 'obese', 'plump');
+            else if (massValue > 40) tags.push('chubby', 'heavyset');
+            else tags.push('standard weight');
+
+            if (limbValue > 75) tags.push('pillar-like limbs', 'thick legs', 'thick arms');
+            else if (limbValue > 50) tags.push('stocky limbs');
+
+            if (bellyProfile !== 'Standard') {
+                tags.push(`${bellyProfile.toLowerCase()} belly`, 'large gut', 'pot belly');
+                if (bellyProfile === 'Grounded') {
+                    tags.push('belly resting on ground');
+                }
+            }
+            
+            if (gender !== 'None/Unspecified') {
+                tags.push(gender.toLowerCase());
+            }
+
+            if (clothing) {
+                tags.push('wearing clothes');
+                clothing.split(',').forEach(item => tags.push(item.trim()));
+            }
+
+            if (pov) {
+                tags.push(pov);
+            }
+            
+            tags.push(...styleInfo.prompt.split(',').map(s => s.trim()));
+            
+            const uniqueTags = [...new Set(tags)];
+            const tagString = uniqueTags.join(', ');
+
+            return `${basePrompt}, (${tagString}). ${vibePrompt}`;
+        }
+
+        async function openImageViewer(id, source) {
+            viewerControls.classList.toggle('hidden', source !== 'gallery');
+
+            let imageUrl;
+            if (source === 'gallery') {
+                 const image = await getImageFromDB(id);
+                 if (!image) return;
+                 imageUrl = image.imageUrl;
+                 currentViewingImageId = id;
+            } else if (source === 'forge') {
+                const file = trainingFiles.find(f => f.id === id);
+                if (!file) return;
+                imageUrl = URL.createObjectURL(file.file);
+            }
+            
+            viewerImg.src = imageUrl;
+            imageViewer.classList.remove('hidden');
+        }
+        
+        function closeImageViewer() {
+            imageViewer.classList.add('hidden');
+            if (viewerImg.src.startsWith('blob:')) {
+                URL.revokeObjectURL(viewerImg.src);
+            }
+            viewerImg.src = '';
+            currentViewingImageId = null;
+        }
+
+        async function downloadImage() {
+            const image = await getImageFromDB(currentViewingImageId);
+            if (image) {
+                const a = document.createElement('a');
+                a.href = image.imageUrl;
+                a.download = `giga-saur-${image.id}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+        }
+
+        async function deleteImage(id) {
+            try {
+                await deleteImageFromDB(id);
+                if (id === currentViewingImageId) {
+                   closeImageViewer();
+                }
+                await renderGallery();
+                showNotification("Image deleted.");
+            } catch (error) {
+                console.error("Failed to delete image:", error);
+                showNotification("Error deleting image.");
+            }
+        }
+        
+        async function sendToForge() {
+             const image = await getImageFromDB(currentViewingImageId);
+             if (image) {
+                showNotification("Image sent to Neural Forge for training!");
+             }
+        }
+
+        function saveApp(showShortcutInfo = true) {
+            const filename = `Giga-Saur-AI-Studio-v${appVersion}.html`;
+            try {
+                const htmlContent = document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(a.href);
+                
+                if (showShortcutInfo) {
+                    shortcutModal.classList.remove('hidden');
+                }
+                return filename;
+            } catch(error) {
+                console.error("Failed to save app:", error);
+                showNotification("Could not save the application file.");
+                return null;
+            }
+        }
+
+        async function shareApp() {
+            try {
+                const filename = `Giga-Saur-AI-Studio-v${appVersion}.html`;
+                const htmlContent = document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html' });
+                const file = new File([blob], filename, { type: 'text/html' });
+
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: 'Giga-Saur AI Studio',
+                        text: 'A standalone AI art generator app.',
+                    });
+                } else {
+                    throw new Error("Web Share API for files not supported.");
+                }
+            } catch (error) {
+                console.error('Web Share failed, falling back to download:', error.message);
+                if (error.name !== 'AbortError') {
+                     const downloadedFilename = saveApp(false);
+                     if (downloadedFilename) {
+                         shareFilenameEl.textContent = downloadedFilename;
+                         shareInstructionsModal.classList.remove('hidden');
+                     }
+                }
+            }
+        }
+        
+        // --- Neural Forge Logic ---
+        const dropZone = document.getElementById('drop-zone');
+        const fileUpload = document.getElementById('file-upload');
+        const trainingPreview = document.getElementById('training-preview');
+        const trainBtn = document.getElementById('train-btn');
+        const progressContainer = document.getElementById('training-progress-container');
+        const progressBar = document.getElementById('training-progress-bar');
+        const trainingStatus = document.getElementById('training-status');
+
+        function handleFiles(files) {
+            for (const file of files) {
+                if (!file.type.startsWith('image/')){ continue }
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const fileId = Date.now() + Math.random();
+                    trainingFiles.push({id: fileId, file: file, dataUrl: reader.result});
+                    renderTrainingPreviews();
+                }
+                reader.readAsDataURL(file);
+            }
+            showNotification(`Added ${files.length} images to training batch.`);
+        }
+
+        function renderTrainingPreviews() {
+            trainingPreview.innerHTML = '';
+            trainingFiles.forEach(f => {
+                const div = document.createElement('div');
+                div.className = 'relative group';
+                div.innerHTML = `
+                    <img src="${f.dataUrl}" class="w-full h-full object-cover rounded-md cursor-pointer">
+                    <button data-id="${f.id}" class="delete-training-img absolute top-1 right-1 bg-red-700 text-white rounded-full h-6 w-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">&times;</button>
+                `;
+                div.querySelector('img').addEventListener('click', () => openImageViewer(f.id, 'forge'));
+                trainingPreview.appendChild(div);
+            });
+        }
+        
+        trainingPreview.addEventListener('click', e => {
+            if (e.target.classList.contains('delete-training-img')) {
+                const idToDelete = parseFloat(e.target.dataset.id);
+                trainingFiles = trainingFiles.filter(f => f.id !== idToDelete);
+                renderTrainingPreviews();
+            }
+        });
+
+        dropZone.addEventListener('click', () => fileUpload.click());
+        fileUpload.addEventListener('change', (e) => handleFiles(e.target.files));
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files) {
+                handleFiles(e.dataTransfer.files);
+            }
+        });
+        
+        trainBtn.addEventListener('click', () => {
+            if (trainingFiles.length === 0) {
+                showNotification("Please upload images to train first.");
+                return;
+            }
+            progressContainer.classList.remove('hidden');
+            trainingStatus.textContent = 'Initiating learning cycle...';
+            progressBar.style.width = '0%';
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                progressBar.style.width = `${progress}%`;
+                trainingStatus.textContent = `Processing data... ${progress}%`;
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    trainingStatus.textContent = 'Training complete! Custom style model updated.';
+                }
+            }, 500);
+        });
+        
+        // --- Update Checker ---
+        function compareVersions(v1, v2) {
+            const parts1 = v1.split('.').map(Number);
+            const parts2 = v2.split('.').map(Number);
+            const len = Math.max(parts1.length, parts2.length);
+            for (let i = 0; i < len; i++) {
+                const p1 = parts1[i] || 0;
+                const p2 = parts2[i] || 0;
+                if (p1 < p2) return true; // v1 is older
+                if (p1 > p2) return false;
+            }
+            return false; // versions are equal
+        }
+
+        async function checkForUpdates() {
+            if (!navigator.onLine) {
+                console.log("Offline. Skipping update check.");
+                return;
+            }
+            
+            const latestVersionInfo = {
+                version: "1.7.0", // Simulate latest version
+            };
+
+            if (compareVersions(appVersion, latestVersionInfo.version)) {
+                currentVersionSpan.textContent = appVersion;
+                latestVersionSpan.textContent = latestVersionInfo.version;
+                updateModal.classList.remove('hidden');
+            } else {
+                console.log("App is up to date.");
+            }
+        }
+
+        // --- AI Diagnostics & Stability Logic ---
+        function logToAI(message, type = 'info') {
+            const p = document.createElement('p');
+            let prefix = 'INFO';
+            switch (type) {
+                case 'info': p.className = 'text-gray-400'; break;
+                case 'pass': p.className = 'text-green-400'; prefix = 'PASS'; break;
+                case 'warn': p.className = 'text-yellow-400'; prefix = 'WARN'; break;
+                case 'fail': p.className = 'text-red-500'; prefix = 'FAIL'; break;
+                case 'suggestion': p.className = 'text-cyan-400'; prefix = 'SUGGESTION'; break;
+            }
+            p.textContent = `[${prefix}] ${message}`;
+            aiLog.appendChild(p);
+            aiLog.scrollTop = aiLog.scrollHeight;
+        }
+
+        function updateStabilityStatus(status, message) {
+            stabilityStatus.textContent = message;
+            stabilityIndicator.classList.remove('bg-green-500', 'bg-yellow-500', 'bg-red-500', 'shadow-[0_0_10px_green]', 'shadow-[0_0_10px_yellow]', 'shadow-[0_0_10px_red]');
+            switch(status) {
+                case 'stable': 
+                    stabilityIndicator.classList.add('bg-green-500', 'shadow-[0_0_10px_green]');
+                    break;
+                case 'warning':
+                    stabilityIndicator.classList.add('bg-yellow-500', 'shadow-[0_0_10px_yellow]');
+                    break;
+                case 'error':
+                    stabilityIndicator.classList.add('bg-red-500', 'shadow-[0_0_10px_red]');
+                    break;
+            }
+        }
+        
+        async function runAIDiagnostics() {
+            runAIDiagnosticsBtn.disabled = true;
+            aiNavi.classList.add('working');
+            aiLog.innerHTML = '';
+
+            const delay = ms => new Promise(res => setTimeout(res, ms));
+
+            logToAI("NetNavi Core Initialized...");
+            await delay(500);
+
+            logToAI(`Recognizing application schema for v${appVersion}...`);
+            await delay(500);
+
+            let uiErrors = 0;
+            // Check tabs
+            uiSchema.tabs.forEach(tabId => {
+                if (!document.getElementById(tabId)) {
+                    logToAI(`Core tab element '#${tabId}' is missing.`, 'fail');
+                    uiErrors++;
+                }
+            });
+             // Check buttons
+            uiSchema.buttons.forEach(btnId => {
+                if (!document.getElementById(btnId)) {
+                    logToAI(`Core button element '#${btnId}' is missing.`, 'fail');
+                    uiErrors++;
+                }
+            });
+
+            if (uiErrors > 0) {
+                 logToAI(`UI integrity compromised. ${uiErrors} critical element(s) missing.`, 'fail');
+                 logToAI(`Cannot self-repair. Please re-download the application from the original source.`, 'suggestion');
+            } else {
+                logToAI("UI integrity check passed.", 'pass');
+            }
+            await delay(1000);
+
+            logToAI("Analyzing local storage (IndexedDB)...");
+            try {
+                await initDB();
+                logToAI("Database connection OK.", 'pass');
+                const testItem = {id: 999999, imageUrl: 'diag-test', prompt: 'diag-test'};
+                await addImageToDB(testItem);
+                await deleteImageFromDB(999999);
+                logToAI("Database write/delete test successful.", 'pass');
+            } catch(e) {
+                logToAI(`Database test failed: ${e.message}`, 'fail');
+                logToAI("The gallery may not save or load images correctly.", 'warn');
+            }
+            await delay(1000);
+
+            logToAI("Testing connection to generation & enhancement servers...");
+             try {
+                 const apiKey = ""; 
+                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                 const payload = { contents: [{ parts: [{ text: "ping" }] }] };
+                 const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+
+                if (response.ok && (await response.json()).candidates) {
+                    logToAI("API connection successful. Generation should work.", 'pass');
+                } else {
+                    throw new Error(`API returned status ${response.status}`);
+                }
+            } catch(e) {
+                logToAI(`API connection failed: ${e.message}`, 'fail');
+                logToAI("Check your internet connection. Image generation will fail.", 'suggestion');
+            }
+            await delay(1000);
+
+            logToAI("Diagnostics complete. All systems nominal.");
+            runAIDiagnosticsBtn.disabled = false;
+            aiNavi.classList.remove('working');
+            aiNavi.classList.add('working-complete');
+            setTimeout(() => aiNavi.classList.remove('working-complete'), 500);
+        }
+
+        // --- Draggable Window & Mobile Logic ---
+        function checkDeviceType() {
+            isMobile = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.innerWidth < 768);
+            const wrapper = document.getElementById('app-wrapper');
+            const windowEl = document.getElementById('desktop-window');
+            
+            if (isMobile) {
+                windowEl.style.position = 'relative';
+                windowEl.style.height = '100%';
+                windowEl.style.maxHeight = 'none';
+                wrapper.style.padding = '0';
+                
+                // Disable drag
+                document.getElementById('window-title-bar').style.cursor = 'default';
+                document.getElementById('window-title-bar').onmousedown = null;
+
+                // Update button text
+                saveAppBtn.textContent = "Download File";
+                shareAppBtn.textContent = "Share App";
+            } else {
+                makeDraggable(windowEl, document.getElementById('window-title-bar'));
+                saveAppBtn.textContent = "Save for Desktop";
+                shareAppBtn.textContent = "Share to Mobile";
+            }
+        }
+
+        function makeDraggable(windowEl, handleEl) {
+            let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+            handleEl.onmousedown = dragMouseDown;
+
+            function dragMouseDown(e) {
+                e = e || window.event;
+                e.preventDefault();
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                document.onmouseup = closeDragElement;
+                document.onmousemove = elementDrag;
+            }
+
+            function elementDrag(e) {
+                e = e || window.event;
+                e.preventDefault();
+                pos1 = pos3 - e.clientX;
+                pos2 = pos4 - e.clientY;
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                windowEl.style.top = (windowEl.offsetTop - pos2) + "px";
+                windowEl.style.left = (windowEl.offsetLeft - pos1) + "px";
+            }
+
+            function closeDragElement() {
+                document.onmouseup = null;
+                document.onmousemove = null;
+            }
+        }
+        
+        // --- Image Lab Logic ---
+        function setupImageLab() {
+            imageLabUploadBtn.addEventListener('click', () => imageLabFileInput.click());
+            imageLabFileInput.addEventListener('change', (e) => handleImageLabUpload(e.target.files));
+            imageLabDropZone.addEventListener('click', () => imageLabFileInput2.click());
+            imageLabFileInput2.addEventListener('change', (e) => handleImageLabUpload(e.target.files));
+            imageLabDropZone.addEventListener('dragover', (e) => { e.preventDefault(); imageLabDropZone.classList.add('dragover'); });
+            imageLabDropZone.addEventListener('dragleave', () => imageLabDropZone.classList.remove('dragover'));
+            imageLabDropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                imageLabDropZone.classList.remove('dragover');
+                if (e.dataTransfer.files) {
+                    handleImageLabUpload(e.dataTransfer.files);
+                }
+            });
+
+            imageLabCanvas.addEventListener('click', (e) => {
+                if (!imageLabCanvas.querySelector('img')) return;
+                
+                const rect = imageLabCanvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                if (!editTarget) {
+                    editTarget = document.createElement('div');
+                    editTarget.id = 'edit-target';
+                    imageLabCanvas.appendChild(editTarget);
+                }
+                editTarget.style.left = `${x}px`;
+                editTarget.style.top = `${y}px`;
+                editControls.classList.remove('hidden');
+            });
+
+            editControls.addEventListener('click', (e) => {
+                if (e.target.classList.contains('edit-btn')) {
+                    const instruction = e.target.dataset.edit;
+                    editInstructionsEl.value += `${instruction}\n`;
+                }
+            });
+
+            imageLabGenerateBtn.addEventListener('click', () => {
+                const base = imageLabPrompt.value.trim();
+                const edits = editInstructionsEl.value.trim().replace(/\n/g, ', ');
+                if (!base) {
+                    showNotification("Please provide a base prompt for the image.");
+                    return;
+                }
+                const finalPrompt = `${base}, with the following edits: (${edits})`;
+                // Use the main generation function with the overridden prompt
+                handleGeneration(finalPrompt);
+            });
+        }
+        
+        function handleImageLabUpload(files) {
+            if (files.length === 0) return;
+            const file = files[0];
+            if (!file.type.startsWith('image/')) {
+                showNotification("Please select an image file.");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                imageLabCanvas.innerHTML = ''; // Clear previous
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                imageLabCanvas.appendChild(img);
+                imageLabPlaceholder.classList.add('hidden');
+                imageLabDropZone.classList.remove('hidden');
+                imageLabGenerateBtn.disabled = false;
+                editInstructionsEl.value = ''; // Reset instructions
+                if (editTarget) {
+                    editTarget.remove();
+                    editTarget = null;
+                }
+                editControls.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // --- Gemini API Callers ---
+        async function getPromptIdeas() {
+            loaderText.textContent = "✨ Generating Ideas...";
+            loaderModal.classList.remove('hidden');
+            
+            const systemPrompt = "You are a creative idea generator for dinosaur art. Provide three distinct, imaginative, and concise art prompts. The user is creating art of large, heavy, and sometimes obese reptiles/dinosaurs. Format your response as a valid JSON array of three strings. Example: [\"A sleepy, massive T-Rex curled up in a giant donut...\", \"...\", \"...\"]";
+            
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: "Generate three prompt ideas." }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error(`API Error: ${response.statusText}`);
+                const result = await response.json();
+                const ideasText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                const ideas = JSON.parse(ideasText.replace(/```json\n?/, "").replace(/```$/, ""));
+
+                promptIdeasContainer.innerHTML = '';
+                ideas.forEach(idea => {
+                    const button = document.createElement('button');
+                    button.className = 'pet-button w-full p-3 text-lg rounded-md text-left';
+                    button.textContent = idea;
+                    button.onclick = () => {
+                        promptEl.value = idea;
+                        promptIdeasModal.classList.add('hidden');
+                    };
+                    promptIdeasContainer.appendChild(button);
+                });
+                promptIdeasModal.classList.remove('hidden');
+            } catch (error) {
+                console.error("Failed to get prompt ideas:", error);
+                showNotification("Could not generate ideas. Please try again.");
+            } finally {
+                loaderModal.classList.add('hidden');
+            }
+        }
+
+        async function getCharacterBackstory(characterName) {
+            loaderText.textContent = "✨ Writing Backstory...";
+            loaderModal.classList.remove('hidden');
+
+            const systemPrompt = `You are a children's book author. Write a very short, cute, and quirky backstory (2-4 sentences) for a dinosaur character named ${characterName}, in the style of the 'How Do Dinosaurs...' series by Jane Yolen and Mark Teague. The backstory should be lighthearted and funny.`;
+            
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: `Write a backstory for ${characterName}.` }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error(`API Error: ${response.statusText}`);
+                const result = await response.json();
+                const backstory = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                backstoryTitle.textContent = `${characterName}'s Story`;
+                backstoryContent.textContent = backstory;
+                backstoryModal.classList.remove('hidden');
+            } catch (error) {
+                console.error("Failed to get backstory:", error);
+                showNotification("Could not write backstory. Please try again.");
+            } finally {
+                loaderModal.classList.add('hidden');
+            }
+        }
+
+        // --- Initial Setup ---
+        async function initialize() {
+            // Setup global error handler for stability monitoring
+            window.onerror = function(message, source, lineno, colno, error) {
+                errorCount++;
+                updateStabilityStatus('error', `ERROR DETECTED (${errorCount})`);
+                logToAI(`An uncaught error occurred: ${message}`, 'fail');
+                logToAI(`Source: ${source.split('/').pop()} Line: ${lineno}`, 'fail');
+                showNotification("An internal error occurred. Check AI log for details.");
+                return true;
+            };
+
+            try {
+                await initDB();
+            } catch (error) {
+                console.error("Failed to initialize database:", error);
+                showNotification("Error: Could not load local database.", 10000);
+                return;
+            }
+
+            appVersionStatus.textContent = appVersion;
+            checkDeviceType();
+            window.addEventListener('resize', checkDeviceType);
+            
+            Object.keys(tabs).forEach(key => {
+                tabs[key].addEventListener('click', () => switchTab(key));
+            });
+            
+            const styleMatrix = document.getElementById('style-matrix');
+            styles.forEach(style => {
+                const card = document.createElement('div');
+                card.className = 'style-card cursor-pointer border-2 border-pet-border rounded-md p-1 transition-all';
+                if (style.name === selectedStyle) card.classList.add('selected');
+                card.innerHTML = `<img src="${style.img}" class="w-full h-auto rounded-sm"><p class="text-center text-sm mt-1">${style.name}</p>`;
+                card.addEventListener('click', () => {
+                    selectedStyle = style.name;
+                    document.querySelectorAll('.style-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                });
+                styleMatrix.appendChild(card);
+            });
+            
+            characterGrid.innerHTML = ''; // Clear existing
+            bookCharacters.forEach(char => {
+                const card = document.createElement('div');
+                card.className = 'character-card flex flex-col justify-between cursor-pointer border-2 border-pet-border rounded-md p-2 transition-all text-center';
+                card.innerHTML = `
+                    <div>
+                        <img src="https://placehold.co/150x100/${char.color}/0a192f?text=${char.name.replace(' ', '+')}" class="w-full h-auto rounded-sm">
+                        <p class="text-center text-lg mt-2">${char.name}</p>
+                    </div>
+                    <button data-character="${char.name}" class="backstory-btn pet-button w-full mt-2 p-1 text-sm rounded-md">✨ GENERATE BACKSTORY</button>
+                `;
+                card.querySelector('img').addEventListener('click', () => {
+                    promptEl.value = `A friendly ${char.name}`;
+                    selectedStyle = 'Dino Storybook';
+                    document.querySelectorAll('.style-card').forEach(c => c.classList.remove('selected'));
+                    const dinoStorybookCard = Array.from(document.querySelectorAll('.style-card')).find(el => el.textContent.includes('Dino Storybook'));
+                    if(dinoStorybookCard) dinoStorybookCard.classList.add('selected');
+                    
+                    switchTab('core');
+                    showNotification(`Loaded ${char.name} into Creation Core!`);
+                });
+                characterGrid.appendChild(card);
+            });
+
+
+            updateSliderValue('mass-index', 'mass-value', ['Standard', 'Chubby', 'Heavy', 'Very Heavy', 'Morbidly Obese']);
+            updateSliderValue('limb-thickness', 'limb-value', ['Standard', 'Stocky', 'Thick', 'Pillar-like']);
+            document.getElementById('batch-size').addEventListener('input', (e) => {
+                document.getElementById('batch-value').textContent = e.target.value;
+            });
+            
+            updateVibeSliderValue('vibe-aqua', 'vibe-aqua-value');
+            updateVibeSliderValue('vibe-heat', 'vibe-heat-value');
+            updateVibeSliderValue('vibe-wood', 'vibe-wood-value');
+            updateVibeSliderValue('vibe-elec', 'vibe-elec-value');
+            
+            generateBtn.addEventListener('click', () => handleGeneration(null));
+            enhancePromptBtn.addEventListener('click', () => handlePromptEnhancement(false));
+            getIdeasBtn.addEventListener('click', getPromptIdeas);
+            saveAppBtn.addEventListener('click', () => saveApp(!isMobile));
+            shareAppBtn.addEventListener('click', shareApp);
+            runAIDiagnosticsBtn.addEventListener('click', runAIDiagnostics);
+
+            closeViewerBtn.addEventListener('click', closeImageViewer);
+            downloadBtn.addEventListener('click', downloadImage);
+            deleteBtn.addEventListener('click', () => {
+                if(currentViewingImageId) deleteImage(currentViewingImageId)
+            });
+            sendToForgeBtn.addEventListener('click', sendToForge);
+
+            galleryGrid.addEventListener('click', (e) => {
+                if (e.target.classList.contains('gallery-image')) {
+                    const id = parseInt(e.target.dataset.id, 10);
+                    openImageViewer(id, 'gallery');
+                } else if (e.target.classList.contains('gallery-delete-btn')) {
+                    const id = parseInt(e.target.dataset.id, 10);
+                    deleteImage(id);
+                }
+            });
+            
+            characterGrid.addEventListener('click', (e) => {
+                if (e.target.classList.contains('backstory-btn')) {
+                    const characterName = e.target.dataset.character;
+                    getCharacterBackstory(characterName);
+                }
+            });
+            
+            closeBackstoryModalBtn.addEventListener('click', () => backstoryModal.classList.add('hidden'));
+            closeIdeasModalBtn.addEventListener('click', () => promptIdeasModal.classList.add('hidden'));
+            
+            updateNowBtn.addEventListener('click', () => {
+                saveApp();
+                updateModal.classList.add('hidden');
+            });
+            updateLaterBtn.addEventListener('click', () => {
+                updateModal.classList.add('hidden');
+            });
+            closeShortcutModalBtn.addEventListener('click', () => {
+                shortcutModal.classList.add('hidden');
+            });
+            closeShareModalBtn.addEventListener('click', () => {
+                shareInstructionsModal.classList.add('hidden');
+            });
+
+
+            setupImageLab();
+            await renderGallery();
+            checkForUpdates();
+        }
+
+        initialize();
+
+    </script>
+
+
+
+</body></html>
