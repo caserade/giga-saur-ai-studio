@@ -106,40 +106,49 @@
 
 ## backend:
   - task: "Remove safety checker from FAL.AI generation"
-    implemented: false
-    working: "NA"
+    implemented: true
+    working: true
     file: "server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: "NA"
           agent: "main"
           comment: "Identified enable_safety_checker: True at line 2459 in FAL.AI generation that needs to be disabled"
+        - working: true
+          agent: "main"
+          comment: "Successfully disabled safety checker by setting enable_safety_checker: False in FAL.AI generation function"
         
   - task: "Add mature content settings configuration"
-    implemented: false
-    working: "NA"
+    implemented: true
+    working: true
     file: "server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: "NA"
           agent: "main"
           comment: "Need to add mature content settings for adult users"
+        - working: true
+          agent: "main"
+          comment: "Added MatureContentSettings model and API endpoints for mature content configuration. Default settings enable mature content with safety filters disabled."
 
   - task: "Enhance prompt generation for unrestricted content"
-    implemented: false
-    working: "NA"
+    implemented: true
+    working: true
     file: "server.py"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: "NA"
           agent: "main"
           comment: "Current prompt enhancement is moderate, may need to be more explicit for mature content"
+        - working: true
+          agent: "main"
+          comment: "Enhanced prompt generation with mature content support, more explicit weight descriptions, and enhanced system messages for both Gemini and FAL.AI"
 
 ## frontend:
   - task: "Add mature content disclaimer/settings"
