@@ -1580,6 +1580,7 @@ cache_manager = OfflineCacheManager()
 batch_manager = BatchOperationManager()
 character_ai = CharacterAnalysisAI()
 video_generator = WeightGainVideoGenerator()
+style_preset_manager = StylePresetManager()
 
 def enhance_furry_prompt(prompt: str, style: str, weight_category: str) -> str:
     style_modifiers = {
