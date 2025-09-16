@@ -577,7 +577,8 @@ function App() {
         prompt,
         style,
         generator,
-        weight_category: weightCategory
+        weight_category: weightCategory,
+        mature_content_enabled: !matureContentLocked
       });
       
       setGeneratedArt(response.data);
