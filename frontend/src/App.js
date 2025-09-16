@@ -730,32 +730,6 @@ function App() {
       </div>
     );
   };
-
-  const createWeightGainVideo = async () => {
-    if (!selectedMorphForVideo) return;
-    
-    setVideoLoading(true);
-    try {
-      const response = await axios.post(`${API}/create-weight-gain-video`, {
-        morphing_sequence_id: selectedMorphForVideo.id,
-        animation_type: "weight_gain",
-        video_settings: videoSettings
-      });
-      
-      setActiveVideo(response.data);
-      // Parse the new video data
-      if (response.data.video_data) {
-        parseVideoData(response.data.video_data);
-      }
-      fetchGeneratedVideos(); // Refresh videos
-      alert("Weight gain video created! Check the results below.");
-    } catch (error) {
-      console.error("Video creation failed:", error);
-      alert("Video creation failed. Please try again.");
-    } finally {
-      setVideoLoading(false);
-    }
-  };
   const [videoFrameIndex, setVideoFrameIndex] = useState(0);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [videoFrames, setVideoFrames] = useState([]);
