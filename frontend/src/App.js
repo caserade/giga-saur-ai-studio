@@ -365,7 +365,184 @@ function App() {
               </div>
             </TabsContent>
 
-            <TabsContent value="gallery" className="mt-8">
+            <TabsContent value="morphing" className="mt-8">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {/* Morphing Controls */}
+                <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="flex items-center text-blue-100">
+                      <TrendingUp className="w-5 h-5 mr-2 text-green-400" />
+                      Weight Gain Morphing
+                    </CardTitle>
+                    <CardDescription className="text-blue-200/70">
+                      Create progressive weight gain sequences from existing characters
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div className="space-y-2">
+                      <Label className="text-blue-200">Select Character to Morph</Label>
+                      {gallery.length > 0 ? (
+                        <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto">
+                          {gallery.map((art) => (
+                            <div 
+                              key={art.id}
+                              onClick={() => setSelectedArtForMorph(art)}
+                              className={`cursor-pointer border-2 rounded-lg p-2 transition-all ${
+                                selectedArtForMorph?.id === art.id 
+                                  ? 'border-blue-400 bg-blue-500/20' 
+                                  : 'border-blue-500/30 hover:border-blue-400/60'
+                              }`}
+                            >
+                              <div className="aspect-square relative overflow-hidden rounded">
+                                {renderImage(art)}
+                              </div>
+                              <p className="text-xs text-blue-200 mt-1 truncate">{art.prompt.slice(0, 30)}...</p>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="text-center py-8 text-blue-300/70">
+                          No characters available. Create some art first!
+                        </div>
+                      )}
+                    </div>
+
+                    {selectedArtForMorph && (
+                      <>
+                        <Separator className="bg-blue-500/30" />
+                        
+                        <div className="space-y-4">
+                          <div className="space-y-2">
+                            <Label className="text-blue-200">Target Weight</Label>
+                            <Select value={morphTargetWeight} onValueChange={setMorphTargetWeight}>
+                              <SelectTrigger className="bg-slate-800/50 border-blue-500/30 text-blue-100">
+                                <SelectValue>
+                                  {morphTargetWeight.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                                </SelectValue>
+                              </SelectTrigger>
+                              <SelectContent className="bg-slate-800 border-blue-500/30">
+                                <SelectItem value="heavy">Heavy</SelectItem>
+                                <SelectItem value="extra_heavy">Extra Heavy</SelectItem>
+                                <SelectItem value="extreme">Extreme</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label className="text-blue-200">Morphing Steps: {morphSteps}</Label>
+                            <Slider
+                              value={[morphSteps]}
+                              onValueChange={(value) => setMorphSteps(value[0])}
+                              max={8}
+                              min={3}
+                              step={1}
+                              className="w-full"
+                            />
+                            <div className="flex justify-between text-xs text-blue-300/70">
+                              <span>Quick (3)</span>
+                              <span>Detailed (8)</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <Button 
+                          onClick={createMorphingSequence}
+                          disabled={morphingLoading}
+                          className="w-full bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white font-semibold py-3 shadow-lg shadow-green-500/30"
+                        >
+                          {morphingLoading ? (
+                            <>
+                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                              Creating Morph Sequence...
+                            </>
+                          ) : (
+                            <>
+                              <TrendingUp className="w-4 h-4 mr-2" />
+                              Start Weight Gain Morphing
+                            </>
+                          )}
+                        </Button>
+                      </>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Morphing Player */}
+                <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl">
+                  <CardHeader>
+                    <CardTitle className="text-blue-100">Morphing Player</CardTitle>
+                    <CardDescription className="text-blue-200/70">
+                      Watch your character's weight gain transformation
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {activeMorphing ? (
+                      renderMorphingPlayer(activeMorphing)
+                    ) : (
+                      <div className="h-64 bg-gradient-to-br from-slate-800/50 to-slate-700/50 rounded-lg flex items-center justify-center border-2 border-dashed border-blue-500/30">
+                        <div className="text-center">
+                          <TrendingUp className="w-12 h-12 text-blue-400/50 mx-auto mb-2" />
+                          <p className="text-blue-300/70">Create a morphing sequence to see animation</p>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Morphing Sequences Gallery */}
+              {morphingSequences.length > 0 && (
+                <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl mt-8">
+                  <CardHeader>
+                    <CardTitle className="text-blue-100">Morphing Sequences</CardTitle>
+                    <CardDescription className="text-blue-200/70">
+                      All created weight gain sequences
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {morphingSequences.map((morphSeq) => (
+                        <div key={morphSeq.id} className="space-y-3">
+                          <div 
+                            className="cursor-pointer hover:scale-105 transition-transform"
+                            onClick={() => {
+                              setActiveMorphing(morphSeq);
+                              setCurrentMorphFrame(0);
+                              setMorphPlaying(false);
+                            }}
+                          >
+                            {morphSeq.sequence_images && morphSeq.sequence_images.length > 0 ? (
+                              <img 
+                                src={`data:image/png;base64,${morphSeq.sequence_images[0]}`}
+                                alt="Morphing sequence"
+                                className="w-full h-auto rounded-lg shadow-lg"
+                              />
+                            ) : (
+                              <div className="w-full h-32 bg-gray-800 rounded-lg flex items-center justify-center">
+                                <Loader2 className="w-6 h-6 animate-spin text-blue-400" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <div className="flex gap-2">
+                              <Badge className="bg-green-600/50 text-green-100 text-xs">
+                                {morphSeq.target_weight}
+                              </Badge>
+                              <Badge className="bg-blue-600/50 text-blue-100 text-xs">
+                                {morphSeq.sequence_images?.length || 0} frames
+                              </Badge>
+                            </div>
+                            {morphSeq.status === "generating" && (
+                              <Progress value={morphSeq.current_step / morphSeq.morph_steps * 100} className="w-full" />
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </TabsContent>
               <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl">
                 <CardHeader>
                   <CardTitle className="text-blue-100">Art Gallery</CardTitle>
