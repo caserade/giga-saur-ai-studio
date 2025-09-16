@@ -205,6 +205,165 @@ class FurGenAPITester:
         except Exception as e:
             self.log_test("Empty Prompt Handling", False, f"Exception: {str(e)}")
 
+    def test_morphing_sequences_endpoint(self):
+        """Test morphing sequences retrieval"""
+        try:
+            response = requests.get(f"{self.api_url}/morphing", timeout=15)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                self.log_test("Morphing Sequences Retrieval", True, f"Found {len(data)} morphing sequences")
+                return data
+            else:
+                self.log_test("Morphing Sequences Retrieval", False, f"Status: {response.status_code}, Response: {response.text}")
+                return []
+                
+        except Exception as e:
+            self.log_test("Morphing Sequences Retrieval", False, f"Exception: {str(e)}")
+            return []
+
+    def test_create_morphing_sequence(self, base_art_id):
+        """Test creating a weight gain morphing sequence"""
+        if not base_art_id:
+            self.log_test("Create Morphing Sequence", False, "No base art ID provided")
+            return None
+            
+        payload = {
+            "base_art_id": base_art_id,
+            "target_weight": "heavy",
+            "morph_steps": 5,
+            "maintain_character": True
+        }
+        
+        try:
+            print(f"🔄 Creating morphing sequence for art ID: {base_art_id}...")
+            response = requests.post(
+                f"{self.api_url}/create-morphing",
+                json=payload,
+                timeout=120,  # Longer timeout for morphing generation
+                headers={'Content-Type': 'application/json'}
+            )
+            
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                # Check if response has expected fields
+                required_fields = ['id', 'base_art_id', 'target_weight', 'morph_steps', 'status']
+                missing_fields = [field for field in required_fields if field not in data]
+                
+                if missing_fields:
+                    self.log_test("Create Morphing Sequence", False, f"Missing fields: {missing_fields}")
+                elif data.get('base_art_id') != base_art_id:
+                    self.log_test("Create Morphing Sequence", False, f"Wrong base_art_id in response: {data.get('base_art_id')}")
+                elif data.get('target_weight') != 'heavy':
+                    self.log_test("Create Morphing Sequence", False, f"Wrong target_weight in response: {data.get('target_weight')}")
+                else:
+                    self.log_test("Create Morphing Sequence", True, f"Created morphing sequence with ID: {data.get('id')}")
+                    return data
+            else:
+                self.log_test("Create Morphing Sequence", False, f"Status: {response.status_code}, Response: {response.text}")
+                
+        except Exception as e:
+            self.log_test("Create Morphing Sequence", False, f"Exception: {str(e)}")
+        
+        return None
+
+    def test_get_specific_morphing_sequence(self, morphing_id):
+        """Test retrieving a specific morphing sequence"""
+        if not morphing_id:
+            self.log_test("Get Specific Morphing Sequence", False, "No morphing ID provided")
+            return None
+            
+        try:
+            response = requests.get(f"{self.api_url}/morphing/{morphing_id}", timeout=15)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                if data.get('id') == morphing_id:
+                    self.log_test("Get Specific Morphing Sequence", True, f"Retrieved morphing sequence: {morphing_id}")
+                    return data
+                else:
+                    self.log_test("Get Specific Morphing Sequence", False, f"ID mismatch: expected {morphing_id}, got {data.get('id')}")
+            else:
+                self.log_test("Get Specific Morphing Sequence", False, f"Status: {response.status_code}, Response: {response.text}")
+                
+        except Exception as e:
+            self.log_test("Get Specific Morphing Sequence", False, f"Exception: {str(e)}")
+        
+        return None
+
+    def test_morphing_with_invalid_art_id(self):
+        """Test morphing creation with invalid base art ID"""
+        payload = {
+            "base_art_id": "invalid-art-id-12345",
+            "target_weight": "heavy",
+            "morph_steps": 5,
+            "maintain_character": True
+        }
+        
+        try:
+            response = requests.post(
+                f"{self.api_url}/create-morphing",
+                json=payload,
+                timeout=15,
+                headers={'Content-Type': 'application/json'}
+            )
+            
+            # Should return 404 for invalid art ID
+            success = response.status_code == 404
+            
+            if success:
+                self.log_test("Invalid Art ID Error Handling", True, f"Correctly returned 404 status")
+            else:
+                self.log_test("Invalid Art ID Error Handling", False, f"Expected 404, got {response.status_code}")
+                
+        except Exception as e:
+            self.log_test("Invalid Art ID Error Handling", False, f"Exception: {str(e)}")
+
+    def test_morphing_weight_progression(self):
+        """Test different target weights for morphing"""
+        # This test requires an existing art piece, so we'll create one first
+        test_art = self.test_art_generation_gemini()
+        if not test_art:
+            self.log_test("Weight Progression Test", False, "Could not create base art for testing")
+            return
+            
+        target_weights = ["heavy", "extra_heavy", "extreme"]
+        
+        for weight in target_weights:
+            payload = {
+                "base_art_id": test_art['id'],
+                "target_weight": weight,
+                "morph_steps": 3,  # Fewer steps for faster testing
+                "maintain_character": True
+            }
+            
+            try:
+                print(f"🔄 Testing morphing with target weight: {weight}...")
+                response = requests.post(
+                    f"{self.api_url}/create-morphing",
+                    json=payload,
+                    timeout=90,
+                    headers={'Content-Type': 'application/json'}
+                )
+                
+                success = response.status_code == 200
+                
+                if success:
+                    data = response.json()
+                    if data.get('target_weight') == weight:
+                        self.log_test(f"Morphing Target Weight: {weight}", True, f"Created sequence with {weight} target")
+                    else:
+                        self.log_test(f"Morphing Target Weight: {weight}", False, f"Wrong target weight in response")
+                else:
+                    self.log_test(f"Morphing Target Weight: {weight}", False, f"Status: {response.status_code}")
+                    
+            except Exception as e:
+                self.log_test(f"Morphing Target Weight: {weight}", False, f"Exception: {str(e)}")
+
     def run_all_tests(self):
         """Run all backend API tests"""
         print("🚀 Starting FurGen Studio Backend API Tests")
