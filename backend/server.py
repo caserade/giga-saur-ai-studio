@@ -2490,10 +2490,14 @@ async def generate_with_gemini(prompt: str, style: str, weight_category: str, ma
         logging.error(f"Gemini generation error: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Gemini generation failed: {str(e)}")
 
-# FAL.AI Image Generation  
-async def generate_with_fal(prompt: str, style: str, weight_category: str):
+# FAL.AI Image Generation with mature content support
+async def generate_with_fal(prompt: str, style: str, weight_category: str, mature_settings: MatureContentSettings = None):
     try:
-        enhanced_prompt = enhance_furry_prompt(prompt, style, weight_category)
+        # Default mature settings for adult users
+        if mature_settings is None:
+            mature_settings = MatureContentSettings()
+            
+        enhanced_prompt = enhance_furry_prompt(prompt, style, weight_category, mature_settings=mature_settings)
         
         # Use a furry-focused model on FAL with mature content enabled
         handler = await fal_client.submit_async(
