@@ -640,20 +640,94 @@ function App() {
                       </div>
                     </div>
 
+                    <div className="space-y-2">
+                      <Label className="text-blue-200">Rendering Style</Label>
+                      <Select value={selectedPreset} onValueChange={setSelectedPreset}>
+                        <SelectTrigger className="bg-slate-800/50 border-blue-500/30 text-blue-100">
+                          <SelectValue placeholder="Select rendering style">
+                            {getCurrentPreset().name || "Octane Ultra Realistic"}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent className="bg-slate-800 border-blue-500/30 max-h-64 overflow-y-auto">
+                          <div className="p-2">
+                            <Label className="text-xs text-blue-300 font-semibold">PHOTOREALISTIC</Label>
+                            {getPresetsByCategory("photorealistic").map((preset) => (
+                              <SelectItem key={preset.id} value={preset.name.toLowerCase().replace(/\s+/g, '_')}>
+                                <div className="flex items-center justify-between w-full">
+                                  <span>{preset.name}</span>
+                                  <Badge className="ml-2 bg-orange-600/50 text-orange-100 text-xs">
+                                    {preset.render_time_estimate}s
+                                  </Badge>
+                                </div>
+                              </SelectItem>
+                            ))}
+                          </div>
+                          <Separator className="bg-blue-500/30" />
+                          <div className="p-2">
+                            <Label className="text-xs text-blue-300 font-semibold">STYLIZED</Label>
+                            {getPresetsByCategory("stylized").map((preset) => (
+                              <SelectItem key={preset.id} value={preset.name.toLowerCase().replace(/\s+/g, '_')}>
+                                <div className="flex items-center justify-between w-full">
+                                  <span>{preset.name}</span>
+                                  <Badge className="ml-2 bg-green-600/50 text-green-100 text-xs">
+                                    {preset.render_time_estimate}s
+                                  </Badge>
+                                </div>
+                              </SelectItem>
+                            ))}
+                          </div>
+                          <Separator className="bg-blue-500/30" />
+                          <div className="p-2">
+                            <Label className="text-xs text-blue-300 font-semibold">CINEMATIC</Label>
+                            {getPresetsByCategory("cinematic").map((preset) => (
+                              <SelectItem key={preset.id} value={preset.name.toLowerCase().replace(/\s+/g, '_')}>
+                                <div className="flex items-center justify-between w-full">
+                                  <span>{preset.name}</span>
+                                  <Badge className="ml-2 bg-purple-600/50 text-purple-100 text-xs">
+                                    {preset.render_time_estimate}s
+                                  </Badge>
+                                </div>
+                              </SelectItem>
+                            ))}
+                          </div>
+                          <Separator className="bg-blue-500/30" />
+                          <div className="p-2">
+                            <Label className="text-xs text-blue-300 font-semibold">ANIME</Label>
+                            {getPresetsByCategory("anime").map((preset) => (
+                              <SelectItem key={preset.id} value={preset.name.toLowerCase().replace(/\s+/g, '_')}>
+                                <div className="flex items-center justify-between w-full">
+                                  <span>{preset.name}</span>
+                                  <Badge className="ml-2 bg-pink-600/50 text-pink-100 text-xs">
+                                    {preset.render_time_estimate}s
+                                  </Badge>
+                                </div>
+                              </SelectItem>
+                            ))}
+                          </div>
+                        </SelectContent>
+                      </Select>
+                      {getCurrentPreset().best_for_weight_gain && (
+                        <div className="text-xs text-green-400 flex items-center">
+                          <CheckCircle className="w-3 h-3 mr-1" />
+                          Optimized for weight gain morphing
+                        </div>
+                      )}
+                    </div>
+
                     <Button 
-                      onClick={generateArt}
+                      onClick={generateArtWithPreset}
                       disabled={loading || !prompt.trim()}
                       className="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-semibold py-3 shadow-lg shadow-blue-500/30"
                     >
                       {loading ? (
                         <>
                           <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                          Generating Art...
+                          Generating with {getCurrentPreset().name}...
                         </>
                       ) : (
                         <>
                           <Sparkles className="w-4 h-4 mr-2" />
-                          Generate Art
+                          Generate with {getCurrentPreset().name || "Professional Rendering"}
                         </>
                       )}
                     </Button>
