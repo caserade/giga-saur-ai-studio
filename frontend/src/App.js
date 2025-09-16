@@ -305,30 +305,6 @@ function App() {
     }
   };
 
-  const createMorphingSequence = async () => {
-    if (!selectedArtForMorph) return;
-    
-    setMorphingLoading(true);
-    try {
-      const response = await axios.post(`${API}/create-morphing`, {
-        base_art_id: selectedArtForMorph.id,
-        target_weight: morphTargetWeight,
-        morph_steps: morphSteps,
-        maintain_character: true
-      });
-      
-      setActiveMorphing(response.data);
-      setCurrentMorphFrame(0);
-      fetchMorphingSequences(); // Refresh morphing sequences
-      alert("Morphing sequence created! Check the results below.");
-    } catch (error) {
-      console.error("Morphing creation failed:", error);
-      alert("Morphing creation failed. Please try again.");
-    } finally {
-      setMorphingLoading(false);
-    }
-  };
-
   const createWeightGainVideo = async () => {
     if (!selectedMorphForVideo) return;
     
