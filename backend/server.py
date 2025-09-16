@@ -35,6 +35,22 @@ class ArtGenerationRequest(BaseModel):
     generator: str = "gemini"  # "gemini" or "fal"
     weight_category: Optional[str] = "overweight"  # "slim", "overweight", "heavy", "extra_heavy"
 
+class WeightMorphRequest(BaseModel):
+    base_art_id: str  # ID of the base artwork to morph
+    target_weight: str  # "overweight", "heavy", "extra_heavy", "extreme"
+    morph_steps: int = 5  # Number of intermediate steps
+    maintain_character: bool = True  # Keep character features consistent
+
+class MorphingSequence(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    base_art_id: str
+    target_weight: str
+    morph_steps: int
+    sequence_images: List[str] = []  # List of base64 encoded images or URLs
+    current_step: int = 0
+    status: str = "generating"  # "generating", "completed", "failed"
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
 class ArtGenerationResponse(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     prompt: str
@@ -44,6 +60,7 @@ class ArtGenerationResponse(BaseModel):
     image_data: Optional[str] = None  # base64 encoded
     status: str = "completed"
     created_at: datetime = Field(default_factory=datetime.utcnow)
+    morphing_sequences: List[str] = []  # List of morphing sequence IDs
 
 class StatusCheck(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
