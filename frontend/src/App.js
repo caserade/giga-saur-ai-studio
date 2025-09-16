@@ -1224,20 +1224,65 @@ function App() {
                         <Separator className="bg-blue-500/30" />
                         
                         <div className="space-y-4">
-                          <div className="space-y-2">
-                            <Label className="text-blue-200">Target Weight</Label>
-                            <Select value={morphTargetWeight} onValueChange={setMorphTargetWeight}>
-                              <SelectTrigger className="bg-slate-800/50 border-blue-500/30 text-blue-100">
-                                <SelectValue>
-                                  {morphTargetWeight.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
-                                </SelectValue>
-                              </SelectTrigger>
-                              <SelectContent className="bg-slate-800 border-blue-500/30">
-                                <SelectItem value="heavy">Heavy</SelectItem>
-                                <SelectItem value="extra_heavy">Extra Heavy</SelectItem>
-                                <SelectItem value="extreme">Extreme</SelectItem>
-                              </SelectContent>
-                            </Select>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                              <Label className="text-blue-200">Target Weight</Label>
+                              <Select value={morphTargetWeight} onValueChange={setMorphTargetWeight}>
+                                <SelectTrigger className="bg-slate-800/50 border-blue-500/30 text-blue-100">
+                                  <SelectValue>
+                                    {morphTargetWeight.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                                  </SelectValue>
+                                </SelectTrigger>
+                                <SelectContent className="bg-slate-800 border-blue-500/30 max-h-64 overflow-y-auto">
+                                  {Object.entries(weightCategories).map(([key, info]) => (
+                                    <SelectItem key={key} value={key}>
+                                      <div className="flex items-center justify-between w-full">
+                                        <span className="capitalize">{key.replace('_', ' ')}</span>
+                                        <Badge className={`ml-2 text-xs ${
+                                          info.belly_factor > 0.8 ? 'bg-red-600/50 text-red-100' :
+                                          info.belly_factor > 0.5 ? 'bg-orange-600/50 text-orange-100' :
+                                          info.belly_factor > 0.2 ? 'bg-yellow-600/50 text-yellow-100' :
+                                          'bg-green-600/50 text-green-100'
+                                        }`}>
+                                          BMI {info.bmi_range?.[1] || 'N/A'}
+                                        </Badge>
+                                      </div>
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              {getWeightCategoryInfo(morphTargetWeight).description && (
+                                <p className="text-xs text-blue-300/70">
+                                  {getWeightCategoryInfo(morphTargetWeight).description}
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="space-y-2">
+                              <Label className="text-blue-200">Body Type Distribution</Label>
+                              <Select value={morphTargetBodyType} onValueChange={setMorphTargetBodyType}>
+                                <SelectTrigger className="bg-slate-800/50 border-blue-500/30 text-blue-100">
+                                  <SelectValue>
+                                    {morphTargetBodyType.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                                  </SelectValue>
+                                </SelectTrigger>
+                                <SelectContent className="bg-slate-800 border-blue-500/30">
+                                  {Object.entries(bodyTypes).map(([key, info]) => (
+                                    <SelectItem key={key} value={key}>
+                                      <div className="flex flex-col">
+                                        <span className="capitalize font-medium">{key}</span>
+                                        <span className="text-xs text-blue-300/70">{info.description}</span>
+                                      </div>
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              {getBodyTypeInfo(morphTargetBodyType).description && (
+                                <p className="text-xs text-blue-300/70">
+                                  {getBodyTypeInfo(morphTargetBodyType).description}
+                                </p>
+                              )}
+                            </div>
                           </div>
 
                           <div className="space-y-2">
@@ -1245,32 +1290,166 @@ function App() {
                             <Slider
                               value={[morphSteps]}
                               onValueChange={(value) => setMorphSteps(value[0])}
-                              max={8}
+                              max={10}
                               min={3}
                               step={1}
                               className="w-full"
                             />
                             <div className="flex justify-between text-xs text-blue-300/70">
                               <span>Quick (3)</span>
-                              <span>Detailed (8)</span>
+                              <span>Detailed (10)</span>
                             </div>
                           </div>
+
+                          <div className="space-y-2">
+                            <Label className="text-blue-200">Progressive Intensity: {progressiveIntensity}x</Label>
+                            <Slider
+                              value={[progressiveIntensity]}
+                              onValueChange={(value) => setProgressiveIntensity(value[0])}
+                              max={2.0}
+                              min={0.5}
+                              step={0.1}
+                              className="w-full"
+                            />
+                            <div className="flex justify-between text-xs text-blue-300/70">
+                              <span>Gradual (0.5x)</span>
+                              <span>Dramatic (2.0x)</span>
+                            </div>
+                          </div>
+
+                          {/* Advanced Options */}
+                          <div className="space-y-3 border-t border-blue-500/30 pt-4">
+                            <h4 className="text-blue-200 font-medium">Smart Enhancement Options</h4>
+                            
+                            <div className="flex items-center justify-between">
+                              <Label className="text-blue-200">Clothing-Aware Morphing</Label>
+                              <Switch
+                                checked={clothingAware}
+                                onCheckedChange={setClothingAware}
+                              />
+                            </div>
+                            <p className="text-xs text-blue-300/70">
+                              Accounts for clothing stretch and fit during weight gain
+                            </p>
+                            
+                            <div className="flex items-center justify-between">
+                              <Label className="text-blue-200">Style Consistency</Label>
+                              <Switch
+                                checked={styleConsistency}
+                                onCheckedChange={setStyleConsistency}
+                              />
+                            </div>
+                            <p className="text-xs text-blue-300/70">
+                              Maintains art style and character features throughout morphing
+                            </p>
+                          </div>
+
+                          {/* Smart Analysis & Preview */}
+                          <div className="space-y-2">
+                            <div className="flex gap-2">
+                              <Button
+                                onClick={() => createSmartAnalysis(selectedArtForMorph.id)}
+                                disabled={analyzingCharacter}
+                                variant="outline"
+                                className="flex-1 border-blue-500/30 text-blue-200 hover:bg-blue-600/20"
+                              >
+                                {analyzingCharacter ? (
+                                  <>
+                                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                    Analyzing...
+                                  </>
+                                ) : (
+                                  <>
+                                    <Brain className="w-4 h-4 mr-2" />
+                                    Smart Analysis
+                                  </>
+                                )}
+                              </Button>
+                              <Button
+                                onClick={() => previewMorphBehavior(selectedArtForMorph.id)}
+                                variant="outline"
+                                className="flex-1 border-blue-500/30 text-blue-200 hover:bg-blue-600/20"
+                              >
+                                <Eye className="w-4 h-4 mr-2" />
+                                Preview Morph
+                              </Button>
+                            </div>
+                          </div>
+
+                          {/* Smart Analysis Results */}
+                          {smartAnalysis && (
+                            <div className="bg-slate-800/50 rounded-lg p-4 space-y-3">
+                              <h4 className="text-blue-200 font-medium flex items-center">
+                                <Brain className="w-4 h-4 mr-2" />
+                                Character Analysis
+                              </h4>
+                              <div className="grid grid-cols-2 gap-4 text-sm">
+                                <div>
+                                  <Label className="text-blue-300">Species</Label>
+                                  <p className="text-blue-100 capitalize">{smartAnalysis.character_details.species}</p>
+                                </div>
+                                <div>
+                                  <Label className="text-blue-300">Current Weight</Label>
+                                  <p className="text-blue-100">{smartAnalysis.weight_distribution.overall_weight_level?.toFixed(1)}</p>
+                                </div>
+                                <div>
+                                  <Label className="text-blue-300">Detected Clothing</Label>
+                                  <p className="text-blue-100 text-xs">
+                                    {smartAnalysis.clothing_analysis.detected_items?.join(', ') || 'None detected'}
+                                  </p>
+                                </div>
+                                <div>
+                                  <Label className="text-blue-300">Morph Compatibility</Label>
+                                  <Progress 
+                                    value={smartAnalysis.morph_compatibility.overall_score * 100} 
+                                    className="h-2 mt-1" 
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Morph Preview */}
+                          {morphPreview && (
+                            <div className="bg-green-900/20 rounded-lg p-4 space-y-3">
+                              <h4 className="text-green-200 font-medium flex items-center">
+                                <Target className="w-4 h-4 mr-2" />
+                                Morphing Preview
+                              </h4>
+                              <div className="space-y-2 text-sm">
+                                <div>
+                                  <Label className="text-green-300">Target: {morphPreview.target_information?.weight_category}</Label>
+                                  <p className="text-green-100 text-xs">{morphPreview.target_information?.weight_description}</p>
+                                </div>
+                                <div>
+                                  <Label className="text-green-300">Body Distribution: {morphPreview.target_information?.body_type}</Label>
+                                  <p className="text-green-100 text-xs">{morphPreview.target_information?.body_type_description}</p>
+                                </div>
+                                {morphPreview.predicted_challenges?.length > 0 && (
+                                  <div>
+                                    <Label className="text-yellow-300">Potential Challenges</Label>
+                                    <p className="text-yellow-100 text-xs">{morphPreview.predicted_challenges.join(', ')}</p>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          )}
                         </div>
 
                         <Button 
-                          onClick={createMorphingSequence}
+                          onClick={createEnhancedMorphingSequence}
                           disabled={morphingLoading}
                           className="w-full bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white font-semibold py-3 shadow-lg shadow-green-500/30"
                         >
                           {morphingLoading ? (
                             <>
                               <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                              Creating Morph Sequence...
+                              Creating Enhanced Sequence...
                             </>
                           ) : (
                             <>
                               <TrendingUp className="w-4 h-4 mr-2" />
-                              Start Weight Gain Morphing
+                              Create Smart Weight Gain Sequence
                             </>
                           )}
                         </Button>
