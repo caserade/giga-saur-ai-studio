@@ -55,6 +55,7 @@ function App() {
   useEffect(() => {
     fetchGallery();
     fetchMorphingSequences();
+    fetchGeneratedVideos();
   }, []);
 
   // Auto-play morphing animation
