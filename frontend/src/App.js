@@ -1922,44 +1922,39 @@ function App() {
                     {activeVideo ? (
                       <div className="space-y-4">
                         <h3 className="text-blue-200 font-semibold">Generated Video</h3>
-                        {activeVideo.video_data ? (
-                          <div className="space-y-3">
-                            <video
-                              className="w-full h-auto rounded-lg shadow-lg"
-                              controls
-                              loop
-                              autoPlay
-                              muted
-                            >
-                              <source
-                                src={`data:video/mp4;base64,${activeVideo.video_data}`}
-                                type="video/mp4"
-                              />
-                              Your browser does not support the video tag.
-                            </video>
-                            <div className="flex gap-2">
-                              <Badge className="bg-purple-600/50 text-purple-100">{activeVideo.animation_type}</Badge>
-                              <Badge className="bg-blue-600/50 text-blue-100">{activeVideo.frame_count} frames</Badge>
-                              <Badge className="bg-green-600/50 text-green-100">{activeVideo.duration?.toFixed(1)}s</Badge>
-                            </div>
-                            <Button
-                              variant="outline"
-                              className="w-full border-blue-500/30 text-blue-200 hover:bg-blue-600/20"
-                            >
-                              <Download className="w-4 h-4 mr-2" />
-                              Download Video
-                            </Button>
+                        {renderVideoPlayer(activeVideo)}
+                        <div className="space-y-2">
+                          <div className="flex gap-2">
+                            <Badge className="bg-purple-600/50 text-purple-100">{activeVideo.animation_type}</Badge>
+                            <Badge className="bg-blue-600/50 text-blue-100">{activeVideo.frame_count || videoFrames.length} frames</Badge>
+                            <Badge className="bg-green-600/50 text-green-100">{videoDuration?.toFixed(1) || '0'}s</Badge>
                           </div>
-                        ) : activeVideo.status === "generating" ? (
-                          <div className="text-center py-8">
-                            <Loader2 className="w-12 h-12 text-purple-400 animate-spin mx-auto mb-4" />
-                            <p className="text-blue-300/70">Video is being generated...</p>
-                          </div>
-                        ) : (
-                          <div className="text-center py-8 text-red-400">
-                            Video generation failed
-                          </div>
-                        )}
+                          <Button
+                            variant="outline"
+                            className="w-full border-blue-500/30 text-blue-200 hover:bg-blue-600/20"
+                            onClick={() => {
+                              // Create download for frame sequence
+                              if (videoFrames.length > 0) {
+                                const link = document.createElement('a');
+                                const videoInfo = {
+                                  frames: videoFrames,
+                                  fps: videoFps,
+                                  duration: videoDuration,
+                                  format: 'frame_sequence'
+                                };
+                                const blob = new Blob([JSON.stringify(videoInfo)], { type: 'application/json' });
+                                link.href = URL.createObjectURL(blob);
+                                link.download = `weight_gain_animation_${activeVideo.id}.json`;
+                                document.body.appendChild(link);
+                                link.click();
+                                document.body.removeChild(link);
+                              }
+                            }}
+                          >
+                            <Download className="w-4 h-4 mr-2" />
+                            Download Animation Data
+                          </Button>
+                        </div>
                       </div>
                     ) : (
                       <div className="h-64 bg-gradient-to-br from-slate-800/50 to-slate-700/50 rounded-lg flex items-center justify-center border-2 border-dashed border-blue-500/30">
