@@ -1908,6 +1908,212 @@ async def one_click_pipeline(prompt: str, style: str = "fat_furs", target_weight
         logging.error(f"One-click pipeline error: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Pipeline failed: {str(e)}")
 
+@api_router.get("/rendering-presets")
+async def get_rendering_presets():
+    """Get all available rendering presets"""
+    try:
+        all_presets = [preset.dict() for preset in style_preset_manager.presets.values()]
+        return {"presets": all_presets}
+    except Exception as e:
+        logging.error(f"Rendering presets fetch error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch rendering presets")
+
+@api_router.get("/rendering-presets/category/{category}")
+async def get_presets_by_category(category: str):
+    """Get rendering presets by category"""
+    try:
+        presets = style_preset_manager.get_presets_by_category(category)
+        return {"category": category, "presets": [preset.dict() for preset in presets]}
+    except Exception as e:
+        logging.error(f"Category presets fetch error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch category presets")
+
+@api_router.get("/rendering-presets/weight-gain-optimized")
+async def get_weight_gain_presets():
+    """Get presets optimized for weight gain animations"""
+    try:
+        presets = style_preset_manager.get_weight_gain_optimized_presets()
+        return {"presets": [preset.dict() for preset in presets]}
+    except Exception as e:
+        logging.error(f"Weight gain presets fetch error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch weight gain presets")
+
+@api_router.post("/generate-art-with-preset", response_model=ArtGenerationResponse)
+async def generate_art_with_preset(request: ArtGenerationRequest, rendering_preset: str = "octane_ultra"):
+    """Generate art with specific rendering preset enhancement"""
+    try:
+        # Enhance prompt with rendering preset
+        enhanced_prompt = style_preset_manager.enhance_prompt_with_preset(
+            request.prompt, 
+            rendering_preset, 
+            request.weight_category
+        )
+        
+        # Get optimal settings for this preset
+        preset_settings = style_preset_manager.get_optimal_settings_for_weight_gain(rendering_preset)
+        
+        art_response = ArtGenerationResponse(
+            prompt=enhanced_prompt,
+            style=request.style,
+            generator=request.generator
+        )
+        
+        if request.generator == "gemini":
+            result = await generate_with_gemini(enhanced_prompt, request.style, request.weight_category)
+            art_response.image_data = result["image_data"]
+            
+        elif request.generator == "fal":
+            result = await generate_with_fal(enhanced_prompt, request.style, request.weight_category)
+            art_response.image_url = result["image_url"]
+            
+        else:
+            raise HTTPException(status_code=400, detail="Invalid generator. Use 'gemini' or 'fal'")
+        
+        # Add preset information to response
+        art_response.prompt = enhanced_prompt
+        
+        # Store in database with preset info
+        art_dict = art_response.dict()
+        art_dict["rendering_preset"] = rendering_preset
+        art_dict["preset_settings"] = preset_settings
+        await db.art_generations.insert_one(art_dict)
+        
+        return art_response
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Preset art generation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Preset art generation failed: {str(e)}")
+
+@api_router.post("/create-morphing-with-preset", response_model=MorphingSequence)
+async def create_morphing_with_preset(request: WeightMorphRequest, rendering_preset: str = "octane_ultra"):
+    """Create morphing sequence with rendering preset optimization"""
+    try:
+        # Get the base artwork
+        base_art = await db.art_generations.find_one({"id": request.base_art_id})
+        if not base_art:
+            raise HTTPException(status_code=404, detail="Base artwork not found")
+        
+        # Create enhanced morphing sequence with preset
+        morphing_seq = MorphingSequence(
+            base_art_id=request.base_art_id,
+            target_weight=request.target_weight,
+            morph_steps=request.morph_steps,
+            status="generating"
+        )
+        
+        # Store initial sequence in database
+        await db.morphing_sequences.insert_one(morphing_seq.dict())
+        
+        # Create morphing prompts with preset enhancement
+        original_prompt = base_art.get("prompt", "anthropomorphic character")
+        current_weight = "overweight"  # Default assumption
+        morph_prompts = create_morphing_prompts(original_prompt, current_weight, request.target_weight, request.morph_steps)
+        
+        # Enhance each prompt with the rendering preset
+        enhanced_prompts = []
+        for prompt in morph_prompts:
+            enhanced_prompt = style_preset_manager.enhance_prompt_with_preset(
+                prompt, 
+                rendering_preset, 
+                request.target_weight
+            )
+            enhanced_prompts.append(enhanced_prompt)
+        
+        emergent_key = os.environ.get('EMERGENT_LLM_KEY')
+        if not emergent_key:
+            raise HTTPException(status_code=500, detail="EMERGENT_LLM_KEY not found")
+        
+        generated_images = []
+        
+        # Generate each step with preset enhancement
+        for i, enhanced_prompt in enumerate(enhanced_prompts):
+            try:
+                chat = LlmChat(api_key=emergent_key, session_id=str(uuid.uuid4()), system_message="You are an expert digital artist specializing in anthropomorphic art with advanced rendering techniques.")
+                chat = chat.with_model("gemini", "gemini-2.5-flash-image-preview").with_params(modalities=["image", "text"])
+                
+                msg = UserMessage(text=enhanced_prompt)
+                text, images = await chat.send_message_multimodal_response(msg)
+                
+                if images and len(images) > 0:
+                    generated_images.append(images[0]['data'])
+                    morphing_seq.current_step = i + 1
+                    
+                    # Update progress in database
+                    await db.morphing_sequences.update_one(
+                        {"id": morphing_seq.id},
+                        {"$set": {"current_step": i + 1, "sequence_images": generated_images}}
+                    )
+                else:
+                    logging.warning(f"No image generated for morph step {i+1}")
+                    
+            except Exception as e:
+                logging.error(f"Error generating morph step {i+1}: {str(e)}")
+                continue
+        
+        # Update final status with preset information
+        morphing_seq.sequence_images = generated_images
+        morphing_seq.status = "completed" if generated_images else "failed"
+        
+        await db.morphing_sequences.update_one(
+            {"id": morphing_seq.id},
+            {"$set": {
+                "sequence_images": generated_images, 
+                "status": morphing_seq.status,
+                "rendering_preset": rendering_preset,
+                "enhanced_prompts": enhanced_prompts
+            }}
+        )
+        
+        return morphing_seq
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Preset morphing sequence generation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Preset morphing generation failed: {str(e)}")
+
+@api_router.post("/create-video-with-preset", response_model=WeightGainVideo)
+async def create_video_with_preset(request: VideoGenerationRequest, rendering_preset: str = "unreal_cinematic"):
+    """Create weight gain video with rendering preset optimization"""
+    try:
+        # Get optimal video settings for this preset
+        preset_settings = style_preset_manager.get_optimal_settings_for_weight_gain(rendering_preset)
+        
+        # Merge preset settings with user settings
+        enhanced_video_settings = {**request.video_settings}
+        if "animation_settings" in preset_settings:
+            enhanced_video_settings.update(preset_settings["animation_settings"])
+        
+        # Add rendering-specific optimizations
+        enhanced_video_settings["rendering_preset"] = rendering_preset
+        enhanced_video_settings["preset_optimizations"] = preset_settings.get("weight_gain_optimizations", {})
+        
+        # Create video with enhanced settings
+        video = await video_generator.create_weight_gain_video(
+            request.morphing_sequence_id,
+            enhanced_video_settings
+        )
+        
+        # Update video record with preset information
+        await db.weight_gain_videos.update_one(
+            {"id": video.id},
+            {"$set": {
+                "rendering_preset": rendering_preset,
+                "preset_settings": preset_settings,
+                "enhanced_settings": enhanced_video_settings
+            }}
+        )
+        
+        return video
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Preset video creation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Preset video creation failed: {str(e)}")
+
 @api_router.post("/analyze-character", response_model=CharacterAnalysis)
 async def analyze_character(art_id: str):
     """Analyze character features from existing artwork"""
