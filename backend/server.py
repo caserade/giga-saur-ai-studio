@@ -3140,8 +3140,18 @@ async def get_weight_gain_presets():
 async def generate_art_with_preset(request: ArtGenerationRequest, rendering_preset: str = "octane_ultra"):
     """Generate art with specific rendering preset enhancement"""
     try:
-        # Create default mature content settings for adult users
-        mature_settings = MatureContentSettings()
+        # Create mature content settings based on request
+        if request.mature_content_enabled:
+            mature_settings = MatureContentSettings()  # Full mature content enabled
+        else:
+            # Teen mode - restricted content settings
+            mature_settings = MatureContentSettings(
+                mature_content_enabled=False,
+                content_level="teen",
+                safety_filters_disabled=False,
+                allow_explicit_descriptions=False,
+                enhanced_prompt_mode=False
+            )
         
         # Enhance prompt with rendering preset
         enhanced_prompt = style_preset_manager.enhance_prompt_with_preset(
@@ -3177,6 +3187,8 @@ async def generate_art_with_preset(request: ArtGenerationRequest, rendering_pres
         art_dict = art_response.dict()
         art_dict["rendering_preset"] = rendering_preset
         art_dict["preset_settings"] = preset_settings
+        art_dict["mature_content_enabled"] = request.mature_content_enabled
+        art_dict["content_mode"] = "mature" if request.mature_content_enabled else "teen"
         await db.art_generations.insert_one(art_dict)
         
         return art_response
