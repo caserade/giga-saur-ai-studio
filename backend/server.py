@@ -868,6 +868,110 @@ async def generate_art(request: ArtGenerationRequest):
         logging.error(f"Art generation error: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Art generation failed: {str(e)}")
 
+@api_router.post("/analyze-character", response_model=CharacterAnalysis)
+async def analyze_character(art_id: str):
+    """Analyze character features from existing artwork"""
+    try:
+        # Get artwork from database
+        artwork = await db.art_generations.find_one({"id": art_id})
+        if not artwork:
+            raise HTTPException(status_code=404, detail="Artwork not found")
+        
+        if not artwork.get("image_data"):
+            raise HTTPException(status_code=400, detail="Artwork has no image data")
+        
+        # Analyze character using AI
+        analysis_data = character_ai.analyze_character_from_image(artwork["image_data"])
+        
+        # Create analysis object
+        analysis = CharacterAnalysis(
+            art_id=art_id,
+            body_composition=analysis_data["body_composition"],
+            character_features=analysis_data["character_features"],
+            weight_analysis=analysis_data["weight_analysis"],
+            anatomy_points=analysis_data["anatomy_points"],
+            animation_potential=analysis_data["animation_potential"]
+        )
+        
+        # Store in database
+        await db.character_analyses.insert_one(analysis.dict())
+        
+        return analysis
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Character analysis error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Character analysis failed: {str(e)}")
+
+@api_router.get("/character-analysis/{art_id}", response_model=CharacterAnalysis)
+async def get_character_analysis(art_id: str):
+    """Get existing character analysis"""
+    try:
+        analysis = await db.character_analyses.find_one({"art_id": art_id})
+        if not analysis:
+            raise HTTPException(status_code=404, detail="Character analysis not found")
+        return CharacterAnalysis(**analysis)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Character analysis retrieval error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to retrieve character analysis")
+
+@api_router.post("/create-weight-gain-video", response_model=WeightGainVideo)
+async def create_weight_gain_video(request: VideoGenerationRequest):
+    """Create weight gain video from morphing sequence"""
+    try:
+        video = await video_generator.create_weight_gain_video(
+            request.morphing_sequence_id,
+            request.video_settings
+        )
+        return video
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Video creation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Video creation failed: {str(e)}")
+
+@api_router.get("/weight-gain-video/{video_id}", response_model=WeightGainVideo)
+async def get_weight_gain_video(video_id: str):
+    """Get specific weight gain video"""
+    try:
+        video = await db.weight_gain_videos.find_one({"id": video_id})
+        if not video:
+            raise HTTPException(status_code=404, detail="Weight gain video not found")
+        return WeightGainVideo(**video)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Video retrieval error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to retrieve video")
+
+@api_router.get("/weight-gain-videos", response_model=List[WeightGainVideo])
+async def get_all_weight_gain_videos():
+    """Get all weight gain videos"""
+    try:
+        videos = await db.weight_gain_videos.find().sort("created_at", -1).limit(20).to_list(20)
+        return [WeightGainVideo(**video) for video in videos]
+    except Exception as e:
+        logging.error(f"Videos fetch error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch videos")
+
+@api_router.delete("/weight-gain-video/{video_id}")
+async def delete_weight_gain_video(video_id: str):
+    """Delete a weight gain video"""
+    try:
+        result = await db.weight_gain_videos.delete_one({"id": video_id})
+        if result.deleted_count == 0:
+            raise HTTPException(status_code=404, detail="Weight gain video not found")
+        return {"message": "Weight gain video deleted successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Video deletion error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to delete video")
+
 @api_router.post("/create-morphing", response_model=MorphingSequence)
 async def create_morphing_sequence(request: WeightMorphRequest):
     """Create a weight gain morphing sequence from existing artwork"""
