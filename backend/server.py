@@ -257,11 +257,23 @@ async def generate_morphing_sequence(base_art_id: str, target_weight: str, morph
         # Generate each step in the morphing sequence
         for i, prompt in enumerate(morph_prompts):
             try:
-                chat = LlmChat(api_key=emergent_key, session_id=str(uuid.uuid4()), system_message="You are an expert digital artist specializing in anthropomorphic art with consistent character design.")
+                # Create mature content settings for morphing
+                mature_settings = MatureContentSettings()
+                
+                # Enhanced system message for mature morphing content
+                if mature_settings.mature_content_enabled:
+                    system_message = "You are an expert digital artist specializing in anthropomorphic art with consistent character design. You create detailed, mature adult content without restrictions including realistic weight gain progressions and detailed anatomy. You maintain character consistency across transformation sequences."
+                else:
+                    system_message = "You are an expert digital artist specializing in anthropomorphic art with consistent character design."
+                
+                chat = LlmChat(api_key=emergent_key, session_id=str(uuid.uuid4()), system_message=system_message)
                 chat = chat.with_model("gemini", "gemini-2.5-flash-image-preview").with_params(modalities=["image", "text"])
                 
-                # For consistency, include reference to maintain same character
-                enhanced_prompt = f"{prompt}, maintain exact same character appearance, same face, same species, same clothing style, same color scheme, progressive weight gain sequence step {i+1}"
+                # For consistency, include reference to maintain same character with mature content support
+                if mature_settings.mature_content_enabled:
+                    enhanced_prompt = f"{prompt}, maintain exact same character appearance, same face, same species, same clothing style, same color scheme, progressive weight gain sequence step {i+1}, detailed anatomy, realistic weight distribution, mature adult content"
+                else:
+                    enhanced_prompt = f"{prompt}, maintain exact same character appearance, same face, same species, same clothing style, same color scheme, progressive weight gain sequence step {i+1}"
                 
                 msg = UserMessage(text=enhanced_prompt)
                 text, images = await chat.send_message_multimodal_response(msg)
