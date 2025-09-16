@@ -2523,6 +2523,57 @@ function App() {
           </Tabs>
         </div>
       </div>
+
+      {/* Mature Content Unlock Modal */}
+      <Dialog open={showUnlockModal} onOpenChange={setShowUnlockModal}>
+        <DialogContent className="bg-slate-900 border border-orange-500/30">
+          <DialogHeader>
+            <DialogTitle className="text-orange-100">Content Access Verification</DialogTitle>
+            <DialogDescription className="text-orange-200/70">
+              Enter the access code to enable mature content features. This application contains adult-oriented content.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label className="text-orange-200">Access Code</Label>
+              <Input
+                type="password"
+                value={unlockCode}
+                onChange={(e) => setUnlockCode(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && handleUnlockCode()}
+                placeholder="Enter access code"
+                className="bg-slate-800/50 border-orange-500/30 text-orange-100 placeholder:text-orange-300/50 focus:border-orange-400"
+              />
+            </div>
+            {unlockAttempts > 0 && (
+              <Alert className="border-red-500/30 bg-red-900/20">
+                <AlertDescription className="text-red-200">
+                  Incorrect code. Attempts: {unlockAttempts}/3
+                </AlertDescription>
+              </Alert>
+            )}
+          </div>
+          <DialogFooter>
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                setShowUnlockModal(false);
+                setUnlockCode('');
+                setUnlockAttempts(0);
+              }}
+              className="border-slate-500/30 text-slate-200 hover:bg-slate-600/20"
+            >
+              Cancel
+            </Button>
+            <Button 
+              onClick={handleUnlockCode}
+              className="bg-orange-600 hover:bg-orange-700 text-white"
+            >
+              Verify Access
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
