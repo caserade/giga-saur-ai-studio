@@ -43,6 +43,7 @@ class ArtGenerationRequest(BaseModel):
     style: str = "furry"  # "furry", "anthropomorphic", "fat_furs"
     generator: str = "gemini"  # "gemini" or "fal"
     weight_category: Optional[str] = "overweight"  # "slim", "overweight", "heavy", "extra_heavy"
+    mature_content_enabled: Optional[bool] = False  # Teen mode by default
 
 class WeightMorphRequest(BaseModel):
     base_art_id: str  # ID of the base artwork to morph
