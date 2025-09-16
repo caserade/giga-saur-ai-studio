@@ -591,17 +591,155 @@ function App() {
     }
   };
 
-  const createVideoWithPreset = async () => {
+  // Enhanced video player state
+  const [videoFrameIndex, setVideoFrameIndex] = useState(0);
+  const [videoPlaying, setVideoPlaying] = useState(false);
+  const [videoFrames, setVideoFrames] = useState([]);
+  const [videoDuration, setVideoDuration] = useState(0);
+  const [videoFps, setVideoFps] = useState(24);
+
+  // Auto-play video animation
+  useEffect(() => {
+    let interval;
+    if (videoPlaying && videoFrames.length > 0) {
+      interval = setInterval(() => {
+        setVideoFrameIndex(prev => 
+          prev >= videoFrames.length - 1 ? 0 : prev + 1
+        );
+      }, 1000 / videoFps); // Use actual FPS
+    }
+    return () => clearInterval(interval);
+  }, [videoPlaying, videoFrames, videoFps]);
+
+  const parseVideoData = (videoData) => {
+    try {
+      // Try to parse as JSON (our new format)
+      const decoded = atob(videoData);
+      const videoInfo = JSON.parse(decoded);
+      
+      if (videoInfo.frames && Array.isArray(videoInfo.frames)) {
+        setVideoFrames(videoInfo.frames);
+        setVideoDuration(videoInfo.duration || 0);
+        setVideoFps(videoInfo.fps || 24);
+        return true;
+      }
+    } catch (e) {
+      // If parsing fails, treat as single frame
+      setVideoFrames([videoData]);
+      setVideoDuration(1);
+      setVideoFps(1);
+      return false;
+    }
+    return false;
+  };
+
+  const renderVideoPlayer = (video) => {
+    if (!video || !video.video_data) {
+      return (
+        <div className="w-full h-64 bg-gray-800 rounded-lg flex items-center justify-center">
+          <div className="text-center">
+            <Video className="w-12 h-12 text-blue-400/50 mx-auto mb-2" />
+            <p className="text-blue-300/70">No video data available</p>
+          </div>
+        </div>
+      );
+    }
+
+    // Parse video data when video changes
+    if (video.id !== activeVideo?.id) {
+      parseVideoData(video.video_data);
+    }
+
+    if (videoFrames.length === 0) {
+      return (
+        <div className="w-full h-64 bg-gray-800 rounded-lg flex items-center justify-center">
+          <div className="text-center">
+            <Loader2 className="w-12 h-12 text-purple-400 animate-spin mx-auto mb-2" />
+            <p className="text-blue-300/70">Loading video frames...</p>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-4">
+        <div className="relative">
+          <img 
+            src={`data:image/png;base64,${videoFrames[videoFrameIndex]}`}
+            alt={`Video frame ${videoFrameIndex + 1}`}
+            className="w-full h-auto rounded-lg shadow-lg"
+          />
+          <div className="absolute bottom-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-sm">
+            Frame {videoFrameIndex + 1}/{videoFrames.length}
+          </div>
+          {videoFrames.length > 1 && (
+            <div className="absolute top-2 left-2 bg-green-600/80 text-white px-2 py-1 rounded text-xs">
+              Weight Gain Animation
+            </div>
+          )}
+        </div>
+        
+        {videoFrames.length > 1 && (
+          <div className="space-y-3">
+            <div className="flex items-center space-x-3">
+              <Button
+                size="sm"
+                onClick={() => setVideoPlaying(!videoPlaying)}
+                className="bg-purple-600 hover:bg-purple-700"
+              >
+                {videoPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setVideoFrameIndex(0);
+                  setVideoPlaying(false);
+                }}
+                variant="outline"
+                className="border-purple-500/30 text-purple-200 hover:bg-purple-600/20"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </Button>
+              <div className="text-purple-200 text-sm flex-1">
+                {videoDuration > 0 && (
+                  <span>Duration: {videoDuration.toFixed(1)}s • FPS: {videoFps}</span>
+                )}
+              </div>
+            </div>
+            
+            <div className="space-y-2">
+              <Slider
+                value={[videoFrameIndex]}
+                onValueChange={(value) => {
+                  setVideoFrameIndex(value[0]);
+                  setVideoPlaying(false);
+                }}
+                max={videoFrames.length - 1}
+                min={0}
+                step={1}
+                className="w-full"
+              />
+              <div className="flex justify-between text-xs text-purple-300/70">
+                <span>Start</span>
+                <span>{videoFrames.length} frames</span>
+                <span>End</span>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const createWeightGainVideo = async () => {
     if (!selectedMorphForVideo) return;
     
     setVideoLoading(true);
     try {
-      const response = await axios.post(`${API}/create-video-with-preset`, {
+      const response = await axios.post(`${API}/create-weight-gain-video`, {
         morphing_sequence_id: selectedMorphForVideo.id,
         animation_type: "weight_gain",
         video_settings: videoSettings
-      }, {
-        params: { rendering_preset: selectedPreset }
       });
       
       setActiveVideo(response.data);
@@ -610,9 +748,9 @@ function App() {
         parseVideoData(response.data.video_data);
       }
       fetchGeneratedVideos(); // Refresh videos
-      alert("Professional video created with " + selectedPreset + " rendering!");
+      alert("Weight gain video created! Check the results below.");
     } catch (error) {
-      console.error("Preset video creation failed:", error);
+      console.error("Video creation failed:", error);
       alert("Video creation failed. Please try again.");
     } finally {
       setVideoLoading(false);
