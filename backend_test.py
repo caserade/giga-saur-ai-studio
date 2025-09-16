@@ -973,6 +973,9 @@ class FurGenAPITester:
         # Test morphing error handling
         self.test_morphing_with_invalid_art_id()
         
+        # Test mature content system comprehensively
+        self.test_mature_content_comprehensive()
+        
         # Test gallery again to see if new items were added
         if gemini_result or fal_result:
             print("\n🔄 Re-checking gallery after art generation...")
