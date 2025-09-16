@@ -36,6 +36,22 @@ function App() {
   const [currentMorphFrame, setCurrentMorphFrame] = useState(0);
   const [morphPlaying, setMorphPlaying] = useState(false);
   
+  // Video generation states
+  const [videoLoading, setVideoLoading] = useState(false);
+  const [selectedMorphForVideo, setSelectedMorphForVideo] = useState(null);
+  const [videoSettings, setVideoSettings] = useState({
+    fps: 24,
+    duration: 3.0,
+    loop: true,
+    smooth_transitions: true,
+    breathing_effect: true,
+    jiggle_physics: true
+  });
+  const [generatedVideos, setGeneratedVideos] = useState([]);
+  const [activeVideo, setActiveVideo] = useState(null);
+  const [characterAnalysis, setCharacterAnalysis] = useState(null);
+  const [analyzingCharacter, setAnalyzingCharacter] = useState(false);
+  
   useEffect(() => {
     fetchGallery();
     fetchMorphingSequences();
