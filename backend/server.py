@@ -2447,7 +2447,7 @@ async def generate_with_fal(prompt: str, style: str, weight_category: str):
     try:
         enhanced_prompt = enhance_furry_prompt(prompt, style, weight_category)
         
-        # Use a furry-focused model on FAL
+        # Use a furry-focused model on FAL with mature content enabled
         handler = await fal_client.submit_async(
             "fal-ai/flux/dev",
             arguments={
@@ -2456,7 +2456,7 @@ async def generate_with_fal(prompt: str, style: str, weight_category: str):
                 "num_inference_steps": 28,
                 "guidance_scale": 3.5,
                 "seed": None,
-                "enable_safety_checker": True
+                "enable_safety_checker": False  # Disabled for mature adult content
             }
         )
         
