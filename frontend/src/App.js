@@ -32,15 +32,168 @@ function App() {
   const [generatedArt, setGeneratedArt] = useState(null);
   const [gallery, setGallery] = useState([]);
   
-  // Morphing states
+  // Enhanced morphing states with new weight categories and body types
   const [morphingLoading, setMorphingLoading] = useState(false);
   const [selectedArtForMorph, setSelectedArtForMorph] = useState(null);
   const [morphTargetWeight, setMorphTargetWeight] = useState("heavy");
+  const [morphTargetBodyType, setMorphTargetBodyType] = useState("pear");
   const [morphSteps, setMorphSteps] = useState(5);
+  const [progressiveIntensity, setProgressiveIntensity] = useState(1.0);
+  const [clothingAware, setClothingAware] = useState(true);
+  const [styleConsistency, setStyleConsistency] = useState(true);
   const [activeMorphing, setActiveMorphing] = useState(null);
   const [morphingSequences, setMorphingSequences] = useState([]);
   const [currentMorphFrame, setCurrentMorphFrame] = useState(0);
   const [morphPlaying, setMorphPlaying] = useState(false);
+  
+  // Enhanced weight and body type data
+  const [weightCategories, setWeightCategories] = useState({});
+  const [bodyTypes, setBodyTypes] = useState({});
+  const [clothingTypes, setClothingTypes] = useState({});
+  const [smartAnalysis, setSmartAnalysis] = useState(null);
+  const [morphPreview, setMorphPreview] = useState(null);
+
+  useEffect(() => {
+    fetchGallery();
+    fetchMorphingSequences();
+    fetchGeneratedVideos();
+    fetchTrainingSessions();
+    fetchRenderingPresets();
+    fetchWeightCategories();
+    fetchBodyTypes();
+    fetchClothingTypes();
+    loadOfflineCache();
+    
+    // Set up online/offline detection
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  const fetchWeightCategories = async () => {
+    try {
+      if (isOnline) {
+        const response = await axios.get(`${API}/weight-categories`);
+        setWeightCategories(response.data.weight_categories);
+        localStorage.setItem('weight_categories_cache', JSON.stringify(response.data.weight_categories));
+      } else {
+        const cached = localStorage.getItem('weight_categories_cache');
+        if (cached) {
+          setWeightCategories(JSON.parse(cached));
+        }
+      }
+    } catch (error) {
+      console.error("Failed to fetch weight categories:", error);
+    }
+  };
+
+  const fetchBodyTypes = async () => {
+    try {
+      if (isOnline) {
+        const response = await axios.get(`${API}/body-types`);
+        setBodyTypes(response.data.body_types);
+        localStorage.setItem('body_types_cache', JSON.stringify(response.data.body_types));
+      } else {
+        const cached = localStorage.getItem('body_types_cache');
+        if (cached) {
+          setBodyTypes(JSON.parse(cached));
+        }
+      }
+    } catch (error) {
+      console.error("Failed to fetch body types:", error);
+    }
+  };
+
+  const fetchClothingTypes = async () => {
+    try {
+      if (isOnline) {
+        const response = await axios.get(`${API}/clothing-types`);
+        setClothingTypes(response.data.clothing_types);
+        localStorage.setItem('clothing_types_cache', JSON.stringify(response.data.clothing_types));
+      } else {
+        const cached = localStorage.getItem('clothing_types_cache');
+        if (cached) {
+          setClothingTypes(JSON.parse(cached));
+        }
+      }
+    } catch (error) {
+      console.error("Failed to fetch clothing types:", error);
+    }
+  };
+
+  const createSmartAnalysis = async (artId) => {
+    setAnalyzingCharacter(true);
+    try {
+      const response = await axios.post(`${API}/smart-character-analysis?art_id=${artId}`);
+      setSmartAnalysis(response.data);
+      return response.data;
+    } catch (error) {
+      console.error("Smart analysis failed:", error);
+      alert("Smart character analysis failed. Please try again.");
+      return null;
+    } finally {
+      setAnalyzingCharacter(false);
+    }
+  };
+
+  const previewMorphBehavior = async (artId) => {
+    try {
+      const response = await axios.post(`${API}/preview-morph-behavior`, null, {
+        params: {
+          art_id: artId,
+          target_weight: morphTargetWeight,
+          target_body_type: morphTargetBodyType
+        }
+      });
+      setMorphPreview(response.data);
+    } catch (error) {
+      console.error("Morph preview failed:", error);
+      alert("Preview generation failed. Please try again.");
+    }
+  };
+
+  const createEnhancedMorphingSequence = async () => {
+    if (!selectedArtForMorph) return;
+    
+    setMorphingLoading(true);
+    try {
+      const response = await axios.post(`${API}/create-enhanced-morphing`, {
+        base_art_id: selectedArtForMorph.id,
+        target_weight: morphTargetWeight,
+        target_body_type: morphTargetBodyType,
+        morph_steps: morphSteps,
+        maintain_character: true,
+        clothing_aware: clothingAware,
+        style_consistency: styleConsistency,
+        progressive_intensity: progressiveIntensity
+      });
+      
+      setActiveMorphing(response.data);
+      setCurrentMorphFrame(0);
+      fetchMorphingSequences(); // Refresh morphing sequences
+      alert(`Enhanced morphing sequence created! Target: ${morphTargetWeight} ${morphTargetBodyType} shape with ${morphSteps} steps.`);
+    } catch (error) {
+      console.error("Enhanced morphing creation failed:", error);
+      alert("Enhanced morphing creation failed. Please try again.");
+    } finally {
+      setMorphingLoading(false);
+    }
+  };
+
+  const getWeightCategoryInfo = (category) => {
+    return weightCategories[category] || {};
+  };
+
+  const getBodyTypeInfo = (bodyType) => {
+    return bodyTypes[bodyType] || {};
+  };
   
   // Video generation states
   const [videoLoading, setVideoLoading] = useState(false);
