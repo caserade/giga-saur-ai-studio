@@ -1582,7 +1582,35 @@ character_ai = CharacterAnalysisAI()
 video_generator = WeightGainVideoGenerator()
 style_preset_manager = StylePresetManager()
 
-def enhance_furry_prompt(prompt: str, style: str, weight_category: str) -> str:
+def enhance_furry_prompt(prompt: str, style: str, weight_category: str, rendering_preset: str = None) -> str:
+    """Enhanced prompt generation with rendering preset support"""
+    style_modifiers = {
+        "furry": "anthropomorphic furry character, detailed fur texture",
+        "anthropomorphic": "anthropomorphic animal character, humanoid features",
+        "fat_furs": "chubby anthropomorphic furry character, soft round features, cute and cuddly"
+    }
+    
+    weight_modifiers = {
+        "slim": "athletic build",
+        "overweight": "chubby, soft curves, round belly",
+        "heavy": "very chubby, large belly, thick thighs",
+        "extra_heavy": "extremely chubby, very large belly, very thick build"
+    }
+    
+    base_style = style_modifiers.get(style, style_modifiers["furry"])
+    weight_desc = weight_modifiers.get(weight_category, weight_modifiers["overweight"])
+    
+    enhanced_prompt = f"{prompt}, {base_style}, {weight_desc}, high quality digital art, detailed shading, vibrant colors, professional artwork style similar to DeviantArt bassxx"
+    
+    # Apply rendering preset if specified
+    if rendering_preset:
+        enhanced_prompt = style_preset_manager.enhance_prompt_with_preset(
+            enhanced_prompt, 
+            rendering_preset, 
+            weight_category
+        )
+    
+    return enhanced_prompt
     style_modifiers = {
         "furry": "anthropomorphic furry character, detailed fur texture",
         "anthropomorphic": "anthropomorphic animal character, humanoid features",
