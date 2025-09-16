@@ -617,6 +617,338 @@ function App() {
               )}
             </TabsContent>
 
+            <TabsContent value="video" className="mt-8">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {/* Video Creation Controls */}
+                <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="flex items-center text-blue-100">
+                      <Video className="w-5 h-5 mr-2 text-purple-400" />
+                      Weight Gain Video Maker
+                    </CardTitle>
+                    <CardDescription className="text-blue-200/70">
+                      Create animated videos from your weight gain morphing sequences
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    {/* Morphing Sequence Selection */}
+                    <div className="space-y-2">
+                      <Label className="text-blue-200">Select Morphing Sequence</Label>
+                      {morphingSequences.length > 0 ? (
+                        <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto">
+                          {morphingSequences.map((morphSeq) => (
+                            <div 
+                              key={morphSeq.id}
+                              onClick={() => setSelectedMorphForVideo(morphSeq)}
+                              className={`cursor-pointer border-2 rounded-lg p-2 transition-all ${
+                                selectedMorphForVideo?.id === morphSeq.id 
+                                  ? 'border-purple-400 bg-purple-500/20' 
+                                  : 'border-blue-500/30 hover:border-purple-400/60'
+                              }`}
+                            >
+                              <div className="aspect-square relative overflow-hidden rounded">
+                                {morphSeq.sequence_images && morphSeq.sequence_images.length > 0 ? (
+                                  <img 
+                                    src={`data:image/png;base64,${morphSeq.sequence_images[0]}`}
+                                    alt="Morphing sequence"
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <div className="w-full h-full bg-gray-800 flex items-center justify-center">
+                                    <Loader2 className="w-6 h-6 animate-spin text-blue-400" />
+                                  </div>
+                                )}
+                              </div>
+                              <div className="mt-2 space-y-1">
+                                <div className="flex gap-1">
+                                  <Badge className="bg-green-600/50 text-green-100 text-xs">
+                                    {morphSeq.target_weight}
+                                  </Badge>
+                                  <Badge className="bg-blue-600/50 text-blue-100 text-xs">
+                                    {morphSeq.sequence_images?.length || 0}f
+                                  </Badge>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="text-center py-8 text-blue-300/70">
+                          No morphing sequences available. Create some morphing sequences first!
+                        </div>
+                      )}
+                    </div>
+
+                    {selectedMorphForVideo && (
+                      <>
+                        <Separator className="bg-blue-500/30" />
+                        
+                        {/* Video Settings */}
+                        <div className="space-y-4">
+                          <h3 className="text-blue-200 font-semibold">Video Settings</h3>
+                          
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                              <Label className="text-blue-200">Frame Rate: {videoSettings.fps} FPS</Label>
+                              <Slider
+                                value={[videoSettings.fps]}
+                                onValueChange={(value) => setVideoSettings({...videoSettings, fps: value[0]})}
+                                max={60}
+                                min={12}
+                                step={6}
+                                className="w-full"
+                              />
+                            </div>
+                            
+                            <div className="space-y-2">
+                              <Label className="text-blue-200">Duration: {videoSettings.duration}s</Label>
+                              <Slider
+                                value={[videoSettings.duration]}
+                                onValueChange={(value) => setVideoSettings({...videoSettings, duration: value[0]})}
+                                max={10}
+                                min={1}
+                                step={0.5}
+                                className="w-full"
+                              />
+                            </div>
+                          </div>
+
+                          {/* Animation Effects */}
+                          <div className="space-y-3">
+                            <h4 className="text-blue-200 font-medium">Animation Effects</h4>
+                            
+                            <div className="flex items-center justify-between">
+                              <Label className="text-blue-200">Loop Video</Label>
+                              <Switch
+                                checked={videoSettings.loop}
+                                onCheckedChange={(checked) => setVideoSettings({...videoSettings, loop: checked})}
+                              />
+                            </div>
+                            
+                            <div className="flex items-center justify-between">
+                              <Label className="text-blue-200">Smooth Transitions</Label>
+                              <Switch
+                                checked={videoSettings.smooth_transitions}
+                                onCheckedChange={(checked) => setVideoSettings({...videoSettings, smooth_transitions: checked})}
+                              />
+                            </div>
+                            
+                            <div className="flex items-center justify-between">
+                              <Label className="text-blue-200">Breathing Effect</Label>
+                              <Switch
+                                checked={videoSettings.breathing_effect}
+                                onCheckedChange={(checked) => setVideoSettings({...videoSettings, breathing_effect: checked})}
+                              />
+                            </div>
+                            
+                            <div className="flex items-center justify-between">
+                              <Label className="text-blue-200">Jiggle Physics</Label>
+                              <Switch
+                                checked={videoSettings.jiggle_physics}
+                                onCheckedChange={(checked) => setVideoSettings({...videoSettings, jiggle_physics: checked})}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Character Analysis Button */}
+                        <Button
+                          onClick={() => analyzeCharacter(selectedMorphForVideo.base_art_id)}
+                          disabled={analyzingCharacter}
+                          variant="outline"
+                          className="w-full border-blue-500/30 text-blue-200 hover:bg-blue-600/20"
+                        >
+                          {analyzingCharacter ? (
+                            <>
+                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                              Analyzing Character...
+                            </>
+                          ) : (
+                            <>
+                              <Eye className="w-4 h-4 mr-2" />
+                              Analyze Character
+                            </>
+                          )}
+                        </Button>
+
+                        {/* Generate Video Button */}
+                        <Button 
+                          onClick={createWeightGainVideo}
+                          disabled={videoLoading}
+                          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold py-3 shadow-lg shadow-purple-500/30"
+                        >
+                          {videoLoading ? (
+                            <>
+                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                              Creating Video...
+                            </>
+                          ) : (
+                            <>
+                              <Camera className="w-4 h-4 mr-2" />
+                              Generate Weight Gain Video
+                            </>
+                          )}
+                        </Button>
+                      </>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Video Player & Character Analysis */}
+                <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl">
+                  <CardHeader>
+                    <CardTitle className="text-blue-100">Video Player & Analysis</CardTitle>
+                    <CardDescription className="text-blue-200/70">
+                      Preview generated videos and character analysis
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    {/* Character Analysis Display */}
+                    {characterAnalysis && (
+                      <div className="space-y-4">
+                        <h3 className="text-blue-200 font-semibold">Character Analysis</h3>
+                        <div className="bg-slate-800/50 rounded-lg p-4 space-y-3">
+                          <div className="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                              <Label className="text-blue-300">Species</Label>
+                              <p className="text-blue-100">{characterAnalysis.character_features.estimated_species}</p>
+                            </div>
+                            <div>
+                              <Label className="text-blue-300">Weight Level</Label>
+                              <p className="text-blue-100">{characterAnalysis.weight_analysis.current_weight_level?.toFixed(1)}</p>
+                            </div>
+                            <div>
+                              <Label className="text-blue-300">Belly Size</Label>
+                              <Progress value={characterAnalysis.body_composition.belly_size * 100} className="mt-1" />
+                            </div>
+                            <div>
+                              <Label className="text-blue-300">Jiggle Potential</Label>
+                              <Progress value={characterAnalysis.animation_potential.jiggle_potential * 100} className="mt-1" />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Video Player */}
+                    {activeVideo ? (
+                      <div className="space-y-4">
+                        <h3 className="text-blue-200 font-semibold">Generated Video</h3>
+                        {activeVideo.video_data ? (
+                          <div className="space-y-3">
+                            <video
+                              className="w-full h-auto rounded-lg shadow-lg"
+                              controls
+                              loop
+                              autoPlay
+                              muted
+                            >
+                              <source
+                                src={`data:video/mp4;base64,${activeVideo.video_data}`}
+                                type="video/mp4"
+                              />
+                              Your browser does not support the video tag.
+                            </video>
+                            <div className="flex gap-2">
+                              <Badge className="bg-purple-600/50 text-purple-100">{activeVideo.animation_type}</Badge>
+                              <Badge className="bg-blue-600/50 text-blue-100">{activeVideo.frame_count} frames</Badge>
+                              <Badge className="bg-green-600/50 text-green-100">{activeVideo.duration?.toFixed(1)}s</Badge>
+                            </div>
+                            <Button
+                              variant="outline"
+                              className="w-full border-blue-500/30 text-blue-200 hover:bg-blue-600/20"
+                            >
+                              <Download className="w-4 h-4 mr-2" />
+                              Download Video
+                            </Button>
+                          </div>
+                        ) : activeVideo.status === "generating" ? (
+                          <div className="text-center py-8">
+                            <Loader2 className="w-12 h-12 text-purple-400 animate-spin mx-auto mb-4" />
+                            <p className="text-blue-300/70">Video is being generated...</p>
+                          </div>
+                        ) : (
+                          <div className="text-center py-8 text-red-400">
+                            Video generation failed
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="h-64 bg-gradient-to-br from-slate-800/50 to-slate-700/50 rounded-lg flex items-center justify-center border-2 border-dashed border-blue-500/30">
+                        <div className="text-center">
+                          <Video className="w-12 h-12 text-blue-400/50 mx-auto mb-2" />
+                          <p className="text-blue-300/70">Generated videos will appear here</p>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Generated Videos Gallery */}
+              {generatedVideos.length > 0 && (
+                <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl mt-8">
+                  <CardHeader>
+                    <CardTitle className="text-blue-100">Video Gallery</CardTitle>
+                    <CardDescription className="text-blue-200/70">
+                      All your generated weight gain videos
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {generatedVideos.map((video) => (
+                        <div key={video.id} className="space-y-3">
+                          <div 
+                            className="cursor-pointer hover:scale-105 transition-transform"
+                            onClick={() => setActiveVideo(video)}
+                          >
+                            {video.video_data ? (
+                              <video
+                                className="w-full h-auto rounded-lg shadow-lg"
+                                muted
+                                loop
+                                onMouseEnter={(e) => e.target.play()}
+                                onMouseLeave={(e) => e.target.pause()}
+                              >
+                                <source
+                                  src={`data:video/mp4;base64,${video.video_data}`}
+                                  type="video/mp4"
+                                />
+                              </video>
+                            ) : (
+                              <div className="w-full h-32 bg-gray-800 rounded-lg flex items-center justify-center">
+                                {video.status === "generating" ? (
+                                  <Loader2 className="w-6 h-6 animate-spin text-purple-400" />
+                                ) : (
+                                  <Video className="w-6 h-6 text-purple-400" />
+                                )}
+                              </div>
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <div className="flex gap-2">
+                              <Badge className="bg-purple-600/50 text-purple-100 text-xs">
+                                {video.animation_type}
+                              </Badge>
+                              <Badge className="bg-blue-600/50 text-blue-100 text-xs">
+                                {video.frame_count}f
+                              </Badge>
+                              <Badge className="bg-green-600/50 text-green-100 text-xs">
+                                {video.duration?.toFixed(1)}s
+                              </Badge>
+                            </div>
+                            {video.status === "generating" && (
+                              <Progress value={50} className="w-full" />
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </TabsContent>
+
             <TabsContent value="gallery" className="mt-8">
               <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl">
                 <CardHeader>
