@@ -14,6 +14,14 @@ import { Slider } from "./components/ui/slider";
 import { Progress } from "./components/ui/progress";
 import { Switch } from "./components/ui/switch";
 import { Alert, AlertDescription } from "./components/ui/alert";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "./components/ui/dialog";
 import { 
   Loader2, Sparkles, Zap, Palette, Play, Pause, RotateCcw, TrendingUp, 
   Video, Camera, Download, Eye, Trash2, Star, Upload, Settings, 
