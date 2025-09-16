@@ -307,7 +307,6 @@ function App() {
 
   const createWeightGainVideo = async () => {
     if (!selectedMorphForVideo) return;
-    if (!selectedMorphForVideo) return;
     
     setVideoLoading(true);
     try {
