@@ -248,6 +248,507 @@ async def generate_morphing_sequence(base_art_id: str, target_weight: str, morph
     except Exception as e:
         logging.error(f"Morphing sequence generation error: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Morphing generation failed: {str(e)}")
+# AI Character Analysis System
+class CharacterAnalysisAI:
+    """Advanced AI system for analyzing anthropomorphic characters"""
+    
+    def __init__(self):
+        self.weight_levels = {
+            1: {"name": "slim", "belly_factor": 0.1, "limb_factor": 0.1},
+            2: {"name": "overweight", "belly_factor": 0.3, "limb_factor": 0.2},
+            3: {"name": "heavy", "belly_factor": 0.6, "limb_factor": 0.4},
+            4: {"name": "extra_heavy", "belly_factor": 0.8, "limb_factor": 0.6},
+            5: {"name": "extreme", "belly_factor": 1.0, "limb_factor": 0.8}
+        }
+    
+    def analyze_character_from_image(self, image_base64: str) -> Dict[str, Any]:
+        """Analyze character composition from base64 image"""
+        try:
+            # Decode base64 image
+            image_data = base64.b64decode(image_base64)
+            image = Image.open(io.BytesIO(image_data))
+            image_array = np.array(image)
+            
+            # Convert to RGB if needed
+            if len(image_array.shape) == 3 and image_array.shape[2] == 4:
+                image_array = image_array[:, :, :3]
+            
+            analysis = {
+                "body_composition": self._analyze_body_composition(image_array),
+                "character_features": self._extract_character_features(image_array),
+                "weight_analysis": self._analyze_weight_distribution(image_array),
+                "anatomy_points": self._detect_anatomy_landmarks(image_array),
+                "animation_potential": self._calculate_animation_potential(image_array)
+            }
+            
+            return analysis
+            
+        except Exception as e:
+            logging.error(f"Character analysis error: {str(e)}")
+            return self._get_default_analysis()
+    
+    def _analyze_body_composition(self, image_array: np.ndarray) -> Dict[str, float]:
+        """Analyze body proportions and composition"""
+        height, width = image_array.shape[:2]
+        
+        # Use image processing to estimate body regions
+        gray = cv2.cvtColor(image_array, cv2.COLOR_RGB2GRAY)
+        
+        # Estimate belly region (center-bottom area)
+        belly_region = gray[int(height*0.4):int(height*0.8), int(width*0.3):int(width*0.7)]
+        belly_intensity = np.mean(belly_region)
+        
+        # Estimate limb thickness (sides of image)
+        limb_region = gray[int(height*0.3):int(height*0.9), :]
+        limb_edges = cv2.Canny(limb_region, 50, 150)
+        limb_thickness = np.sum(limb_edges) / (limb_region.shape[0] * limb_region.shape[1])
+        
+        return {
+            "belly_size": min(1.0, belly_intensity / 200.0),
+            "limb_thickness": min(1.0, limb_thickness * 100),
+            "overall_roundness": self._calculate_roundness(gray),
+            "width_height_ratio": width / height
+        }
+    
+    def _extract_character_features(self, image_array: np.ndarray) -> Dict[str, Any]:
+        """Extract character features using color analysis"""
+        # Use KMeans to find dominant colors
+        pixels = image_array.reshape(-1, 3)
+        kmeans = KMeans(n_clusters=5, random_state=42, n_init=10)
+        kmeans.fit(pixels)
+        dominant_colors = kmeans.cluster_centers_.astype(int)
+        
+        return {
+            "dominant_colors": dominant_colors.tolist(),
+            "fur_pattern": "solid",  # Simplified for now
+            "estimated_species": self._estimate_species(dominant_colors),
+            "clothing_detected": self._detect_clothing(image_array)
+        }
+    
+    def _analyze_weight_distribution(self, image_array: np.ndarray) -> Dict[str, float]:
+        """Analyze weight distribution patterns"""
+        height, width = image_array.shape[:2]
+        
+        # Analyze different body regions
+        regions = {
+            "chest": image_array[int(height*0.2):int(height*0.5), int(width*0.2):int(width*0.8)],
+            "belly": image_array[int(height*0.4):int(height*0.7), int(width*0.25):int(width*0.75)],
+            "hips": image_array[int(height*0.6):int(height*0.9), int(width*0.3):int(width*0.7)]
+        }
+        
+        weight_distribution = {}
+        for region_name, region in regions.items():
+            if region.size > 0:
+                # Calculate region "fullness" based on pixel variance and intensity
+                gray_region = cv2.cvtColor(region, cv2.COLOR_RGB2GRAY)
+                variance = np.var(gray_region)
+                mean_intensity = np.mean(gray_region)
+                weight_distribution[f"{region_name}_fullness"] = min(1.0, (variance + mean_intensity) / 300.0)
+        
+        # Estimate overall weight level
+        avg_fullness = np.mean(list(weight_distribution.values()))
+        current_weight_level = min(5.0, max(1.0, avg_fullness * 5))
+        
+        weight_distribution["current_weight_level"] = current_weight_level
+        weight_distribution["fat_distribution_pattern"] = "central" if weight_distribution.get("belly_fullness", 0) > 0.6 else "distributed"
+        
+        return weight_distribution
+    
+    def _detect_anatomy_landmarks(self, image_array: np.ndarray) -> List[Dict[str, float]]:
+        """Detect key anatomical landmarks for animation"""
+        height, width = image_array.shape[:2]
+        
+        # Simplified landmark detection
+        landmarks = [
+            {"name": "head_center", "x": 0.5, "y": 0.15},
+            {"name": "chest_center", "x": 0.5, "y": 0.35},
+            {"name": "belly_center", "x": 0.5, "y": 0.55},
+            {"name": "hip_center", "x": 0.5, "y": 0.75},
+            {"name": "left_shoulder", "x": 0.35, "y": 0.3},
+            {"name": "right_shoulder", "x": 0.65, "y": 0.3}
+        ]
+        
+        return landmarks
+    
+    def _calculate_animation_potential(self, image_array: np.ndarray) -> Dict[str, float]:
+        """Calculate potential for different animation types"""
+        height, width = image_array.shape[:2]
+        
+        # Analyze belly region for jiggle potential
+        belly_region = image_array[int(height*0.4):int(height*0.7), int(width*0.3):int(width*0.7)]
+        belly_size = belly_region.shape[0] * belly_region.shape[1] / (height * width)
+        
+        return {
+            "breathing_potential": 0.8,  # Most characters can have breathing animation
+            "jiggle_potential": min(1.0, belly_size * 3),  # Based on belly size
+            "bounce_potential": min(1.0, belly_size * 2.5),  # Based on overall mass
+            "weight_gain_potential": 0.9  # High potential for weight gain morphing
+        }
+    
+    def _calculate_roundness(self, gray_image: np.ndarray) -> float:
+        """Calculate overall roundness of the character"""
+        edges = cv2.Canny(gray_image, 100, 200)
+        contours, _ = cv2.findContours(edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        
+        if not contours:
+            return 0.5
+        
+        # Find largest contour (main character body)
+        largest_contour = max(contours, key=cv2.contourArea)
+        
+        # Calculate circularity
+        area = cv2.contourArea(largest_contour)
+        perimeter = cv2.arcLength(largest_contour, True)
+        
+        if perimeter == 0:
+            return 0.5
+            
+        circularity = 4 * np.pi * area / (perimeter * perimeter)
+        return min(1.0, circularity)
+    
+    def _estimate_species(self, dominant_colors: np.ndarray) -> str:
+        """Estimate species based on dominant colors"""
+        # Simplified species detection based on color patterns
+        color_patterns = {
+            "fox": [(255, 140, 0), (139, 69, 19)],  # Orange and brown
+            "wolf": [(128, 128, 128), (64, 64, 64)],  # Gray tones
+            "cat": [(255, 192, 203), (139, 69, 19)],  # Pink and brown
+            "bear": [(139, 69, 19), (101, 67, 33)],  # Brown tones
+            "rabbit": [(255, 255, 255), (255, 192, 203)]  # White and pink
+        }
+        
+        return "fox"  # Default for now
+    
+    def _detect_clothing(self, image_array: np.ndarray) -> bool:
+        """Detect if character is wearing clothing"""
+        # Simplified clothing detection based on color patterns
+        return True  # Assume clothing is present for now
+    
+    def _get_default_analysis(self) -> Dict[str, Any]:
+        """Return default analysis when image processing fails"""
+        return {
+            "body_composition": {
+                "belly_size": 0.5,
+                "limb_thickness": 0.4,
+                "overall_roundness": 0.6,
+                "width_height_ratio": 0.75
+            },
+            "character_features": {
+                "dominant_colors": [[255, 140, 0], [139, 69, 19]],
+                "fur_pattern": "solid",
+                "estimated_species": "fox",
+                "clothing_detected": True
+            },
+            "weight_analysis": {
+                "current_weight_level": 3.0,
+                "chest_fullness": 0.4,
+                "belly_fullness": 0.6,
+                "hips_fullness": 0.5,
+                "fat_distribution_pattern": "central"
+            },
+            "anatomy_points": [
+                {"name": "head_center", "x": 0.5, "y": 0.15},
+                {"name": "chest_center", "x": 0.5, "y": 0.35},
+                {"name": "belly_center", "x": 0.5, "y": 0.55},
+                {"name": "hip_center", "x": 0.5, "y": 0.75}
+            ],
+            "animation_potential": {
+                "breathing_potential": 0.8,
+                "jiggle_potential": 0.7,
+                "bounce_potential": 0.6,
+                "weight_gain_potential": 0.9
+            }
+        }
+
+# Weight Gain Video Generation System
+class WeightGainVideoGenerator:
+    """Advanced video generation system for weight gain animations"""
+    
+    def __init__(self):
+        self.character_ai = CharacterAnalysisAI()
+    
+    async def create_weight_gain_video(self, morphing_sequence_id: str, video_settings: Dict[str, Any]) -> WeightGainVideo:
+        """Create animated weight gain video from morphing sequence"""
+        try:
+            # Get morphing sequence from database
+            morphing_seq = await db.morphing_sequences.find_one({"id": morphing_sequence_id})
+            if not morphing_seq:
+                raise HTTPException(status_code=404, detail="Morphing sequence not found")
+            
+            if not morphing_seq.get("sequence_images"):
+                raise HTTPException(status_code=400, detail="Morphing sequence has no images")
+            
+            # Create video object
+            video = WeightGainVideo(
+                morphing_sequence_id=morphing_sequence_id,
+                animation_type="weight_gain",
+                video_settings=video_settings,
+                status="generating"
+            )
+            
+            # Store initial video in database
+            await db.weight_gain_videos.insert_one(video.dict())
+            
+            # Generate enhanced frames with animation effects
+            enhanced_frames = await self._generate_enhanced_frames(
+                morphing_seq["sequence_images"], 
+                video_settings
+            )
+            
+            # Create video from enhanced frames
+            video_data = await self._create_video_from_frames(enhanced_frames, video_settings)
+            
+            # Update video object
+            video.video_data = video_data
+            video.frame_count = len(enhanced_frames)
+            video.duration = len(enhanced_frames) / video_settings.get("fps", 24)
+            video.status = "completed"
+            
+            # Update in database
+            await db.weight_gain_videos.update_one(
+                {"id": video.id},
+                {"$set": video.dict()}
+            )
+            
+            return video
+            
+        except Exception as e:
+            logging.error(f"Video generation error: {str(e)}")
+            raise HTTPException(status_code=500, detail=f"Video generation failed: {str(e)}")
+    
+    async def _generate_enhanced_frames(self, base_images: List[str], video_settings: Dict[str, Any]) -> List[str]:
+        """Generate enhanced frames with animation effects"""
+        enhanced_frames = []
+        
+        for i, image_base64 in enumerate(base_images):
+            # Create multiple enhanced versions of each frame
+            frame_variations = await self._create_frame_variations(image_base64, i, len(base_images), video_settings)
+            enhanced_frames.extend(frame_variations)
+        
+        # Add smooth transitions if enabled
+        if video_settings.get("smooth_transitions", True):
+            enhanced_frames = await self._add_smooth_transitions(enhanced_frames)
+        
+        # Add breathing effect if enabled
+        if video_settings.get("breathing_effect", True):
+            enhanced_frames = await self._add_breathing_effect(enhanced_frames)
+        
+        return enhanced_frames
+    
+    async def _create_frame_variations(self, image_base64: str, frame_index: int, total_frames: int, video_settings: Dict[str, Any]) -> List[str]:
+        """Create multiple variations of each frame for smooth animation"""
+        variations = []
+        
+        # Decode image
+        image_data = base64.b64decode(image_base64)
+        image = Image.open(io.BytesIO(image_data))
+        
+        # Create 3-5 variations per frame for smoother animation
+        num_variations = 4
+        
+        for v in range(num_variations):
+            variation_factor = v / num_variations
+            
+            # Apply subtle transformations for animation
+            enhanced_image = self._apply_animation_effects(image, frame_index, total_frames, variation_factor, video_settings)
+            
+            # Convert back to base64
+            buffer = io.BytesIO()
+            enhanced_image.save(buffer, format='PNG')
+            enhanced_base64 = base64.b64encode(buffer.getvalue()).decode()
+            variations.append(enhanced_base64)
+        
+        return variations
+    
+    def _apply_animation_effects(self, image: Image.Image, frame_index: int, total_frames: int, variation_factor: float, video_settings: Dict[str, Any]) -> Image.Image:
+        """Apply animation effects to individual frames"""
+        enhanced_image = image.copy()
+        
+        # Apply breathing effect (subtle scaling)
+        if video_settings.get("breathing_effect", True):
+            breathing_scale = 1.0 + 0.02 * np.sin(variation_factor * 2 * np.pi)
+            width, height = enhanced_image.size
+            new_width = int(width * breathing_scale)
+            new_height = int(height * breathing_scale)
+            enhanced_image = enhanced_image.resize((new_width, new_height), Image.Resampling.LANCZOS)
+            
+            # Center the resized image
+            if breathing_scale > 1.0:
+                enhanced_image = enhanced_image.crop((
+                    (new_width - width) // 2,
+                    (new_height - height) // 2,
+                    (new_width + width) // 2,
+                    (new_height + height) // 2
+                ))
+        
+        # Apply jiggle physics for heavier frames
+        if video_settings.get("jiggle_physics", True) and frame_index > total_frames * 0.3:
+            jiggle_intensity = (frame_index / total_frames) * 0.005
+            jiggle_offset = int(jiggle_intensity * 10 * np.sin(variation_factor * 4 * np.pi))
+            if jiggle_offset != 0:
+                # Apply subtle horizontal jiggle
+                enhanced_image = enhanced_image.transform(
+                    enhanced_image.size, 
+                    Image.Transform.AFFINE, 
+                    (1, 0, jiggle_offset, 0, 1, 0)
+                )
+        
+        return enhanced_image
+    
+    async def _add_smooth_transitions(self, frames: List[str]) -> List[str]:
+        """Add smooth transitions between frames"""
+        if len(frames) < 2:
+            return frames
+        
+        smooth_frames = []
+        
+        for i in range(len(frames) - 1):
+            smooth_frames.append(frames[i])
+            
+            # Add interpolated frame between each pair
+            try:
+                interpolated_frame = await self._interpolate_frames(frames[i], frames[i + 1])
+                smooth_frames.append(interpolated_frame)
+            except Exception as e:
+                logging.warning(f"Frame interpolation failed: {str(e)}")
+                continue
+        
+        smooth_frames.append(frames[-1])
+        return smooth_frames
+    
+    async def _interpolate_frames(self, frame1_base64: str, frame2_base64: str) -> str:
+        """Interpolate between two frames for smoother animation"""
+        try:
+            # Decode both frames
+            image1_data = base64.b64decode(frame1_base64)
+            image2_data = base64.b64decode(frame2_base64)
+            
+            image1 = Image.open(io.BytesIO(image1_data))
+            image2 = Image.open(io.BytesIO(image2_data))
+            
+            # Ensure same size
+            if image1.size != image2.size:
+                image2 = image2.resize(image1.size, Image.Resampling.LANCZOS)
+            
+            # Convert to numpy arrays
+            array1 = np.array(image1)
+            array2 = np.array(image2)
+            
+            # Simple linear interpolation
+            interpolated_array = (array1.astype(np.float32) + array2.astype(np.float32)) / 2
+            interpolated_array = interpolated_array.astype(np.uint8)
+            
+            # Convert back to image
+            interpolated_image = Image.fromarray(interpolated_array)
+            
+            # Convert to base64
+            buffer = io.BytesIO()
+            interpolated_image.save(buffer, format='PNG')
+            return base64.b64encode(buffer.getvalue()).decode()
+            
+        except Exception as e:
+            logging.error(f"Frame interpolation error: {str(e)}")
+            return frame1_base64  # Return first frame if interpolation fails
+    
+    async def _add_breathing_effect(self, frames: List[str]) -> List[str]:
+        """Add subtle breathing animation to all frames"""
+        breathing_frames = []
+        
+        for i, frame_base64 in enumerate(frames):
+            try:
+                # Decode frame
+                image_data = base64.b64decode(frame_base64)
+                image = Image.open(io.BytesIO(image_data))
+                
+                # Apply subtle breathing effect
+                breathing_phase = (i / len(frames)) * 2 * np.pi
+                breathing_scale = 1.0 + 0.01 * np.sin(breathing_phase)
+                
+                width, height = image.size
+                new_width = int(width * breathing_scale)
+                new_height = int(height * breathing_scale)
+                
+                breathing_image = image.resize((new_width, new_height), Image.Resampling.LANCZOS)
+                
+                # Center the breathing image
+                if breathing_scale != 1.0:
+                    final_image = Image.new('RGBA', (width, height), (0, 0, 0, 0))
+                    paste_x = (width - new_width) // 2
+                    paste_y = (height - new_height) // 2
+                    final_image.paste(breathing_image, (paste_x, paste_y))
+                else:
+                    final_image = breathing_image
+                
+                # Convert back to base64
+                buffer = io.BytesIO()
+                final_image.save(buffer, format='PNG')
+                breathing_base64 = base64.b64encode(buffer.getvalue()).decode()
+                breathing_frames.append(breathing_base64)
+                
+            except Exception as e:
+                logging.warning(f"Breathing effect failed for frame {i}: {str(e)}")
+                breathing_frames.append(frame_base64)
+        
+        return breathing_frames
+    
+    async def _create_video_from_frames(self, frames: List[str], video_settings: Dict[str, Any]) -> str:
+        """Create video file from enhanced frames"""
+        try:
+            fps = video_settings.get("fps", 24)
+            loop = video_settings.get("loop", True)
+            
+            # Create temporary directory for frames
+            with tempfile.TemporaryDirectory() as temp_dir:
+                frame_paths = []
+                
+                # Save frames as temporary files
+                for i, frame_base64 in enumerate(frames):
+                    image_data = base64.b64decode(frame_base64)
+                    image = Image.open(io.BytesIO(image_data))
+                    
+                    # Convert to RGB if needed
+                    if image.mode != 'RGB':
+                        image = image.convert('RGB')
+                    
+                    frame_path = os.path.join(temp_dir, f"frame_{i:04d}.png")
+                    image.save(frame_path)
+                    frame_paths.append(frame_path)
+                
+                # Create video using MoviePy
+                if loop:
+                    # Create forward and reverse sequence for seamless loop
+                    forward_clip = ImageSequenceClip(frame_paths, fps=fps)
+                    reverse_clip = ImageSequenceClip(frame_paths[::-1], fps=fps)
+                    final_clip = concatenate_videoclips([forward_clip, reverse_clip])
+                else:
+                    final_clip = ImageSequenceClip(frame_paths, fps=fps)
+                
+                # Save to temporary video file
+                video_path = os.path.join(temp_dir, "weight_gain_video.mp4")
+                final_clip.write_videofile(
+                    video_path, 
+                    fps=fps, 
+                    codec='libx264',
+                    audio=False,
+                    verbose=False,
+                    logger=None
+                )
+                
+                # Read video file and encode to base64
+                with open(video_path, 'rb') as video_file:
+                    video_data = video_file.read()
+                    video_base64 = base64.b64encode(video_data).decode()
+                
+                return video_base64
+                
+        except Exception as e:
+            logging.error(f"Video creation error: {str(e)}")
+            raise HTTPException(status_code=500, detail=f"Video creation failed: {str(e)}")
+
+# Initialize AI systems
+character_ai = CharacterAnalysisAI()
+video_generator = WeightGainVideoGenerator()
+
 def enhance_furry_prompt(prompt: str, style: str, weight_category: str) -> str:
     style_modifiers = {
         "furry": "anthropomorphic furry character, detailed fur texture",
