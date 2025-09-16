@@ -3016,6 +3016,9 @@ async def get_weight_gain_presets():
 async def generate_art_with_preset(request: ArtGenerationRequest, rendering_preset: str = "octane_ultra"):
     """Generate art with specific rendering preset enhancement"""
     try:
+        # Create default mature content settings for adult users
+        mature_settings = MatureContentSettings()
+        
         # Enhance prompt with rendering preset
         enhanced_prompt = style_preset_manager.enhance_prompt_with_preset(
             request.prompt, 
@@ -3033,11 +3036,11 @@ async def generate_art_with_preset(request: ArtGenerationRequest, rendering_pres
         )
         
         if request.generator == "gemini":
-            result = await generate_with_gemini(enhanced_prompt, request.style, request.weight_category)
+            result = await generate_with_gemini(enhanced_prompt, request.style, request.weight_category, mature_settings)
             art_response.image_data = result["image_data"]
             
         elif request.generator == "fal":
-            result = await generate_with_fal(enhanced_prompt, request.style, request.weight_category)
+            result = await generate_with_fal(enhanced_prompt, request.style, request.weight_category, mature_settings)
             art_response.image_url = result["image_url"]
             
         else:
