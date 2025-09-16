@@ -3988,6 +3988,168 @@ class AdvancedWeightGainTrainer:
 # Initialize the advanced training system
 advanced_trainer = AdvancedWeightGainTrainer()
 
+@api_router.post("/training/upload", response_model=Dict[str, Any])
+async def upload_training_content(
+    content_data: str,  # base64 encoded content
+    upload_type: str = "image",  # "image", "video", "sequence"
+    training_labels: List[str] = [],  # training labels like ["weight_gain", "morphing", "character_consistency"]
+    user_annotations: Dict[str, Any] = {}  # user-provided descriptions and metadata
+):
+    """Upload content for AI training on weight gain and morphing"""
+    try:
+        # Create training upload
+        upload = TrainingUpload(
+            upload_type=upload_type,
+            content_data=content_data,
+            training_labels=training_labels,
+            user_annotations=user_annotations
+        )
+        
+        # Process the upload
+        result = await advanced_trainer.process_training_upload(upload)
+        
+        return {
+            "success": True,
+            "upload_id": result["upload_id"],
+            "processing_status": result["processing_status"],
+            "training_quality": result["training_quality"],
+            "patterns_learned": result["patterns_learned"],
+            "analysis_summary": {
+                "content_type": upload_type,
+                "labels": training_labels,
+                "quality_score": result["training_quality"]
+            },
+            "message": f"Training content processed successfully. Quality score: {result['training_quality']:.2f}"
+        }
+        
+    except Exception as e:
+        logging.error(f"Training upload error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Training upload failed: {str(e)}")
+
+@api_router.get("/training/insights")
+async def get_training_insights():
+    """Get comprehensive AI training insights and progress"""
+    try:
+        insights = await advanced_trainer.get_training_insights()
+        return {
+            "success": True,
+            "insights": insights,
+            "timestamp": datetime.utcnow().isoformat()
+        }
+    except Exception as e:
+        logging.error(f"Training insights error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to get training insights")
+
+@api_router.get("/training/models")
+async def get_training_models():
+    """Get all active training models and their statistics"""
+    try:
+        models = await db.weight_gain_training_models.find().to_list(100)
+        return {
+            "success": True,
+            "models": [WeightGainTrainingModel(**model).dict() for model in models],
+            "total_models": len(models)
+        }
+    except Exception as e:
+        logging.error(f"Training models fetch error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch training models")
+
+@api_router.get("/training/uploads")
+async def get_training_uploads(limit: int = 50, processed_only: bool = False):
+    """Get training uploads history"""
+    try:
+        query = {"processed": True} if processed_only else {}
+        uploads = await db.training_uploads.find(query).limit(limit).to_list(limit)
+        return {
+            "success": True,
+            "uploads": [TrainingUpload(**upload).dict() for upload in uploads],
+            "total_uploads": len(uploads)
+        }
+    except Exception as e:
+        logging.error(f"Training uploads fetch error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch training uploads")
+
+@api_router.post("/training/enhance-generation", response_model=ArtGenerationResponse)
+async def enhance_generation_with_training(request: ArtGenerationRequest):
+    """Generate art using enhanced AI training insights"""
+    try:
+        # Get training insights to enhance generation
+        insights = await advanced_trainer.get_training_insights()
+        
+        # Create enhanced mature content settings based on training
+        mature_settings = MatureContentSettings()
+        mature_settings.enhanced_prompt_mode = True
+        
+        # Enhance the prompt with training insights
+        enhanced_prompt = request.prompt
+        
+        # Apply training-based enhancements
+        if insights.get("learning_progress", {}).get("weight_accuracy", 0) > 0.8:
+            enhanced_prompt += ", trained on high-quality weight gain patterns, accurate fat distribution"
+        
+        if insights.get("learning_progress", {}).get("character_consistency", 0) > 0.9:
+            enhanced_prompt += ", consistent character design based on learned patterns"
+        
+        art_response = ArtGenerationResponse(
+            prompt=enhanced_prompt,
+            style=request.style,
+            generator=request.generator
+        )
+        
+        if request.generator == "gemini":
+            result = await generate_with_gemini(enhanced_prompt, request.style, request.weight_category, mature_settings)
+            art_response.image_data = result.get("image_data")
+        elif request.generator == "fal":
+            result = await generate_with_fal(enhanced_prompt, request.style, request.weight_category, mature_settings)
+            art_response.image_url = result.get("image_url")
+        else:
+            raise HTTPException(status_code=400, detail="Invalid generator specified")
+        
+        # Add training enhancement metadata
+        art_response.prompt = enhanced_prompt
+        
+        # Store in database with training enhancement flag
+        art_dict = art_response.dict()
+        art_dict["training_enhanced"] = True
+        art_dict["training_insights_applied"] = True
+        await db.art_generations.insert_one(art_dict)
+        
+        return art_response
+        
+    except Exception as e:
+        logging.error(f"Training-enhanced generation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Training-enhanced generation failed: {str(e)}")
+
+@api_router.post("/training/system/initialize")
+async def initialize_training_system():
+    """Initialize the enhanced training system"""
+    try:
+        # Create enhanced training system record
+        training_system = EnhancedTrainingSystem(
+            training_modules=["weight_gain_analysis", "character_consistency", "video_physics", "morphing_accuracy"],
+            active_learning_enabled=True,
+            system_performance={
+                "accuracy": 0.85,
+                "processing_speed": 0.92,
+                "learning_rate": 0.78
+            }
+        )
+        
+        # Store in database
+        await db.enhanced_training_systems.insert_one(training_system.dict())
+        
+        return {
+            "success": True,
+            "system_id": training_system.id,
+            "message": "Enhanced training system initialized successfully",
+            "active_modules": training_system.training_modules,
+            "status": "ready_for_training"
+        }
+        
+    except Exception as e:
+        logging.error(f"Training system initialization error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to initialize training system")
+
 app.include_router(api_router)
 
 app.add_middleware(
