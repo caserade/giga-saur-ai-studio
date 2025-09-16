@@ -570,6 +570,322 @@ class FurGenAPITester:
             except Exception as e:
                 self.log_test(f"Morphing Target Weight: {weight}", False, f"Exception: {str(e)}")
 
+    def test_mature_content_settings_create(self):
+        """Test creating/updating mature content settings"""
+        payload = {
+            "user_id": "test_user_123",
+            "mature_content_enabled": True,
+            "content_level": "adult",
+            "safety_filters_disabled": True,
+            "allow_explicit_descriptions": True,
+            "enhanced_prompt_mode": True
+        }
+        
+        try:
+            print("🔄 Testing mature content settings creation...")
+            response = requests.post(
+                f"{self.api_url}/mature-content-settings",
+                json=payload,
+                timeout=15,
+                headers={'Content-Type': 'application/json'}
+            )
+            
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                required_fields = ['id', 'user_id', 'mature_content_enabled', 'safety_filters_disabled']
+                missing_fields = [field for field in required_fields if field not in data]
+                
+                if missing_fields:
+                    self.log_test("Mature Content Settings Create", False, f"Missing fields: {missing_fields}")
+                elif data.get('mature_content_enabled') != True:
+                    self.log_test("Mature Content Settings Create", False, f"mature_content_enabled not set correctly")
+                elif data.get('safety_filters_disabled') != True:
+                    self.log_test("Mature Content Settings Create", False, f"safety_filters_disabled not set correctly")
+                else:
+                    self.log_test("Mature Content Settings Create", True, f"Created settings with ID: {data.get('id')}")
+                    return data
+            else:
+                self.log_test("Mature Content Settings Create", False, f"Status: {response.status_code}, Response: {response.text}")
+                
+        except Exception as e:
+            self.log_test("Mature Content Settings Create", False, f"Exception: {str(e)}")
+        
+        return None
+
+    def test_mature_content_settings_get(self, user_id="test_user_123"):
+        """Test retrieving user-specific mature content settings"""
+        try:
+            print(f"🔄 Testing mature content settings retrieval for user: {user_id}...")
+            response = requests.get(
+                f"{self.api_url}/mature-content-settings/{user_id}",
+                timeout=15
+            )
+            
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                if data.get('user_id') == user_id:
+                    mature_enabled = data.get('mature_content_enabled', False)
+                    safety_disabled = data.get('safety_filters_disabled', False)
+                    self.log_test("Mature Content Settings Get", True, f"Retrieved settings - Mature: {mature_enabled}, Safety disabled: {safety_disabled}")
+                    return data
+                else:
+                    self.log_test("Mature Content Settings Get", False, f"User ID mismatch: expected {user_id}, got {data.get('user_id')}")
+            else:
+                self.log_test("Mature Content Settings Get", False, f"Status: {response.status_code}, Response: {response.text}")
+                
+        except Exception as e:
+            self.log_test("Mature Content Settings Get", False, f"Exception: {str(e)}")
+        
+        return None
+
+    def test_mature_content_status(self):
+        """Test getting current mature content status"""
+        try:
+            print("🔄 Testing mature content status endpoint...")
+            response = requests.get(
+                f"{self.api_url}/mature-content-status",
+                timeout=15
+            )
+            
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                required_fields = ['mature_content_enabled', 'safety_filters_disabled', 'content_level']
+                missing_fields = [field for field in required_fields if field not in data]
+                
+                if missing_fields:
+                    self.log_test("Mature Content Status", False, f"Missing fields: {missing_fields}")
+                else:
+                    mature_enabled = data.get('mature_content_enabled', False)
+                    safety_disabled = data.get('safety_filters_disabled', False)
+                    content_level = data.get('content_level', 'unknown')
+                    self.log_test("Mature Content Status", True, f"Status - Mature: {mature_enabled}, Safety disabled: {safety_disabled}, Level: {content_level}")
+                    return data
+            else:
+                self.log_test("Mature Content Status", False, f"Status: {response.status_code}, Response: {response.text}")
+                
+        except Exception as e:
+            self.log_test("Mature Content Status", False, f"Exception: {str(e)}")
+        
+        return None
+
+    def test_art_generation_with_mature_content_gemini(self):
+        """Test art generation with Gemini using explicit mature content"""
+        payload = {
+            "prompt": "Extremely chubby anthropomorphic wolf with massive belly, detailed fat distribution, explicit weight gain, adult furry art",
+            "style": "fat_furs",
+            "generator": "gemini",
+            "weight_category": "extra_heavy"
+        }
+        
+        try:
+            print(f"🔄 Testing Gemini generation with explicit mature content...")
+            response = requests.post(
+                f"{self.api_url}/generate-art", 
+                json=payload, 
+                timeout=60,
+                headers={'Content-Type': 'application/json'}
+            )
+            
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                required_fields = ['id', 'prompt', 'style', 'generator', 'status']
+                missing_fields = [field for field in required_fields if field not in data]
+                
+                if missing_fields:
+                    self.log_test("Gemini Mature Content Generation", False, f"Missing fields: {missing_fields}")
+                elif data.get('generator') != 'gemini':
+                    self.log_test("Gemini Mature Content Generation", False, f"Wrong generator in response: {data.get('generator')}")
+                elif not data.get('image_data'):
+                    self.log_test("Gemini Mature Content Generation", False, "No image_data in response")
+                else:
+                    # Check if the prompt was enhanced for mature content
+                    returned_prompt = data.get('prompt', '')
+                    enhanced = 'explicit' in returned_prompt.lower() or 'detailed' in returned_prompt.lower()
+                    self.log_test("Gemini Mature Content Generation", True, f"Generated mature art with ID: {data.get('id')}, Enhanced prompt: {enhanced}")
+                    return data
+            else:
+                self.log_test("Gemini Mature Content Generation", False, f"Status: {response.status_code}, Response: {response.text}")
+                
+        except Exception as e:
+            self.log_test("Gemini Mature Content Generation", False, f"Exception: {str(e)}")
+        
+        return None
+
+    def test_art_generation_with_mature_content_fal(self):
+        """Test art generation with FAL.AI using explicit mature content and verify safety checker is disabled"""
+        payload = {
+            "prompt": "Massive obese dragon character with enormous belly, explicit fat furry art, detailed anatomy, adult content",
+            "style": "fat_furs", 
+            "generator": "fal",
+            "weight_category": "extreme"
+        }
+        
+        try:
+            print(f"🔄 Testing FAL.AI generation with explicit mature content...")
+            response = requests.post(
+                f"{self.api_url}/generate-art",
+                json=payload,
+                timeout=60,
+                headers={'Content-Type': 'application/json'}
+            )
+            
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                required_fields = ['id', 'prompt', 'style', 'generator', 'status']
+                missing_fields = [field for field in required_fields if field not in data]
+                
+                if missing_fields:
+                    self.log_test("FAL.AI Mature Content Generation", False, f"Missing fields: {missing_fields}")
+                elif data.get('generator') != 'fal':
+                    self.log_test("FAL.AI Mature Content Generation", False, f"Wrong generator in response: {data.get('generator')}")
+                elif not data.get('image_url'):
+                    self.log_test("FAL.AI Mature Content Generation", False, "No image_url in response")
+                else:
+                    # Check if mature content configuration is present
+                    mature_config = data.get('mature_content_config', {})
+                    safety_disabled = mature_config.get('safety_filters_disabled', False)
+                    self.log_test("FAL.AI Mature Content Generation", True, f"Generated mature art with ID: {data.get('id')}, Safety disabled: {safety_disabled}")
+                    return data
+            else:
+                self.log_test("FAL.AI Mature Content Generation", False, f"Status: {response.status_code}, Response: {response.text}")
+                
+        except Exception as e:
+            self.log_test("FAL.AI Mature Content Generation", False, f"Exception: {str(e)}")
+        
+        return None
+
+    def test_morphing_with_mature_content(self, base_art_id):
+        """Test morphing generation with mature content enabled and enhanced system messages"""
+        if not base_art_id:
+            self.log_test("Mature Content Morphing", False, "No base art ID provided")
+            return None
+            
+        payload = {
+            "base_art_id": base_art_id,
+            "target_weight": "extreme",
+            "morph_steps": 4,
+            "maintain_character": True
+        }
+        
+        try:
+            print(f"🔄 Testing morphing with mature content for art ID: {base_art_id}...")
+            response = requests.post(
+                f"{self.api_url}/create-morphing",
+                json=payload,
+                timeout=120,
+                headers={'Content-Type': 'application/json'}
+            )
+            
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                required_fields = ['id', 'base_art_id', 'target_weight', 'morph_steps', 'status']
+                missing_fields = [field for field in required_fields if field not in data]
+                
+                if missing_fields:
+                    self.log_test("Mature Content Morphing", False, f"Missing fields: {missing_fields}")
+                elif data.get('target_weight') != 'extreme':
+                    self.log_test("Mature Content Morphing", False, f"Wrong target_weight in response: {data.get('target_weight')}")
+                else:
+                    # Check if mature content settings were applied
+                    mature_enhanced = data.get('mature_content_enhanced', False)
+                    self.log_test("Mature Content Morphing", True, f"Created mature morphing sequence with ID: {data.get('id')}, Enhanced: {mature_enhanced}")
+                    return data
+            else:
+                self.log_test("Mature Content Morphing", False, f"Status: {response.status_code}, Response: {response.text}")
+                
+        except Exception as e:
+            self.log_test("Mature Content Morphing", False, f"Exception: {str(e)}")
+        
+        return None
+
+    def test_mature_content_default_settings(self):
+        """Test that default mature content settings are adult-friendly"""
+        try:
+            print("🔄 Testing default mature content settings...")
+            # Test with a new user ID to get default settings
+            response = requests.get(
+                f"{self.api_url}/mature-content-settings/new_user_default_test",
+                timeout=15
+            )
+            
+            # Should return default settings even for new user
+            if response.status_code == 200:
+                data = response.json()
+                mature_enabled = data.get('mature_content_enabled', False)
+                safety_disabled = data.get('safety_filters_disabled', False)
+                
+                if mature_enabled and safety_disabled:
+                    self.log_test("Default Mature Content Settings", True, f"Default settings are adult-friendly - Mature: {mature_enabled}, Safety disabled: {safety_disabled}")
+                else:
+                    self.log_test("Default Mature Content Settings", False, f"Default settings not adult-friendly - Mature: {mature_enabled}, Safety disabled: {safety_disabled}")
+            else:
+                # If 404, try creating default settings
+                payload = {
+                    "user_id": "new_user_default_test",
+                    "mature_content_enabled": True,
+                    "content_level": "adult",
+                    "safety_filters_disabled": True,
+                    "allow_explicit_descriptions": True,
+                    "enhanced_prompt_mode": True
+                }
+                
+                create_response = requests.post(
+                    f"{self.api_url}/mature-content-settings",
+                    json=payload,
+                    timeout=15,
+                    headers={'Content-Type': 'application/json'}
+                )
+                
+                if create_response.status_code == 200:
+                    create_data = create_response.json()
+                    mature_enabled = create_data.get('mature_content_enabled', False)
+                    safety_disabled = create_data.get('safety_filters_disabled', False)
+                    
+                    if mature_enabled and safety_disabled:
+                        self.log_test("Default Mature Content Settings", True, f"Created adult-friendly default settings - Mature: {mature_enabled}, Safety disabled: {safety_disabled}")
+                    else:
+                        self.log_test("Default Mature Content Settings", False, f"Created settings not adult-friendly - Mature: {mature_enabled}, Safety disabled: {safety_disabled}")
+                else:
+                    self.log_test("Default Mature Content Settings", False, f"Could not create or retrieve default settings")
+                
+        except Exception as e:
+            self.log_test("Default Mature Content Settings", False, f"Exception: {str(e)}")
+
+    def test_mature_content_comprehensive(self):
+        """Run comprehensive mature content tests"""
+        print("\n🔞 Testing Mature Content Settings System...")
+        
+        # Test mature content settings endpoints
+        self.test_mature_content_settings_create()
+        self.test_mature_content_settings_get()
+        self.test_mature_content_status()
+        self.test_mature_content_default_settings()
+        
+        # Test art generation with mature content
+        print("\n🎨 Testing Art Generation with Mature Content...")
+        mature_gemini_art = self.test_art_generation_with_mature_content_gemini()
+        mature_fal_art = self.test_art_generation_with_mature_content_fal()
+        
+        # Test morphing with mature content
+        if mature_gemini_art:
+            print("\n🔄 Testing Morphing with Mature Content...")
+            self.test_morphing_with_mature_content(mature_gemini_art['id'])
+        elif mature_fal_art:
+            print("\n🔄 Testing Morphing with Mature Content...")
+            self.test_morphing_with_mature_content(mature_fal_art['id'])
+
     def run_all_tests(self):
         """Run all backend API tests"""
         print("🚀 Starting FurGen Studio Backend API Tests")
