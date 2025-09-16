@@ -3,7 +3,7 @@ import requests
 import json
 
 # Test configuration
-BASE_URL = "https://creative-fur-gen.preview.emergentagent.com"
+BASE_URL = "https://furart-creator.preview.emergentagent.com"
 API_URL = f"{BASE_URL}/api"
 
 def test_basic_endpoints():
