@@ -537,10 +537,14 @@ function App() {
 
         <div className="container mx-auto px-6 py-8">
           <Tabs defaultValue="generator" className="w-full">
-            <TabsList className="grid w-full grid-cols-4 bg-black/40 backdrop-blur-lg border border-blue-500/30">
+            <TabsList className="grid w-full grid-cols-5 bg-black/40 backdrop-blur-lg border border-blue-500/30">
               <TabsTrigger value="generator" className="data-[state=active]:bg-blue-600/50 data-[state=active]:text-blue-100">
                 <Sparkles className="w-4 h-4 mr-2" />
                 Art Generator
+              </TabsTrigger>
+              <TabsTrigger value="presets" className="data-[state=active]:bg-blue-600/50 data-[state=active]:text-blue-100">
+                <Settings className="w-4 h-4 mr-2" />
+                Render Presets
               </TabsTrigger>
               <TabsTrigger value="morphing" className="data-[state=active]:bg-blue-600/50 data-[state=active]:text-blue-100">
                 <TrendingUp className="w-4 h-4 mr-2" />
