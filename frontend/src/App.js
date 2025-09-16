@@ -9,7 +9,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./components/ui/tabs";
 import { Badge } from "./components/ui/badge";
 import { Separator } from "./components/ui/separator";
-import { Loader2, Sparkles, Zap, Palette } from "lucide-react";
+import { Slider } from "./components/ui/slider";
+import { Progress } from "./components/ui/progress";
+import { Loader2, Sparkles, Zap, Palette, Play, Pause, RotateCcw, TrendingUp } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -23,9 +25,33 @@ function App() {
   const [generatedArt, setGeneratedArt] = useState(null);
   const [gallery, setGallery] = useState([]);
   
+  // Morphing states
+  const [morphingLoading, setMorphingLoading] = useState(false);
+  const [selectedArtForMorph, setSelectedArtForMorph] = useState(null);
+  const [morphTargetWeight, setMorphTargetWeight] = useState("heavy");
+  const [morphSteps, setMorphSteps] = useState(5);
+  const [activeMorphing, setActiveMorphing] = useState(null);
+  const [morphingSequences, setMorphingSequences] = useState([]);
+  const [currentMorphFrame, setCurrentMorphFrame] = useState(0);
+  const [morphPlaying, setMorphPlaying] = useState(false);
+  
   useEffect(() => {
     fetchGallery();
+    fetchMorphingSequences();
   }, []);
+
+  // Auto-play morphing animation
+  useEffect(() => {
+    let interval;
+    if (morphPlaying && activeMorphing && activeMorphing.sequence_images.length > 0) {
+      interval = setInterval(() => {
+        setCurrentMorphFrame(prev => 
+          prev >= activeMorphing.sequence_images.length - 1 ? 0 : prev + 1
+        );
+      }, 800); // Change frame every 800ms
+    }
+    return () => clearInterval(interval);
+  }, [morphPlaying, activeMorphing]);
 
   const fetchGallery = async () => {
     try {
@@ -33,6 +59,15 @@ function App() {
       setGallery(response.data);
     } catch (error) {
       console.error("Failed to fetch gallery:", error);
+    }
+  };
+
+  const fetchMorphingSequences = async () => {
+    try {
+      const response = await axios.get(`${API}/morphing`);
+      setMorphingSequences(response.data);
+    } catch (error) {
+      console.error("Failed to fetch morphing sequences:", error);
     }
   };
 
@@ -58,6 +93,30 @@ function App() {
     }
   };
 
+  const createMorphingSequence = async () => {
+    if (!selectedArtForMorph) return;
+    
+    setMorphingLoading(true);
+    try {
+      const response = await axios.post(`${API}/create-morphing`, {
+        base_art_id: selectedArtForMorph.id,
+        target_weight: morphTargetWeight,
+        morph_steps: morphSteps,
+        maintain_character: true
+      });
+      
+      setActiveMorphing(response.data);
+      setCurrentMorphFrame(0);
+      fetchMorphingSequences(); // Refresh morphing sequences
+      alert("Morphing sequence created! Check the Morphing tab to view.");
+    } catch (error) {
+      console.error("Morphing creation failed:", error);
+      alert("Morphing creation failed. Please try again.");
+    } finally {
+      setMorphingLoading(false);
+    }
+  };
+
   const renderImage = (art) => {
     if (art.image_data) {
       return (
@@ -77,6 +136,59 @@ function App() {
       );
     }
     return <div className="w-full h-64 bg-gray-800 rounded-lg flex items-center justify-center">No image available</div>;
+  };
+
+  const renderMorphingPlayer = (morphSeq) => {
+    if (!morphSeq || !morphSeq.sequence_images || morphSeq.sequence_images.length === 0) {
+      return <div className="text-center text-blue-300/70">No morphing sequence available</div>;
+    }
+
+    return (
+      <div className="space-y-4">
+        <div className="relative">
+          <img 
+            src={`data:image/png;base64,${morphSeq.sequence_images[currentMorphFrame]}`}
+            alt={`Morph frame ${currentMorphFrame + 1}`}
+            className="w-full h-auto rounded-lg shadow-lg"
+          />
+          <div className="absolute bottom-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-sm">
+            Frame {currentMorphFrame + 1}/{morphSeq.sequence_images.length}
+          </div>
+        </div>
+        
+        <div className="space-y-2">
+          <div className="flex items-center space-x-2">
+            <Button
+              size="sm"
+              onClick={() => setMorphPlaying(!morphPlaying)}
+              className="bg-blue-600 hover:bg-blue-700"
+            >
+              {morphPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => setCurrentMorphFrame(0)}
+              variant="outline"
+              className="border-blue-500/30 text-blue-200 hover:bg-blue-600/20"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </Button>
+            <span className="text-blue-200 text-sm flex-1">
+              Weight gain sequence: {morphSeq.target_weight}
+            </span>
+          </div>
+          
+          <Slider
+            value={[currentMorphFrame]}
+            onValueChange={(value) => setCurrentMorphFrame(value[0])}
+            max={morphSeq.sequence_images.length - 1}
+            min={0}
+            step={1}
+            className="w-full"
+          />
+        </div>
+      </div>
+    );
   };
 
   return (
