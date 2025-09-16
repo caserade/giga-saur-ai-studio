@@ -1296,6 +1296,213 @@ async def generate_art(request: ArtGenerationRequest):
         logging.error(f"Art generation error: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Art generation failed: {str(e)}")
 
+@api_router.post("/submit-feedback", response_model=TrainingData)
+async def submit_user_feedback(art_id: str, rating: float, feedback: Dict[str, Any]):
+    """Submit user feedback for AI training"""
+    try:
+        training_data = await ai_trainer.collect_user_feedback(art_id, rating, feedback)
+        return training_data
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Feedback submission error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Feedback submission failed: {str(e)}")
+
+@api_router.post("/add-training-image", response_model=TrainingData)
+async def add_custom_training_image(image_base64: str, tags: List[str], style_preference: str):
+    """Add custom training image for AI learning"""
+    try:
+        training_data = await ai_trainer.add_custom_training_image(image_base64, tags, style_preference)
+        return training_data
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Training image addition error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Training image addition failed: {str(e)}")
+
+@api_router.post("/start-ai-training", response_model=AITrainingSystem)
+async def start_ai_training(training_name: str, training_type: str):
+    """Start AI training session"""
+    try:
+        training_session = await ai_trainer.start_ai_training(training_name, training_type)
+        return training_session
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"AI training start error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"AI training start failed: {str(e)}")
+
+@api_router.get("/training-sessions", response_model=List[AITrainingSystem])
+async def get_training_sessions():
+    """Get all AI training sessions"""
+    try:
+        sessions = await db.ai_training_systems.find().sort("created_at", -1).limit(20).to_list(20)
+        return [AITrainingSystem(**session) for session in sessions]
+    except Exception as e:
+        logging.error(f"Training sessions fetch error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch training sessions")
+
+@api_router.post("/create-batch-operation", response_model=BatchOperation)
+async def create_batch_operation(operation_type: str, input_items: List[str], settings: Dict[str, Any]):
+    """Create bulk operation"""
+    try:
+        batch_op = await batch_manager.create_batch_operation(operation_type, input_items, settings)
+        return batch_op
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Batch operation creation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Batch operation creation failed: {str(e)}")
+
+@api_router.get("/batch-operations", response_model=List[BatchOperation])
+async def get_batch_operations():
+    """Get all batch operations"""
+    try:
+        operations = await db.batch_operations.find().sort("created_at", -1).limit(20).to_list(20)
+        return [BatchOperation(**op) for op in operations]
+    except Exception as e:
+        logging.error(f"Batch operations fetch error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch batch operations")
+
+@api_router.get("/offline-cache/{cache_type}")
+async def get_offline_cache(cache_type: str, limit: int = 50):
+    """Get cached content for offline use"""
+    try:
+        cached_items = await cache_manager.get_cached_content(cache_type, limit)
+        return [item.dict() for item in cached_items]
+    except Exception as e:
+        logging.error(f"Cache retrieval error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to retrieve cached content")
+
+@api_router.delete("/art/{art_id}")
+async def delete_artwork(art_id: str):
+    """Delete artwork and related data"""
+    try:
+        # Delete main artwork
+        art_result = await db.art_generations.delete_one({"id": art_id})
+        if art_result.deleted_count == 0:
+            raise HTTPException(status_code=404, detail="Artwork not found")
+        
+        # Delete related morphing sequences
+        await db.morphing_sequences.delete_many({"base_art_id": art_id})
+        
+        # Delete related training data
+        await db.training_data.delete_many({"generated_art_id": art_id})
+        
+        # Delete from cache
+        await db.offline_cache.delete_many({"cached_data.id": art_id})
+        
+        return {"message": "Artwork and related data deleted successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Artwork deletion error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to delete artwork")
+
+@api_router.get("/download/{item_type}/{item_id}")
+async def download_item(item_type: str, item_id: str):
+    """Download artwork, video, or morphing sequence"""
+    try:
+        if item_type == "art":
+            item = await db.art_generations.find_one({"id": item_id})
+            if not item:
+                raise HTTPException(status_code=404, detail="Artwork not found")
+            
+            # Return downloadable data
+            return {
+                "filename": f"furgen_art_{item_id}.png",
+                "content_type": "image/png",
+                "data": item.get("image_data"),
+                "url": item.get("image_url")
+            }
+            
+        elif item_type == "video":
+            item = await db.weight_gain_videos.find_one({"id": item_id})
+            if not item:
+                raise HTTPException(status_code=404, detail="Video not found")
+            
+            return {
+                "filename": f"weight_gain_video_{item_id}.mp4",
+                "content_type": "video/mp4",
+                "data": item.get("video_data"),
+                "url": item.get("video_url")
+            }
+            
+        elif item_type == "morph":
+            item = await db.morphing_sequences.find_one({"id": item_id})
+            if not item:
+                raise HTTPException(status_code=404, detail="Morphing sequence not found")
+            
+            # Return sequence as zip of images
+            return {
+                "filename": f"morph_sequence_{item_id}.zip",
+                "content_type": "application/zip",
+                "sequence_images": item.get("sequence_images", []),
+                "frame_count": len(item.get("sequence_images", []))
+            }
+        else:
+            raise HTTPException(status_code=400, detail="Invalid item type")
+            
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Download error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Download failed")
+
+@api_router.post("/one-click-pipeline")
+async def one_click_pipeline(prompt: str, style: str = "fat_furs", target_weight: str = "heavy", create_video: bool = True):
+    """One-click pipeline: Art → Morph → Video"""
+    try:
+        pipeline_results = {
+            "pipeline_id": str(uuid.uuid4()),
+            "steps_completed": [],
+            "results": {}
+        }
+        
+        # Step 1: Generate Art
+        art_response = await generate_art({
+            "prompt": prompt,
+            "style": style,
+            "generator": "gemini",
+            "weight_category": "overweight"
+        })
+        pipeline_results["steps_completed"].append("art_generation")
+        pipeline_results["results"]["art"] = art_response.dict()
+        
+        # Step 2: Create Morphing Sequence
+        morph_response = await generate_morphing_sequence(
+            art_response.id,
+            target_weight,
+            5  # 5 morphing steps
+        )
+        pipeline_results["steps_completed"].append("morphing")
+        pipeline_results["results"]["morphing"] = morph_response.dict()
+        
+        # Step 3: Create Video (if requested)
+        if create_video:
+            video_response = await video_generator.create_weight_gain_video(
+                morph_response.id,
+                {
+                    "fps": 24,
+                    "duration": 3.0,
+                    "loop": True,
+                    "smooth_transitions": True,
+                    "breathing_effect": True,
+                    "jiggle_physics": True
+                }
+            )
+            pipeline_results["steps_completed"].append("video_creation")
+            pipeline_results["results"]["video"] = video_response.dict()
+        
+        # Cache results for offline access
+        await cache_manager.cache_generated_art(art_response.dict())
+        
+        return pipeline_results
+        
+    except Exception as e:
+        logging.error(f"One-click pipeline error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Pipeline failed: {str(e)}")
+
 @api_router.post("/analyze-character", response_model=CharacterAnalysis)
 async def analyze_character(art_id: str):
     """Analyze character features from existing artwork"""
