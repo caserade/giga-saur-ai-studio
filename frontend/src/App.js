@@ -17,7 +17,7 @@ import {
   Loader2, Sparkles, Zap, Palette, Play, Pause, RotateCcw, TrendingUp, 
   Video, Camera, Download, Eye, Trash2, Star, Upload, Settings, 
   Wifi, WifiOff, Rocket, Brain, Target, CheckCircle, Clock,
-  BarChart3, Users, Layers, Gauge
+  BarChart3, Users, Layers, Gauge, Database, Activity
 } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
