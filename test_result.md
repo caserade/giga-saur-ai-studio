@@ -101,3 +101,73 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+## user_problem_statement: Fix safety settings to be geared for mature adults, allowing all generators to make furry fat art with no blocks
+
+## backend:
+  - task: "Remove safety checker from FAL.AI generation"
+    implemented: false
+    working: "NA"
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Identified enable_safety_checker: True at line 2459 in FAL.AI generation that needs to be disabled"
+        
+  - task: "Add mature content settings configuration"
+    implemented: false
+    working: "NA"
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Need to add mature content settings for adult users"
+
+  - task: "Enhance prompt generation for unrestricted content"
+    implemented: false
+    working: "NA"
+    file: "server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Current prompt enhancement is moderate, may need to be more explicit for mature content"
+
+## frontend:
+  - task: "Add mature content disclaimer/settings"
+    implemented: false
+    working: "NA"
+    file: "App.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "May need UI toggle or disclaimer for mature content settings"
+
+## metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 0
+  run_ui: false
+
+## test_plan:
+  current_focus:
+    - "Remove safety checker from FAL.AI generation"
+    - "Add mature content settings configuration"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+## agent_communication:
+    - agent: "main"
+      message: "Starting implementation to fix safety settings for mature adults. Identified key areas: FAL.AI safety checker needs to be disabled, and need to add mature content configuration for both generators."
