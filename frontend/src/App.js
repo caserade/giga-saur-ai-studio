@@ -828,6 +828,142 @@ function App() {
     );
   };
 
+  // Training system functions
+  const loadTrainingInsights = async () => {
+    try {
+      const response = await fetch(`${BACKEND_URL}/api/training/insights`);
+      if (response.ok) {
+        const data = await response.json();
+        setTrainingInsights(data.insights);
+      }
+    } catch (error) {
+      console.error('Failed to load training insights:', error);
+    }
+  };
+
+  const uploadTrainingContent = async () => {
+    if (!trainingFile) {
+      alert('Please select a file to upload');
+      return;
+    }
+
+    setUploadingTraining(true);
+    try {
+      // Convert file to base64
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const base64Data = e.target.result.split(',')[1];
+        
+        const uploadData = {
+          content_data: base64Data,
+          upload_type: trainingFile.type.startsWith('video/') ? 'video' : 'image',
+          training_labels: trainingLabels,
+          user_annotations: {
+            description: trainingAnnotations,
+            file_name: trainingFile.name,
+            file_size: trainingFile.size
+          }
+        };
+
+        const response = await fetch(`${BACKEND_URL}/api/training/upload`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(uploadData),
+        });
+
+        if (response.ok) {
+          const result = await response.json();
+          toast({
+            title: "Training Upload Successful",
+            description: `Quality score: ${result.training_quality.toFixed(2)} - ${result.message}`,
+          });
+          
+          // Reset form
+          setTrainingFile(null);
+          setTrainingLabels([]);
+          setTrainingAnnotations('');
+          
+          // Reload insights
+          loadTrainingInsights();
+        } else {
+          throw new Error('Upload failed');
+        }
+      };
+      reader.readAsDataURL(trainingFile);
+    } catch (error) {
+      console.error('Training upload failed:', error);
+      toast({
+        title: "Upload Failed",
+        description: "Failed to upload training content. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setUploadingTraining(false);
+    }
+  };
+
+  const generateWithTrainingEnhancement = async () => {
+    if (!prompt.trim()) {
+      alert('Please enter a prompt');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${BACKEND_URL}/api/training/enhance-generation`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          prompt,
+          style,
+          generator,
+          weight_category: weightCategory,
+        }),
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        setGeneratedArt(result);
+        
+        // Add to gallery
+        setGallery(prev => [result, ...prev]);
+        
+        toast({
+          title: "Training-Enhanced Generation Complete",
+          description: "Art generated using advanced AI training insights",
+        });
+      } else {
+        throw new Error('Generation failed');
+      }
+    } catch (error) {
+      console.error('Training-enhanced generation failed:', error);
+      toast({
+        title: "Generation Failed",
+        description: "Failed to generate training-enhanced art",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const toggleTrainingLabel = (label) => {
+    setTrainingLabels(prev => 
+      prev.includes(label) 
+        ? prev.filter(l => l !== label)
+        : [...prev, label]
+    );
+  };
+
+  // Load training insights on component mount
+  useEffect(() => {
+    loadTrainingInsights();
+  }, []);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-950 via-slate-900 to-indigo-950">
       {/* Cyber Grid Background */}
