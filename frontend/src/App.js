@@ -89,6 +89,28 @@ function App() {
     }
   };
 
+  const fetchGeneratedVideos = async () => {
+    try {
+      const response = await axios.get(`${API}/weight-gain-videos`);
+      setGeneratedVideos(response.data);
+    } catch (error) {
+      console.error("Failed to fetch generated videos:", error);
+    }
+  };
+
+  const analyzeCharacter = async (artId) => {
+    setAnalyzingCharacter(true);
+    try {
+      const response = await axios.post(`${API}/analyze-character?art_id=${artId}`);
+      setCharacterAnalysis(response.data);
+    } catch (error) {
+      console.error("Character analysis failed:", error);
+      alert("Character analysis failed. Please try again.");
+    } finally {
+      setAnalyzingCharacter(false);
+    }
+  };
+
   const generateArt = async () => {
     if (!prompt.trim()) return;
     
