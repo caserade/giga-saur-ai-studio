@@ -148,6 +148,50 @@ class ArtGenerationResponse(BaseModel):
     created_at: datetime = Field(default_factory=datetime.utcnow)
     morphing_sequences: List[str] = []  # List of morphing sequence IDs
 
+class TrainingUpload(BaseModel):
+    """Model for training content uploads"""
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: Optional[str] = None
+    upload_type: str = "image"  # "image", "video", "sequence"
+    content_data: str  # base64 encoded content
+    content_metadata: Dict[str, Any] = {}  # file info, dimensions, etc.
+    training_labels: List[str] = []  # weight_gain, morphing, character_type, etc.
+    weight_analysis: Dict[str, float] = {}  # automated analysis results
+    user_annotations: Dict[str, Any] = {}  # user-provided descriptions
+    training_quality: float = 0.0  # quality score for training effectiveness
+    processed: bool = False
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class WeightGainTrainingModel(BaseModel):
+    """Advanced AI training model for weight gain understanding"""
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    model_name: str = "weight_gain_analyzer_v1"
+    model_type: str = "computer_vision"  # "computer_vision", "sequence_analysis", "video_analysis"
+    training_data_count: int = 0
+    accuracy_metrics: Dict[str, float] = {}
+    learned_patterns: Dict[str, Any] = {}  # extracted patterns from training
+    weight_categories_learned: List[str] = []
+    character_features_learned: Dict[str, Any] = {}
+    morphing_rules: Dict[str, Any] = {}  # learned morphing patterns
+    video_physics: Dict[str, Any] = {}  # learned video physics for animations
+    last_trained: datetime = Field(default_factory=datetime.utcnow)
+    training_status: str = "ready"  # "ready", "training", "completed", "failed"
+
+class EnhancedTrainingSystem(BaseModel):
+    """Enhanced training system for comprehensive weight gain AI"""
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    system_name: str = "FurGen_Advanced_Training_System"
+    training_modules: List[str] = []  # active training modules
+    upload_processing_queue: List[str] = []  # queued uploads for processing
+    active_learning_enabled: bool = True
+    pattern_recognition_accuracy: float = 0.0
+    video_understanding_level: float = 0.0
+    character_consistency_score: float = 0.0
+    total_training_samples: int = 0
+    system_performance: Dict[str, float] = {}
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    last_updated: datetime = Field(default_factory=datetime.utcnow)
+
 class MatureContentSettings(BaseModel):
     """Configuration for mature content generation"""
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
