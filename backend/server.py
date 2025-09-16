@@ -323,10 +323,71 @@ async def generate_art(request: ArtGenerationRequest):
         logging.error(f"Art generation error: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Art generation failed: {str(e)}")
 
+@api_router.post("/create-morphing", response_model=MorphingSequence)
+async def create_morphing_sequence(request: WeightMorphRequest):
+    """Create a weight gain morphing sequence from existing artwork"""
+    try:
+        morphing_seq = await generate_morphing_sequence(
+            request.base_art_id,
+            request.target_weight, 
+            request.morph_steps
+        )
+        return morphing_seq
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Morphing creation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Morphing creation failed: {str(e)}")
+
+@api_router.get("/morphing/{morphing_id}", response_model=MorphingSequence)
+async def get_morphing_sequence(morphing_id: str):
+    """Get a specific morphing sequence"""
+    try:
+        morphing_seq = await db.morphing_sequences.find_one({"id": morphing_id})
+        if not morphing_seq:
+            raise HTTPException(status_code=404, detail="Morphing sequence not found")
+        return MorphingSequence(**morphing_seq)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Morphing retrieval error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to retrieve morphing sequence")
+
+@api_router.get("/morphing", response_model=List[MorphingSequence])
+async def get_all_morphing_sequences():
+    """Get all morphing sequences"""
+    try:
+        morphing_seqs = await db.morphing_sequences.find().sort("created_at", -1).limit(20).to_list(20)
+        return [MorphingSequence(**seq) for seq in morphing_seqs]
+    except Exception as e:
+        logging.error(f"Morphing sequences fetch error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch morphing sequences")
+
+@api_router.delete("/morphing/{morphing_id}")
+async def delete_morphing_sequence(morphing_id: str):
+    """Delete a morphing sequence"""
+    try:
+        result = await db.morphing_sequences.delete_one({"id": morphing_id})
+        if result.deleted_count == 0:
+            raise HTTPException(status_code=404, detail="Morphing sequence not found")
+        return {"message": "Morphing sequence deleted successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Morphing deletion error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to delete morphing sequence")
+
 @api_router.get("/gallery", response_model=List[ArtGenerationResponse])
 async def get_gallery():
     try:
         art_pieces = await db.art_generations.find().sort("created_at", -1).limit(20).to_list(20)
+        
+        # For each art piece, populate morphing sequences if any
+        for art in art_pieces:
+            if "morphing_sequences" not in art:
+                art["morphing_sequences"] = []
+        
         return [ArtGenerationResponse(**art) for art in art_pieces]
     except Exception as e:
         logging.error(f"Gallery fetch error: {str(e)}")
