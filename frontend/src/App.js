@@ -282,7 +282,7 @@ function App() {
 
         <div className="container mx-auto px-6 py-8">
           <Tabs defaultValue="generator" className="w-full">
-            <TabsList className="grid w-full grid-cols-3 bg-black/40 backdrop-blur-lg border border-blue-500/30">
+            <TabsList className="grid w-full grid-cols-4 bg-black/40 backdrop-blur-lg border border-blue-500/30">
               <TabsTrigger value="generator" className="data-[state=active]:bg-blue-600/50 data-[state=active]:text-blue-100">
                 <Sparkles className="w-4 h-4 mr-2" />
                 Art Generator
@@ -290,6 +290,10 @@ function App() {
               <TabsTrigger value="morphing" className="data-[state=active]:bg-blue-600/50 data-[state=active]:text-blue-100">
                 <TrendingUp className="w-4 h-4 mr-2" />
                 Weight Morphing
+              </TabsTrigger>
+              <TabsTrigger value="video" className="data-[state=active]:bg-blue-600/50 data-[state=active]:text-blue-100">
+                <Video className="w-4 h-4 mr-2" />
+                Video Maker
               </TabsTrigger>
               <TabsTrigger value="gallery" className="data-[state=active]:bg-blue-600/50 data-[state=active]:text-blue-100">
                 <Palette className="w-4 h-4 mr-2" />
