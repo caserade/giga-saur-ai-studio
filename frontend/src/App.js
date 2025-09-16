@@ -230,7 +230,213 @@ function App() {
     }
   };
 
-  const createWeightGainVideo = async () => {
+  const analyzeCharacter = async (artId) => {
+    setAnalyzingCharacter(true);
+    try {
+      const response = await axios.post(`${API}/analyze-character?art_id=${artId}`);
+      setCharacterAnalysis(response.data);
+    } catch (error) {
+      console.error("Character analysis failed:", error);
+      alert("Character analysis failed. Please try again.");
+    } finally {
+      setAnalyzingCharacter(false);
+    }
+  };
+
+  // Enhanced functions with offline support and new features
+  const submitFeedback = async (artId, rating, feedback) => {
+    if (!isOnline) {
+      alert("Feedback submission requires internet connection.");
+      return;
+    }
+    
+    try {
+      await axios.post(`${API}/submit-feedback`, null, {
+        params: { art_id: artId, rating, feedback: JSON.stringify(feedback) }
+      });
+      alert("Thank you for your feedback! This helps improve our AI.");
+      setShowFeedbackDialog(null);
+    } catch (error) {
+      console.error("Feedback submission failed:", error);
+      alert("Feedback submission failed. Please try again.");
+    }
+  };
+
+  const deleteArtwork = async (artId) => {
+    if (!confirm("Are you sure you want to delete this artwork? This action cannot be undone.")) {
+      return;
+    }
+    
+    try {
+      await axios.delete(`${API}/art/${artId}`);
+      fetchGallery(); // Refresh gallery
+      fetchMorphingSequences(); // Refresh morphing sequences
+      alert("Artwork deleted successfully.");
+    } catch (error) {
+      console.error("Delete failed:", error);
+      alert("Delete failed. Please try again.");
+    }
+  };
+
+  const downloadItem = async (itemType, itemId, filename) => {
+    try {
+      const response = await axios.get(`${API}/download/${itemType}/${itemId}`);
+      const data = response.data;
+      
+      if (data.data || data.url) {
+        // Create download link
+        const link = document.createElement('a');
+        if (data.data) {
+          // Base64 data
+          const blob = new Blob([atob(data.data)], { type: data.content_type });
+          link.href = URL.createObjectURL(blob);
+        } else {
+          // URL
+          link.href = data.url;
+        }
+        link.download = filename || data.filename || `download_${itemId}`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+    } catch (error) {
+      console.error("Download failed:", error);
+      alert("Download failed. Please try again.");
+    }
+  };
+
+  const startOneClickPipeline = async () => {
+    if (!prompt.trim()) {
+      alert("Please enter a prompt first.");
+      return;
+    }
+    
+    setPipelineLoading(true);
+    try {
+      const response = await axios.post(`${API}/one-click-pipeline`, null, {
+        params: {
+          prompt,
+          style,
+          target_weight: morphTargetWeight,
+          create_video: true
+        }
+      });
+      
+      const results = response.data;
+      alert(`Pipeline completed! Generated: ${results.steps_completed.join(" → ")}`);
+      
+      // Refresh all data
+      fetchGallery();
+      fetchMorphingSequences();
+      fetchGeneratedVideos();
+      
+    } catch (error) {
+      console.error("One-click pipeline failed:", error);
+      alert("Pipeline failed. Please try again.");
+    } finally {
+      setPipelineLoading(false);
+    }
+  };
+
+  const startAITraining = async () => {
+    if (!isOnline) {
+      alert("AI training requires internet connection.");
+      return;
+    }
+    
+    setTrainingLoading(true);
+    try {
+      const response = await axios.post(`${API}/start-ai-training`, null, {
+        params: {
+          training_name: `Training Session ${Date.now()}`,
+          training_type: "style_learning"
+        }
+      });
+      
+      alert("AI training started! Check the Training tab for progress.");
+      fetchTrainingSessions();
+      
+    } catch (error) {
+      console.error("AI training failed:", error);
+      alert("AI training failed. Please try again.");
+    } finally {
+      setTrainingLoading(false);
+    }
+  };
+
+  const uploadCustomTrainingImage = async () => {
+    if (!customTrainingImage) {
+      alert("Please select an image first.");
+      return;
+    }
+    
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const base64 = e.target.result.split(',')[1];
+      const tags = trainingTags.split(',').map(tag => tag.trim()).filter(tag => tag);
+      
+      try {
+        const response = await axios.post(`${API}/add-training-image`, null, {
+          params: {
+            image_base64: base64,
+            tags: JSON.stringify(tags),
+            style_preference: preferredStyle
+          }
+        });
+        
+        alert("Training image uploaded successfully!");
+        setCustomTrainingImage(null);
+        setTrainingTags("");
+        
+      } catch (error) {
+        console.error("Training image upload failed:", error);
+        alert("Training image upload failed. Please try again.");
+      }
+    };
+    reader.readAsDataURL(customTrainingImage);
+  };
+
+  const toggleItemSelection = (itemId) => {
+    const newSelection = new Set(selectedItems);
+    if (newSelection.has(itemId)) {
+      newSelection.delete(itemId);
+    } else {
+      newSelection.add(itemId);
+    }
+    setSelectedItems(newSelection);
+  };
+
+  const createBulkOperation = async (operationType) => {
+    if (selectedItems.size === 0) {
+      alert("Please select items first.");
+      return;
+    }
+    
+    const itemsArray = Array.from(selectedItems);
+    const settings = {
+      target_weight: morphTargetWeight,
+      morph_steps: morphSteps,
+      ...videoSettings
+    };
+    
+    try {
+      const response = await axios.post(`${API}/create-batch-operation`, null, {
+        params: {
+          operation_type: operationType,
+          input_items: JSON.stringify(itemsArray),
+          settings: JSON.stringify(settings)
+        }
+      });
+      
+      alert(`Bulk ${operationType} operation started!`);
+      setSelectedItems(new Set());
+      setBulkMode(false);
+      
+    } catch (error) {
+      console.error("Bulk operation failed:", error);
+      alert("Bulk operation failed. Please try again.");
+    }
+  };
     if (!selectedMorphForVideo) return;
     
     setVideoLoading(true);
