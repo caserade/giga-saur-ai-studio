@@ -2647,8 +2647,18 @@ async def root():
 @api_router.post("/generate-art", response_model=ArtGenerationResponse)
 async def generate_art(request: ArtGenerationRequest):
     try:
-        # Create default mature content settings for adult users
-        mature_settings = MatureContentSettings()
+        # Create mature content settings based on request
+        if request.mature_content_enabled:
+            mature_settings = MatureContentSettings()  # Full mature content enabled
+        else:
+            # Teen mode - restricted content settings
+            mature_settings = MatureContentSettings(
+                mature_content_enabled=False,
+                content_level="teen",
+                safety_filters_disabled=False,
+                allow_explicit_descriptions=False,
+                enhanced_prompt_mode=False
+            )
         
         art_response = ArtGenerationResponse(
             prompt=request.prompt,
@@ -2669,6 +2679,8 @@ async def generate_art(request: ArtGenerationRequest):
         
         # Store in database
         art_dict = art_response.dict()
+        art_dict["mature_content_enabled"] = request.mature_content_enabled
+        art_dict["content_mode"] = "mature" if request.mature_content_enabled else "teen"
         await db.art_generations.insert_one(art_dict)
         
         return art_response
