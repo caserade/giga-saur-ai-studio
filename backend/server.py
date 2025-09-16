@@ -2535,6 +2535,9 @@ async def root():
 @api_router.post("/generate-art", response_model=ArtGenerationResponse)
 async def generate_art(request: ArtGenerationRequest):
     try:
+        # Create default mature content settings for adult users
+        mature_settings = MatureContentSettings()
+        
         art_response = ArtGenerationResponse(
             prompt=request.prompt,
             style=request.style,
@@ -2542,11 +2545,11 @@ async def generate_art(request: ArtGenerationRequest):
         )
         
         if request.generator == "gemini":
-            result = await generate_with_gemini(request.prompt, request.style, request.weight_category)
+            result = await generate_with_gemini(request.prompt, request.style, request.weight_category, mature_settings)
             art_response.image_data = result["image_data"]
             
         elif request.generator == "fal":
-            result = await generate_with_fal(request.prompt, request.style, request.weight_category)
+            result = await generate_with_fal(request.prompt, request.style, request.weight_category, mature_settings)
             art_response.image_url = result["image_url"]
             
         else:
