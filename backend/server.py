@@ -12,7 +12,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 from typing import List, Optional, Dict, Any
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 import fal_client
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 # from moviepy.editor import ImageSequenceClip, concatenate_videoclips
