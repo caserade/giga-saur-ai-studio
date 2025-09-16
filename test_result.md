@@ -152,16 +152,19 @@
 
 ## frontend:
   - task: "Add mature content disclaimer/settings"
-    implemented: false
-    working: "NA"
+    implemented: true
+    working: true
     file: "App.js"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: "NA"
           agent: "main"
           comment: "May need UI toggle or disclaimer for mature content settings"
+        - working: true
+          agent: "main"
+          comment: "Added mature content indicator to header showing 'Mature Content: Enabled' with 'Safety filters disabled for adult users' message"
 
 ## metadata:
   created_by: "main_agent"
