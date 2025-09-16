@@ -1048,15 +1048,43 @@ function App() {
               
               {/* Mature Content Settings */}
               <div className="flex items-center space-x-4">
-                <div className="bg-green-900/20 border border-green-500/30 rounded-lg px-4 py-2">
-                  <div className="flex items-center space-x-2">
-                    <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                    <div className="text-sm">
-                      <span className="text-green-300 font-semibold">Mature Content: Enabled</span>
-                      <p className="text-green-200/70 text-xs">Safety filters disabled for adult users</p>
+                {matureContentLocked ? (
+                  <div className="bg-orange-900/20 border border-orange-500/30 rounded-lg px-4 py-2">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-2 h-2 bg-orange-400 rounded-full animate-pulse"></div>
+                      <div className="text-sm">
+                        <span className="text-orange-300 font-semibold">Teen Mode: Active</span>
+                        <p className="text-orange-200/70 text-xs">Content filters enabled</p>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setShowUnlockModal(true)}
+                        className="ml-2 border-orange-500/30 text-orange-200 hover:bg-orange-600/20"
+                      >
+                        Unlock
+                      </Button>
                     </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="bg-green-900/20 border border-green-500/30 rounded-lg px-4 py-2">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                      <div className="text-sm">
+                        <span className="text-green-300 font-semibold">Mature Content: Enabled</span>
+                        <p className="text-green-200/70 text-xs">Safety filters disabled for adult users</p>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={lockMatureContent}
+                        className="ml-2 border-green-500/30 text-green-200 hover:bg-green-600/20"
+                      >
+                        Lock
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
