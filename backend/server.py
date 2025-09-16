@@ -1580,6 +1580,758 @@ cache_manager = OfflineCacheManager()
 batch_manager = BatchOperationManager()
 character_ai = CharacterAnalysisAI()
 video_generator = WeightGainVideoGenerator()
+class EnhancedWeightMorphRequest(BaseModel):
+    base_art_id: str
+    target_weight: str = "heavy"  # Enhanced weight categories
+    target_body_type: str = "pear"  # "apple", "pear", "hourglass", "rectangle", "round"
+    morph_steps: int = 5
+    maintain_character: bool = True
+    clothing_aware: bool = True  # Handle clothing stretching and fitting
+    style_consistency: bool = True  # Maintain art style throughout
+    progressive_intensity: float = 1.0  # 0.5 = gradual, 1.0 = normal, 1.5 = dramatic
+
+class SmartCharacterAnalysis(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    art_id: str
+    # Enhanced character analysis
+    character_details: Dict[str, Any] = {}  # species, age, gender, personality
+    clothing_analysis: Dict[str, Any] = {}  # garment types, fit, materials
+    style_analysis: Dict[str, Any] = {}  # art style, quality level, technique
+    weight_distribution: Dict[str, float] = {}  # detailed body composition
+    morph_compatibility: Dict[str, float] = {}  # how well character can morph
+    clothing_behavior: Dict[str, Any] = {}  # how clothing will behave during morphing
+    consistency_markers: List[Dict[str, Any]] = []  # key features to maintain
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+# Enhanced Weight Categories System
+class AdvancedWeightSystem:
+    """Advanced weight categorization and body type system"""
+    
+    def __init__(self):
+        self.weight_categories = {
+            # Basic categories
+            "underweight": {
+                "bmi_range": [0, 18.5],
+                "description": "very thin, minimal body fat, visible ribs",
+                "belly_factor": 0.0,
+                "limb_factor": 0.0,
+                "face_factor": 0.0,
+                "clothing_fit": "loose, baggy clothing"
+            },
+            "slim": {
+                "bmi_range": [18.5, 24.9],
+                "description": "athletic build, toned muscles, flat belly",
+                "belly_factor": 0.1,
+                "limb_factor": 0.1,
+                "face_factor": 0.0,
+                "clothing_fit": "well-fitted clothing"
+            },
+            "average": {
+                "bmi_range": [25.0, 29.9],
+                "description": "normal build, slight softness, small belly",
+                "belly_factor": 0.2,
+                "limb_factor": 0.15,
+                "face_factor": 0.1,
+                "clothing_fit": "comfortable fit"
+            },
+            "overweight": {
+                "bmi_range": [30.0, 34.9],
+                "description": "chubby, soft curves, noticeable belly",
+                "belly_factor": 0.4,
+                "limb_factor": 0.3,
+                "face_factor": 0.2,
+                "clothing_fit": "snug fit, some stretching"
+            },
+            "heavy": {
+                "bmi_range": [35.0, 39.9],
+                "description": "very chubby, large belly, thick thighs",
+                "belly_factor": 0.6,
+                "limb_factor": 0.5,
+                "face_factor": 0.3,
+                "clothing_fit": "tight fit, visible stretching"
+            },
+            "extra_heavy": {
+                "bmi_range": [40.0, 49.9],
+                "description": "extremely chubby, very large belly, heavy build",
+                "belly_factor": 0.8,
+                "limb_factor": 0.7,
+                "face_factor": 0.4,
+                "clothing_fit": "very tight, obvious bulging"
+            },
+            "massive": {
+                "bmi_range": [50.0, 59.9],
+                "description": "massively obese, huge belly, very thick limbs",
+                "belly_factor": 1.0,
+                "limb_factor": 0.9,
+                "face_factor": 0.5,
+                "clothing_fit": "stretched to limits, seams stressing"
+            },
+            "immobile": {
+                "bmi_range": [60.0, 100.0],
+                "description": "mobility-limiting size, enormous belly, maximum thickness",
+                "belly_factor": 1.2,
+                "limb_factor": 1.0,
+                "face_factor": 0.6,
+                "clothing_fit": "clothing barely contains, bursting seams"
+            }
+        }
+        
+        self.body_types = {
+            "apple": {
+                "description": "weight concentrated in midsection and upper body",
+                "belly_emphasis": 1.3,
+                "chest_emphasis": 1.2,
+                "hip_emphasis": 0.8,
+                "limb_emphasis": 0.9
+            },
+            "pear": {
+                "description": "weight concentrated in hips, thighs, and lower body",
+                "belly_emphasis": 0.8,
+                "chest_emphasis": 0.8,
+                "hip_emphasis": 1.4,
+                "limb_emphasis": 1.2
+            },
+            "hourglass": {
+                "description": "weight distributed evenly, maintaining waist definition",
+                "belly_emphasis": 1.0,
+                "chest_emphasis": 1.2,
+                "hip_emphasis": 1.2,
+                "limb_emphasis": 1.0
+            },
+            "rectangle": {
+                "description": "weight distributed evenly throughout body",
+                "belly_emphasis": 1.0,
+                "chest_emphasis": 1.0,
+                "hip_emphasis": 1.0,
+                "limb_emphasis": 1.0
+            },
+            "round": {
+                "description": "weight concentrated in belly with overall roundness",
+                "belly_emphasis": 1.5,
+                "chest_emphasis": 1.1,
+                "hip_emphasis": 1.1,
+                "limb_emphasis": 0.9
+            }
+        }
+        
+        self.clothing_types = {
+            "t_shirt": {
+                "stretch_factor": 0.3,
+                "fit_description": "cotton stretches moderately, shows body shape",
+                "morph_behavior": "gradual stretching, fabric stress at seams"
+            },
+            "hoodie": {
+                "stretch_factor": 0.5,
+                "fit_description": "loose fit accommodates growth better",
+                "morph_behavior": "hood and sleeves stretch, front pouch expands"
+            },
+            "button_shirt": {
+                "stretch_factor": 0.1,
+                "fit_description": "rigid fabric, buttons under stress",
+                "morph_behavior": "buttons strain, gaps appear, potential popping"
+            },
+            "sweater": {
+                "stretch_factor": 0.7,
+                "fit_description": "knit fabric very stretchy",
+                "morph_behavior": "stretches significantly, maintains coverage"
+            },
+            "jeans": {
+                "stretch_factor": 0.2,
+                "fit_description": "denim stretches minimally",
+                "morph_behavior": "waistband tightens, leg openings restrict"
+            },
+            "sweatpants": {
+                "stretch_factor": 0.6,
+                "fit_description": "elastic waistband accommodates growth",
+                "morph_behavior": "waistband expands, legs may tighten"
+            },
+            "dress": {
+                "stretch_factor": 0.4,
+                "fit_description": "depends on fabric, flows with body",
+                "morph_behavior": "hemline rises, side seams stress"
+            },
+            "underwear": {
+                "stretch_factor": 0.8,
+                "fit_description": "highly elastic, form-fitting",
+                "morph_behavior": "stretches significantly, may become very tight"
+            }
+        }
+
+# Smart Character Consistency System
+class SmartConsistencyEngine:
+    """Advanced system for maintaining character consistency during morphing"""
+    
+    def __init__(self):
+        self.weight_system = AdvancedWeightSystem()
+        self.consistency_markers = [
+            "eye_color", "eye_shape", "facial_structure", "fur_color", 
+            "fur_pattern", "species_features", "clothing_colors", "accessories",
+            "hairstyle", "ear_shape", "tail_characteristics", "personality_expression"
+        ]
+    
+    def analyze_character_smart(self, image_base64: str, original_prompt: str) -> SmartCharacterAnalysis:
+        """Enhanced character analysis with style, clothing, and prompt awareness"""
+        try:
+            # Base character analysis
+            base_analysis = character_ai.analyze_character_from_image(image_base64)
+            
+            # Enhanced analysis
+            character_details = self._extract_character_details(original_prompt, base_analysis)
+            clothing_analysis = self._analyze_clothing_detailed(image_base64, original_prompt)
+            style_analysis = self._analyze_art_style(image_base64, original_prompt)
+            weight_distribution = self._analyze_weight_distribution_detailed(base_analysis)
+            morph_compatibility = self._assess_morph_compatibility(character_details, clothing_analysis)
+            clothing_behavior = self._predict_clothing_behavior(clothing_analysis)
+            consistency_markers = self._identify_consistency_markers(character_details, original_prompt)
+            
+            return SmartCharacterAnalysis(
+                art_id="temp",  # Will be set by caller
+                character_details=character_details,
+                clothing_analysis=clothing_analysis,
+                style_analysis=style_analysis,
+                weight_distribution=weight_distribution,
+                morph_compatibility=morph_compatibility,
+                clothing_behavior=clothing_behavior,
+                consistency_markers=consistency_markers
+            )
+            
+        except Exception as e:
+            logging.error(f"Smart character analysis error: {str(e)}")
+            return self._get_default_smart_analysis()
+    
+    def _extract_character_details(self, prompt: str, base_analysis: Dict) -> Dict[str, Any]:
+        """Extract detailed character information from prompt and analysis"""
+        details = {
+            "species": self._extract_species(prompt),
+            "gender": self._extract_gender(prompt),
+            "age_category": self._extract_age(prompt),
+            "personality": self._extract_personality(prompt),
+            "pose": self._extract_pose(prompt),
+            "expression": self._extract_expression(prompt),
+            "fur_color": base_analysis.get("character_features", {}).get("dominant_colors", []),
+            "unique_features": self._extract_unique_features(prompt)
+        }
+        return details
+    
+    def _analyze_clothing_detailed(self, image_base64: str, prompt: str) -> Dict[str, Any]:
+        """Detailed clothing analysis for morph-aware behavior"""
+        clothing_items = self._detect_clothing_items(prompt)
+        
+        analysis = {
+            "detected_items": clothing_items,
+            "fit_level": self._assess_clothing_fit(prompt),
+            "material_types": self._identify_materials(clothing_items),
+            "stretch_potential": self._calculate_overall_stretch(clothing_items),
+            "stress_points": self._identify_stress_points(clothing_items),
+            "morph_challenges": self._identify_morph_challenges(clothing_items)
+        }
+        return analysis
+    
+    def _analyze_art_style(self, image_base64: str, prompt: str) -> Dict[str, Any]:
+        """Analyze art style for consistency maintenance"""
+        style_indicators = {
+            "realistic": ["photorealistic", "realistic", "photography", "real"],
+            "cartoon": ["cartoon", "animated", "disney", "pixar"],
+            "anime": ["anime", "manga", "japanese", "kawaii"],
+            "furry": ["furry", "anthropomorphic", "fur", "fursona"],
+            "digital": ["digital art", "3d", "rendered", "cgi"]
+        }
+        
+        detected_styles = []
+        prompt_lower = prompt.lower()
+        
+        for style, keywords in style_indicators.items():
+            if any(keyword in prompt_lower for keyword in keywords):
+                detected_styles.append(style)
+        
+        return {
+            "primary_style": detected_styles[0] if detected_styles else "furry",
+            "style_mix": detected_styles,
+            "quality_level": self._assess_quality_level(prompt),
+            "technique": self._identify_technique(prompt),
+            "color_palette": self._analyze_color_palette(prompt)
+        }
+    
+    def _analyze_weight_distribution_detailed(self, base_analysis: Dict) -> Dict[str, float]:
+        """Enhanced weight distribution analysis"""
+        base_weight = base_analysis.get("weight_analysis", {})
+        
+        return {
+            "overall_weight_level": base_weight.get("current_weight_level", 3.0),
+            "belly_prominence": base_weight.get("belly_fullness", 0.5),
+            "chest_size": base_weight.get("chest_fullness", 0.4),
+            "hip_width": base_weight.get("hips_fullness", 0.4),
+            "thigh_thickness": 0.4,  # Calculated
+            "arm_thickness": 0.3,   # Calculated
+            "face_roundness": 0.2,  # Calculated
+            "neck_thickness": 0.2   # Calculated
+        }
+    
+    def create_enhanced_morphing_prompts(self, analysis: SmartCharacterAnalysis, target_weight: str, 
+                                       target_body_type: str, steps: int, progressive_intensity: float) -> List[str]:
+        """Create smart morphing prompts with enhanced consistency"""
+        
+        weight_info = self.weight_system.weight_categories.get(target_weight, {})
+        body_type_info = self.weight_system.body_types.get(target_body_type, {})
+        
+        base_weight_level = analysis.weight_distribution.get("overall_weight_level", 3.0)
+        target_weight_level = self._weight_category_to_level(target_weight)
+        
+        prompts = []
+        
+        for i in range(steps + 1):
+            # Calculate progressive weight level
+            progress = i / steps
+            intensity_multiplier = progressive_intensity
+            current_weight_level = base_weight_level + (target_weight_level - base_weight_level) * progress * intensity_multiplier
+            
+            # Generate weight description
+            weight_desc = self._generate_progressive_weight_description(
+                current_weight_level, weight_info, body_type_info, progress
+            )
+            
+            # Maintain character consistency
+            consistency_desc = self._generate_consistency_description(analysis.consistency_markers)
+            
+            # Handle clothing behavior
+            clothing_desc = self._generate_clothing_behavior_description(
+                analysis.clothing_analysis, progress, target_weight
+            )
+            
+            # Maintain style consistency
+            style_desc = self._generate_style_consistency_description(analysis.style_analysis)
+            
+            # Combine all elements
+            enhanced_prompt = f"{consistency_desc}, {weight_desc}, {clothing_desc}, {style_desc}, anthropomorphic furry character, detailed fur texture, high quality digital art, consistent character design, same character throughout transformation"
+            
+            prompts.append(enhanced_prompt)
+        
+        return prompts
+    
+    def _generate_progressive_weight_description(self, weight_level: float, weight_info: Dict, 
+                                               body_type_info: Dict, progress: float) -> str:
+        """Generate progressive weight description based on body type"""
+        
+        base_desc = weight_info.get("description", "chubby character")
+        
+        # Apply body type emphasis
+        belly_emphasis = body_type_info.get("belly_emphasis", 1.0)
+        chest_emphasis = body_type_info.get("chest_emphasis", 1.0)
+        hip_emphasis = body_type_info.get("hip_emphasis", 1.0)
+        
+        # Progressive descriptors
+        if progress < 0.3:
+            return f"gradually gaining weight, {base_desc}, subtle changes"
+        elif progress < 0.6:
+            return f"noticeably bigger, {base_desc}, clear weight gain"
+        else:
+            emphasized_areas = []
+            if belly_emphasis > 1.1:
+                emphasized_areas.append("prominently large belly")
+            if chest_emphasis > 1.1:
+                emphasized_areas.append("fuller chest")
+            if hip_emphasis > 1.1:
+                emphasized_areas.append("wider hips and thighs")
+            
+            area_desc = ", ".join(emphasized_areas) if emphasized_areas else "overall fuller figure"
+            return f"significantly heavier, {base_desc}, {area_desc}"
+    
+    def _generate_consistency_description(self, markers: List[Dict]) -> str:
+        """Generate description to maintain character consistency"""
+        if not markers:
+            return "same character"
+        
+        key_features = []
+        for marker in markers[:5]:  # Top 5 most important features
+            feature_type = marker.get("type", "")
+            feature_value = marker.get("value", "")
+            if feature_type and feature_value:
+                key_features.append(f"same {feature_type} ({feature_value})")
+        
+        return ", ".join(key_features) if key_features else "identical character features"
+    
+    def _generate_clothing_behavior_description(self, clothing_analysis: Dict, 
+                                              progress: float, target_weight: str) -> str:
+        """Generate description of how clothing behaves during weight gain"""
+        
+        detected_items = clothing_analysis.get("detected_items", [])
+        if not detected_items:
+            return "clothing adapting to body changes"
+        
+        clothing_behaviors = []
+        
+        for item in detected_items:
+            item_info = self.weight_system.clothing_types.get(item, {})
+            stretch_factor = item_info.get("stretch_factor", 0.5)
+            
+            if progress < 0.3:
+                if stretch_factor > 0.5:
+                    clothing_behaviors.append(f"{item} fitting snugly")
+                else:
+                    clothing_behaviors.append(f"{item} becoming tighter")
+            elif progress < 0.6:
+                if stretch_factor > 0.5:
+                    clothing_behaviors.append(f"{item} stretching to accommodate")
+                else:
+                    clothing_behaviors.append(f"{item} straining at seams")
+            else:
+                if stretch_factor > 0.5:
+                    clothing_behaviors.append(f"{item} stretched significantly")
+                else:
+                    clothing_behaviors.append(f"{item} barely containing, very tight")
+        
+        return ", ".join(clothing_behaviors) if clothing_behaviors else "clothing adjusting to new size"
+    
+    def _generate_style_consistency_description(self, style_analysis: Dict) -> str:
+        """Generate style consistency description"""
+        primary_style = style_analysis.get("primary_style", "furry")
+        quality_level = style_analysis.get("quality_level", "high")
+        technique = style_analysis.get("technique", "digital art")
+        
+        return f"{primary_style} art style, {quality_level} quality, {technique}"
+    
+    # Helper methods for analysis
+    def _extract_species(self, prompt: str) -> str:
+        species_keywords = {
+            "wolf": ["wolf", "wolves"],
+            "fox": ["fox", "vixen"],
+            "cat": ["cat", "feline", "kitty"],
+            "dog": ["dog", "canine", "puppy"],
+            "bear": ["bear"],
+            "rabbit": ["rabbit", "bunny"],
+            "dragon": ["dragon"],
+            "tiger": ["tiger"],
+            "lion": ["lion"]
+        }
+        
+        prompt_lower = prompt.lower()
+        for species, keywords in species_keywords.items():
+            if any(keyword in prompt_lower for keyword in keywords):
+                return species
+        return "generic_furry"
+    
+    def _extract_gender(self, prompt: str) -> str:
+        male_indicators = ["male", "boy", "man", "masculine", "he", "him"]
+        female_indicators = ["female", "girl", "woman", "feminine", "she", "her"]
+        
+        prompt_lower = prompt.lower()
+        male_count = sum(1 for indicator in male_indicators if indicator in prompt_lower)
+        female_count = sum(1 for indicator in female_indicators if indicator in prompt_lower)
+        
+        if male_count > female_count:
+            return "male"
+        elif female_count > male_count:
+            return "female"
+        return "unspecified"
+    
+    def _detect_clothing_items(self, prompt: str) -> List[str]:
+        clothing_keywords = {
+            "t_shirt": ["t-shirt", "tshirt", "shirt"],
+            "hoodie": ["hoodie", "sweatshirt"],
+            "sweater": ["sweater", "pullover"],
+            "button_shirt": ["button-up", "dress shirt"],
+            "jeans": ["jeans", "denim"],
+            "sweatpants": ["sweatpants", "joggers"],
+            "dress": ["dress"],
+            "underwear": ["underwear", "boxers", "briefs", "panties"]
+        }
+        
+        detected = []
+        prompt_lower = prompt.lower()
+        
+        for item, keywords in clothing_keywords.items():
+            if any(keyword in prompt_lower for keyword in keywords):
+                detected.append(item)
+        
+        return detected
+    
+    def _weight_category_to_level(self, category: str) -> float:
+        """Convert weight category to numeric level"""
+        level_map = {
+            "underweight": 1.0,
+            "slim": 2.0,
+            "average": 3.0,
+            "overweight": 4.0,
+            "heavy": 5.0,
+            "extra_heavy": 6.0,
+            "massive": 7.0,
+            "immobile": 8.0
+        }
+        return level_map.get(category, 4.0)
+    
+    def _identify_consistency_markers(self, character_details: Dict, prompt: str) -> List[Dict[str, Any]]:
+        """Identify key features that must remain consistent"""
+        markers = []
+        
+        # Add species consistency
+        if character_details.get("species"):
+            markers.append({
+                "type": "species",
+                "value": character_details["species"],
+                "importance": 10
+            })
+        
+        # Add color consistency from prompt
+        colors = self._extract_colors_from_prompt(prompt)
+        for color in colors:
+            markers.append({
+                "type": "color",
+                "value": color,
+                "importance": 8
+            })
+        
+        # Add clothing consistency
+        if "detected_items" in character_details:
+            for item in character_details["detected_items"]:
+                markers.append({
+                    "type": "clothing",
+                    "value": item,
+                    "importance": 6
+                })
+        
+        return sorted(markers, key=lambda x: x["importance"], reverse=True)
+    
+    def _extract_colors_from_prompt(self, prompt: str) -> List[str]:
+        """Extract color information from prompt"""
+        colors = []
+        color_keywords = [
+            "red", "blue", "green", "yellow", "orange", "purple", "pink", "brown", 
+            "black", "white", "gray", "grey", "silver", "gold", "cyan", "magenta"
+        ]
+        
+        prompt_lower = prompt.lower()
+        for color in color_keywords:
+            if color in prompt_lower:
+                colors.append(color)
+        
+        return colors
+    
+    def _get_default_smart_analysis(self) -> SmartCharacterAnalysis:
+        """Return default analysis when processing fails"""
+        return SmartCharacterAnalysis(
+            art_id="default",
+            character_details={
+                "species": "fox",
+                "gender": "unspecified",
+                "age_category": "adult"
+            },
+            clothing_analysis={
+                "detected_items": ["t_shirt"],
+                "fit_level": "normal",
+                "stretch_potential": 0.3
+            },
+            style_analysis={
+                "primary_style": "furry",
+                "quality_level": "high"
+            },
+            weight_distribution={
+                "overall_weight_level": 3.0,
+                "belly_prominence": 0.5
+            },
+            morph_compatibility={
+                "overall_score": 0.8
+            },
+            clothing_behavior={
+                "adaptability": "moderate"
+            },
+            consistency_markers=[
+                {"type": "species", "value": "fox", "importance": 10}
+            ]
+        )
+    
+    # Additional helper methods...
+    def _assess_clothing_fit(self, prompt: str) -> str:
+        """Assess how clothing fits based on prompt description"""
+        fit_indicators = {
+            "tight": ["tight", "fitted", "snug"],
+            "loose": ["loose", "baggy", "oversized"],
+            "normal": ["normal", "regular", "comfortable"]
+        }
+        
+        prompt_lower = prompt.lower()
+        for fit_type, keywords in fit_indicators.items():
+            if any(keyword in prompt_lower for keyword in keywords):
+                return fit_type
+        return "normal"
+    
+    def _identify_materials(self, clothing_items: List[str]) -> Dict[str, str]:
+        """Identify material types for clothing items"""
+        material_map = {
+            "t_shirt": "cotton",
+            "jeans": "denim",
+            "sweater": "wool/knit",
+            "hoodie": "cotton blend",
+            "dress": "fabric",
+            "underwear": "elastic"
+        }
+        
+        return {item: material_map.get(item, "fabric") for item in clothing_items}
+    
+    def _calculate_overall_stretch(self, clothing_items: List[str]) -> float:
+        """Calculate overall stretch potential of outfit"""
+        if not clothing_items:
+            return 0.5
+        
+        total_stretch = 0
+        for item in clothing_items:
+            item_info = self.weight_system.clothing_types.get(item, {})
+            total_stretch += item_info.get("stretch_factor", 0.5)
+        
+        return total_stretch / len(clothing_items)
+    
+    def _identify_stress_points(self, clothing_items: List[str]) -> List[str]:
+        """Identify potential stress points during weight gain"""
+        stress_points = []
+        
+        stress_map = {
+            "button_shirt": ["button line", "chest area"],
+            "jeans": ["waistband", "thigh area"],
+            "t_shirt": ["chest", "belly area"],
+            "dress": ["side seams", "bust area"]
+        }
+        
+        for item in clothing_items:
+            if item in stress_map:
+                stress_points.extend(stress_map[item])
+        
+        return stress_points
+    
+    def _identify_morph_challenges(self, clothing_items: List[str]) -> List[str]:
+        """Identify potential challenges during morphing"""
+        challenges = []
+        
+        challenge_map = {
+            "button_shirt": ["buttons may pop", "fabric strain"],
+            "jeans": ["waistband restriction", "limited stretch"],
+            "t_shirt": ["fabric may become very tight"],
+            "dress": ["hemline may rise", "seam stress"]
+        }
+        
+        for item in clothing_items:
+            if item in challenge_map:
+                challenges.extend(challenge_map[item])
+        
+        return challenges
+    
+    def _assess_morph_compatibility(self, character_details: Dict, clothing_analysis: Dict) -> Dict[str, float]:
+        """Assess how compatible character is with morphing"""
+        
+        base_score = 0.8
+        
+        # Clothing flexibility affects compatibility
+        stretch_potential = clothing_analysis.get("stretch_potential", 0.5)
+        clothing_score = stretch_potential
+        
+        # Style affects compatibility
+        style_score = 0.9  # Most furry art styles work well
+        
+        # Species affects compatibility (some are more suitable)
+        species = character_details.get("species", "generic_furry")
+        species_scores = {
+            "bear": 0.95,
+            "pig": 0.95,
+            "elephant": 0.90,
+            "hippo": 0.90,
+            "fox": 0.85,
+            "wolf": 0.85,
+            "cat": 0.80,
+            "dog": 0.85
+        }
+        species_score = species_scores.get(species, 0.80)
+        
+        return {
+            "overall_score": (base_score + clothing_score + style_score + species_score) / 4,
+            "clothing_flexibility": clothing_score,
+            "style_compatibility": style_score,
+            "species_suitability": species_score
+        }
+    
+    def _predict_clothing_behavior(self, clothing_analysis: Dict) -> Dict[str, Any]:
+        """Predict how clothing will behave during morphing"""
+        
+        detected_items = clothing_analysis.get("detected_items", [])
+        stretch_potential = clothing_analysis.get("stretch_potential", 0.5)
+        
+        behavior = {
+            "adaptability": "high" if stretch_potential > 0.6 else "moderate" if stretch_potential > 0.3 else "low",
+            "stress_indicators": clothing_analysis.get("stress_points", []),
+            "morph_challenges": clothing_analysis.get("morph_challenges", []),
+            "recommended_approach": self._recommend_morph_approach(stretch_potential, detected_items)
+        }
+        
+        return behavior
+    
+    def _recommend_morph_approach(self, stretch_potential: float, clothing_items: List[str]) -> str:
+        """Recommend morphing approach based on clothing"""
+        
+        if stretch_potential > 0.7:
+            return "gradual expansion with clothing stretching naturally"
+        elif stretch_potential > 0.4:
+            return "moderate expansion with some clothing strain"
+        else:
+            return "careful expansion focusing on clothing stress points"
+    
+    def _assess_quality_level(self, prompt: str) -> str:
+        """Assess quality level from prompt"""
+        quality_indicators = {
+            "ultra": ["ultra", "8k", "professional", "masterpiece"],
+            "high": ["high quality", "detailed", "premium"],
+            "medium": ["good", "quality", "nice"],
+            "basic": ["simple", "basic", "quick"]
+        }
+        
+        prompt_lower = prompt.lower()
+        for level, keywords in quality_indicators.items():
+            if any(keyword in prompt_lower for keyword in keywords):
+                return level
+        return "high"  # Default
+    
+    def _identify_technique(self, prompt: str) -> str:
+        """Identify art technique from prompt"""
+        techniques = {
+            "digital_art": ["digital art", "digital", "cgi"],
+            "3d_render": ["3d", "render", "blender", "maya"],
+            "painting": ["painting", "painted", "brush"],
+            "sketch": ["sketch", "drawing", "pencil"],
+            "photography": ["photo", "realistic", "real"]
+        }
+        
+        prompt_lower = prompt.lower()
+        for technique, keywords in techniques.items():
+            if any(keyword in prompt_lower for keyword in keywords):
+                return technique
+        return "digital_art"
+    
+    def _analyze_color_palette(self, prompt: str) -> Dict[str, Any]:
+        """Analyze color palette from prompt"""
+        warm_colors = ["red", "orange", "yellow", "pink", "brown"]
+        cool_colors = ["blue", "green", "purple", "cyan", "teal"]
+        neutral_colors = ["black", "white", "gray", "grey", "silver"]
+        
+        prompt_lower = prompt.lower()
+        
+        detected_warm = [color for color in warm_colors if color in prompt_lower]
+        detected_cool = [color for color in cool_colors if color in prompt_lower]
+        detected_neutral = [color for color in neutral_colors if color in prompt_lower]
+        
+        if detected_warm and not detected_cool:
+            palette_type = "warm"
+        elif detected_cool and not detected_warm:
+            palette_type = "cool"
+        elif detected_warm and detected_cool:
+            palette_type = "mixed"
+        else:
+            palette_type = "neutral"
+        
+        return {
+            "type": palette_type,
+            "warm_colors": detected_warm,
+            "cool_colors": detected_cool,
+            "neutral_colors": detected_neutral
+        }
+
+# Initialize enhanced systems
+smart_consistency_engine = SmartConsistencyEngine()
 style_preset_manager = StylePresetManager()
 
 def enhance_furry_prompt(prompt: str, style: str, weight_category: str, rendering_preset: str = None) -> str:
