@@ -82,6 +82,48 @@ class VideoGenerationRequest(BaseModel):
         "jiggle_physics": True
     }
 
+class TrainingData(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: Optional[str] = None  # For user-specific training
+    training_type: str = "feedback"  # "feedback", "custom_image", "style_preference"
+    original_prompt: str
+    generated_art_id: str
+    user_rating: float = 0.0  # 1-5 star rating
+    user_feedback: Dict[str, Any] = {}  # Detailed feedback
+    preferred_style: Optional[str] = None
+    custom_training_image: Optional[str] = None  # base64 encoded
+    training_tags: List[str] = []  # User-defined tags
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class AITrainingSystem(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    training_name: str
+    training_type: str = "style_learning"  # "style_learning", "character_consistency", "weight_progression"
+    training_data_count: int = 0
+    model_improvements: Dict[str, float] = {}  # Improvement metrics
+    training_status: str = "ready"  # "ready", "training", "completed", "failed"
+    training_progress: float = 0.0
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    completed_at: Optional[datetime] = None
+
+class OfflineCache(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    cache_type: str = "generated_art"  # "generated_art", "morphing_sequence", "video"
+    cached_data: Dict[str, Any] = {}
+    cache_size_mb: float = 0.0
+    last_accessed: datetime = Field(default_factory=datetime.utcnow)
+    expires_at: Optional[datetime] = None
+
+class BatchOperation(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    operation_type: str = "bulk_morph"  # "bulk_morph", "bulk_video", "bulk_download"
+    input_items: List[str] = []  # List of IDs to process
+    operation_settings: Dict[str, Any] = {}
+    progress: float = 0.0
+    status: str = "queued"  # "queued", "processing", "completed", "failed"
+    results: List[Dict[str, Any]] = []
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
 class WeightGainVideo(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     morphing_sequence_id: str
