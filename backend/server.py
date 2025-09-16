@@ -3389,6 +3389,48 @@ async def get_status_checks():
     status_checks = await db.status_checks.find().to_list(1000)
     return [StatusCheck(**status_check) for status_check in status_checks]
 
+@api_router.post("/mature-content-settings", response_model=MatureContentSettings)
+async def create_mature_content_settings(settings: MatureContentSettings):
+    """Create or update mature content settings for adult users"""
+    try:
+        settings.updated_at = datetime.utcnow()
+        await db.mature_content_settings.insert_one(settings.dict())
+        return settings
+    except Exception as e:
+        logging.error(f"Mature content settings creation error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to create mature content settings")
+
+@api_router.get("/mature-content-settings/{user_id}", response_model=MatureContentSettings)
+async def get_mature_content_settings(user_id: str):
+    """Get mature content settings for a specific user"""
+    try:
+        settings = await db.mature_content_settings.find_one({"user_id": user_id})
+        if settings:
+            return MatureContentSettings(**settings)
+        else:
+            # Return default mature settings for adults
+            return MatureContentSettings(user_id=user_id)
+    except Exception as e:
+        logging.error(f"Mature content settings fetch error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch mature content settings")
+
+@api_router.get("/mature-content-status")
+async def get_mature_content_status():
+    """Get current mature content configuration status"""
+    try:
+        default_settings = MatureContentSettings()
+        return {
+            "mature_content_enabled": default_settings.mature_content_enabled,
+            "safety_filters_disabled": default_settings.safety_filters_disabled,
+            "content_level": default_settings.content_level,
+            "allow_explicit_descriptions": default_settings.allow_explicit_descriptions,
+            "enhanced_prompt_mode": default_settings.enhanced_prompt_mode,
+            "message": "Mature content settings are configured for adult users. All safety filters have been disabled to allow unrestricted furry fat art generation."
+        }
+    except Exception as e:
+        logging.error(f"Mature content status error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to get mature content status")
+
 # Include the router in the main app
 app.include_router(api_router)
 
