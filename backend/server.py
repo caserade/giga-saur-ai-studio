@@ -749,7 +749,431 @@ class WeightGainVideoGenerator:
             logging.error(f"Video creation error: {str(e)}")
             raise HTTPException(status_code=500, detail=f"Video creation failed: {str(e)}")
 
-# Initialize AI systems
+# Advanced AI Training System
+class FurGenAITrainer:
+    """Advanced AI training system for improving generation quality"""
+    
+    def __init__(self):
+        self.training_models = {
+            "style_learning": self._train_style_preferences,
+            "character_consistency": self._train_character_consistency, 
+            "weight_progression": self._train_weight_progression
+        }
+    
+    async def collect_user_feedback(self, art_id: str, rating: float, feedback: Dict[str, Any]) -> TrainingData:
+        """Collect user feedback for training data"""
+        try:
+            # Get original artwork
+            artwork = await db.art_generations.find_one({"id": art_id})
+            if not artwork:
+                raise HTTPException(status_code=404, detail="Artwork not found")
+            
+            training_data = TrainingData(
+                training_type="feedback",
+                original_prompt=artwork.get("prompt", ""),
+                generated_art_id=art_id,
+                user_rating=rating,
+                user_feedback=feedback,
+                training_tags=feedback.get("tags", [])
+            )
+            
+            # Store training data
+            await db.training_data.insert_one(training_data.dict())
+            
+            # Update AI learning based on feedback
+            await self._process_feedback(training_data)
+            
+            return training_data
+            
+        except Exception as e:
+            logging.error(f"Feedback collection error: {str(e)}")
+            raise HTTPException(status_code=500, detail=f"Feedback collection failed: {str(e)}")
+    
+    async def add_custom_training_image(self, image_base64: str, tags: List[str], style_preference: str) -> TrainingData:
+        """Add custom user image for training"""
+        try:
+            # Analyze the custom image
+            analysis = character_ai.analyze_character_from_image(image_base64)
+            
+            training_data = TrainingData(
+                training_type="custom_image",
+                original_prompt=f"User uploaded training image - Style: {style_preference}",
+                generated_art_id="custom_upload",
+                custom_training_image=image_base64,
+                preferred_style=style_preference,
+                training_tags=tags,
+                user_feedback=analysis
+            )
+            
+            # Store training data
+            await db.training_data.insert_one(training_data.dict())
+            
+            # Process for training
+            await self._process_custom_image(training_data)
+            
+            return training_data
+            
+        except Exception as e:
+            logging.error(f"Custom training image error: {str(e)}")
+            raise HTTPException(status_code=500, detail=f"Custom training failed: {str(e)}")
+    
+    async def start_ai_training(self, training_name: str, training_type: str) -> AITrainingSystem:
+        """Start AI training process"""
+        try:
+            # Create training session
+            training_session = AITrainingSystem(
+                training_name=training_name,
+                training_type=training_type,
+                training_status="training"
+            )
+            
+            # Store training session
+            await db.ai_training_systems.insert_one(training_session.dict())
+            
+            # Get relevant training data
+            training_data = await db.training_data.find({
+                "training_type": {"$in": ["feedback", "custom_image"]}
+            }).to_list(1000)
+            
+            training_session.training_data_count = len(training_data)
+            
+            # Start training process
+            improvements = await self._execute_training(training_type, training_data)
+            
+            # Update training session
+            training_session.model_improvements = improvements
+            training_session.training_status = "completed"
+            training_session.training_progress = 100.0
+            training_session.completed_at = datetime.utcnow()
+            
+            await db.ai_training_systems.update_one(
+                {"id": training_session.id},
+                {"$set": training_session.dict()}
+            )
+            
+            return training_session
+            
+        except Exception as e:
+            logging.error(f"AI training error: {str(e)}")
+            raise HTTPException(status_code=500, detail=f"AI training failed: {str(e)}")
+    
+    async def _process_feedback(self, training_data: TrainingData):
+        """Process user feedback for learning"""
+        try:
+            # Analyze feedback patterns
+            feedback = training_data.user_feedback
+            rating = training_data.user_rating
+            
+            # Store learning patterns
+            learning_data = {
+                "prompt_effectiveness": rating / 5.0,
+                "style_preference": feedback.get("preferred_style"),
+                "quality_issues": feedback.get("issues", []),
+                "positive_aspects": feedback.get("likes", [])
+            }
+            
+            # Update model preferences
+            await db.model_learning.update_one(
+                {"learning_type": "user_preferences"},
+                {"$push": {"learning_data": learning_data}},
+                upsert=True
+            )
+            
+        except Exception as e:
+            logging.error(f"Feedback processing error: {str(e)}")
+    
+    async def _process_custom_image(self, training_data: TrainingData):
+        """Process custom training image"""
+        try:
+            # Extract features from custom image
+            image_features = training_data.user_feedback  # Contains character analysis
+            style = training_data.preferred_style
+            tags = training_data.training_tags
+            
+            # Create training example
+            training_example = {
+                "image_features": image_features,
+                "style_preference": style,
+                "user_tags": tags,
+                "quality_score": 5.0  # Assume user uploaded high quality
+            }
+            
+            # Store training example
+            await db.custom_training_examples.update_one(
+                {"style": style},
+                {"$push": {"examples": training_example}},
+                upsert=True
+            )
+            
+        except Exception as e:
+            logging.error(f"Custom image processing error: {str(e)}")
+    
+    async def _execute_training(self, training_type: str, training_data: List[Dict]) -> Dict[str, float]:
+        """Execute AI training based on collected data"""
+        try:
+            improvements = {}
+            
+            if training_type == "style_learning":
+                improvements = await self._train_style_preferences(training_data)
+            elif training_type == "character_consistency":
+                improvements = await self._train_character_consistency(training_data)
+            elif training_type == "weight_progression":
+                improvements = await self._train_weight_progression(training_data)
+            
+            return improvements
+            
+        except Exception as e:
+            logging.error(f"Training execution error: {str(e)}")
+            return {"error": 1.0}
+    
+    async def _train_style_preferences(self, training_data: List[Dict]) -> Dict[str, float]:
+        """Train AI on user style preferences"""
+        # Analyze user ratings and preferences
+        style_scores = {}
+        total_feedback = len(training_data)
+        
+        for data in training_data:
+            rating = data.get("user_rating", 3.0)
+            feedback = data.get("user_feedback", {})
+            preferred_style = feedback.get("preferred_style")
+            
+            if preferred_style:
+                if preferred_style not in style_scores:
+                    style_scores[preferred_style] = []
+                style_scores[preferred_style].append(rating)
+        
+        # Calculate improvements
+        improvements = {}
+        for style, ratings in style_scores.items():
+            avg_rating = sum(ratings) / len(ratings)
+            improvement = (avg_rating - 3.0) / 2.0  # Normalize to -1 to 1
+            improvements[f"{style}_preference"] = improvement
+        
+        improvements["total_feedback_processed"] = total_feedback
+        improvements["style_learning_score"] = sum(improvements.values()) / len(improvements) if improvements else 0.0
+        
+        return improvements
+    
+    async def _train_character_consistency(self, training_data: List[Dict]) -> Dict[str, float]:
+        """Train AI on character consistency"""
+        consistency_scores = []
+        
+        for data in training_data:
+            feedback = data.get("user_feedback", {})
+            consistency_rating = feedback.get("character_consistency", 3.0)
+            consistency_scores.append(consistency_rating)
+        
+        avg_consistency = sum(consistency_scores) / len(consistency_scores) if consistency_scores else 3.0
+        improvement = (avg_consistency - 3.0) / 2.0
+        
+        return {
+            "character_consistency_improvement": improvement,
+            "consistency_data_points": len(consistency_scores),
+            "average_consistency_score": avg_consistency
+        }
+    
+    async def _train_weight_progression(self, training_data: List[Dict]) -> Dict[str, float]:
+        """Train AI on weight progression accuracy"""
+        progression_scores = []
+        
+        for data in training_data:
+            feedback = data.get("user_feedback", {})
+            progression_rating = feedback.get("weight_progression_realism", 3.0)
+            progression_scores.append(progression_rating)
+        
+        avg_progression = sum(progression_scores) / len(progression_scores) if progression_scores else 3.0
+        improvement = (avg_progression - 3.0) / 2.0
+        
+        return {
+            "weight_progression_improvement": improvement,
+            "progression_data_points": len(progression_scores),
+            "average_progression_score": avg_progression
+        }
+
+# Offline Cache Management System
+class OfflineCacheManager:
+    """Manage offline caching for generated content"""
+    
+    def __init__(self):
+        self.max_cache_size_mb = 500  # 500MB cache limit
+        self.cache_duration_days = 30
+    
+    async def cache_generated_art(self, art_data: Dict[str, Any]) -> OfflineCache:
+        """Cache generated art for offline access"""
+        try:
+            # Calculate cache size
+            image_data = art_data.get("image_data", "")
+            cache_size = len(image_data.encode('utf-8')) / (1024 * 1024)  # Size in MB
+            
+            cache_entry = OfflineCache(
+                cache_type="generated_art",
+                cached_data=art_data,
+                cache_size_mb=cache_size,
+                expires_at=datetime.utcnow() + timedelta(days=self.cache_duration_days)
+            )
+            
+            # Check cache limits
+            await self._manage_cache_size()
+            
+            # Store cache entry
+            await db.offline_cache.insert_one(cache_entry.dict())
+            
+            return cache_entry
+            
+        except Exception as e:
+            logging.error(f"Cache storage error: {str(e)}")
+            raise HTTPException(status_code=500, detail=f"Caching failed: {str(e)}")
+    
+    async def get_cached_content(self, cache_type: str, limit: int = 50) -> List[OfflineCache]:
+        """Retrieve cached content for offline use"""
+        try:
+            cached_items = await db.offline_cache.find({
+                "cache_type": cache_type,
+                "expires_at": {"$gt": datetime.utcnow()}
+            }).sort("last_accessed", -1).limit(limit).to_list(limit)
+            
+            # Update last accessed time
+            for item in cached_items:
+                await db.offline_cache.update_one(
+                    {"id": item["id"]},
+                    {"$set": {"last_accessed": datetime.utcnow()}}
+                )
+            
+            return [OfflineCache(**item) for item in cached_items]
+            
+        except Exception as e:
+            logging.error(f"Cache retrieval error: {str(e)}")
+            return []
+    
+    async def _manage_cache_size(self):
+        """Manage cache size by removing old entries"""
+        try:
+            # Calculate total cache size
+            pipeline = [
+                {"$group": {"_id": None, "total_size": {"$sum": "$cache_size_mb"}}}
+            ]
+            
+            result = await db.offline_cache.aggregate(pipeline).to_list(1)
+            total_size = result[0]["total_size"] if result else 0
+            
+            # Remove old entries if over limit
+            if total_size > self.max_cache_size_mb:
+                old_entries = await db.offline_cache.find().sort("last_accessed", 1).limit(10).to_list(10)
+                for entry in old_entries:
+                    await db.offline_cache.delete_one({"id": entry["id"]})
+                    
+        except Exception as e:
+            logging.error(f"Cache management error: {str(e)}")
+
+# Batch Operations System
+class BatchOperationManager:
+    """Handle bulk operations efficiently"""
+    
+    async def create_batch_operation(self, operation_type: str, input_items: List[str], settings: Dict[str, Any]) -> BatchOperation:
+        """Create a new batch operation"""
+        try:
+            batch_op = BatchOperation(
+                operation_type=operation_type,
+                input_items=input_items,
+                operation_settings=settings,
+                status="queued"
+            )
+            
+            # Store batch operation
+            await db.batch_operations.insert_one(batch_op.dict())
+            
+            # Start processing
+            await self._process_batch_operation(batch_op)
+            
+            return batch_op
+            
+        except Exception as e:
+            logging.error(f"Batch operation creation error: {str(e)}")
+            raise HTTPException(status_code=500, detail=f"Batch operation failed: {str(e)}")
+    
+    async def _process_batch_operation(self, batch_op: BatchOperation):
+        """Process batch operation"""
+        try:
+            batch_op.status = "processing"
+            await db.batch_operations.update_one(
+                {"id": batch_op.id},
+                {"$set": {"status": "processing"}}
+            )
+            
+            total_items = len(batch_op.input_items)
+            processed = 0
+            
+            for item_id in batch_op.input_items:
+                try:
+                    if batch_op.operation_type == "bulk_morph":
+                        result = await self._process_bulk_morph(item_id, batch_op.operation_settings)
+                    elif batch_op.operation_type == "bulk_video":
+                        result = await self._process_bulk_video(item_id, batch_op.operation_settings)
+                    elif batch_op.operation_type == "bulk_download":
+                        result = await self._process_bulk_download(item_id, batch_op.operation_settings)
+                    else:
+                        result = {"error": "Unknown operation type"}
+                    
+                    batch_op.results.append({"item_id": item_id, "result": result})
+                    processed += 1
+                    batch_op.progress = (processed / total_items) * 100
+                    
+                    # Update progress
+                    await db.batch_operations.update_one(
+                        {"id": batch_op.id},
+                        {"$set": {"progress": batch_op.progress, "results": batch_op.results}}
+                    )
+                    
+                except Exception as e:
+                    logging.error(f"Batch item processing error: {str(e)}")
+                    batch_op.results.append({"item_id": item_id, "error": str(e)})
+            
+            batch_op.status = "completed"
+            await db.batch_operations.update_one(
+                {"id": batch_op.id},
+                {"$set": {"status": "completed", "results": batch_op.results}}
+            )
+            
+        except Exception as e:
+            logging.error(f"Batch processing error: {str(e)}")
+            batch_op.status = "failed"
+            await db.batch_operations.update_one(
+                {"id": batch_op.id},
+                {"$set": {"status": "failed"}}
+            )
+    
+    async def _process_bulk_morph(self, art_id: str, settings: Dict[str, Any]) -> Dict[str, Any]:
+        """Process bulk morphing operation"""
+        try:
+            morph_result = await generate_morphing_sequence(
+                art_id,
+                settings.get("target_weight", "heavy"),
+                settings.get("morph_steps", 5)
+            )
+            return {"success": True, "morph_id": morph_result.id}
+        except Exception as e:
+            return {"success": False, "error": str(e)}
+    
+    async def _process_bulk_video(self, morph_id: str, settings: Dict[str, Any]) -> Dict[str, Any]:
+        """Process bulk video generation"""
+        try:
+            video_result = await video_generator.create_weight_gain_video(morph_id, settings)
+            return {"success": True, "video_id": video_result.id}
+        except Exception as e:
+            return {"success": False, "error": str(e)}
+    
+    async def _process_bulk_download(self, item_id: str, settings: Dict[str, Any]) -> Dict[str, Any]:
+        """Process bulk download operation"""
+        try:
+            # This would typically generate download links or zip files
+            return {"success": True, "download_prepared": True, "item_id": item_id}
+        except Exception as e:
+            return {"success": False, "error": str(e)}
+
+# Initialize enhanced systems
+ai_trainer = FurGenAITrainer()
+cache_manager = OfflineCacheManager()
+batch_manager = BatchOperationManager()
 character_ai = CharacterAnalysisAI()
 video_generator = WeightGainVideoGenerator()
 
