@@ -108,7 +108,7 @@ function App() {
       setActiveMorphing(response.data);
       setCurrentMorphFrame(0);
       fetchMorphingSequences(); // Refresh morphing sequences
-      alert("Morphing sequence created! Check the Morphing tab to view.");
+      alert("Morphing sequence created! Check the results below.");
     } catch (error) {
       console.error("Morphing creation failed:", error);
       alert("Morphing creation failed. Please try again.");
@@ -212,7 +212,7 @@ function App() {
                 <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-400 via-cyan-300 to-blue-200 bg-clip-text text-transparent">
                   FurGen Studio
                 </h1>
-                <p className="text-blue-200/80 text-sm">Advanced Anthropomorphic Art Generator</p>
+                <p className="text-blue-200/80 text-sm">Advanced Anthropomorphic Art Generator with Weight Morphing</p>
               </div>
             </div>
           </div>
@@ -350,6 +350,13 @@ function App() {
                             <Badge className="bg-blue-600/50 text-blue-100">{generatedArt.style}</Badge>
                             <Badge className="bg-cyan-600/50 text-cyan-100">{generatedArt.generator}</Badge>
                           </div>
+                          <Button
+                            onClick={() => setSelectedArtForMorph(generatedArt)}
+                            className="w-full bg-green-600 hover:bg-green-700 text-white mt-2"
+                          >
+                            <TrendingUp className="w-4 h-4 mr-2" />
+                            Create Weight Morph
+                          </Button>
                         </div>
                       </div>
                     ) : (
@@ -543,30 +550,7 @@ function App() {
                 </Card>
               )}
             </TabsContent>
-              <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl">
-                <CardHeader>
-                  <CardTitle className="text-blue-100">Art Gallery</CardTitle>
-                  <CardDescription className="text-blue-200/70">
-                    Recent creations from the community
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {gallery.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {gallery.map((art, index) => (
-                        <div key={art.id || index} className="space-y-3">
-                          {renderImage(art)}
-                          <div className="space-y-2">
-                            <p className="text-blue-200 text-sm line-clamp-2">{art.prompt}</p>
-                            <div className="flex gap-2">
-                              <Badge className="bg-blue-600/50 text-blue-100 text-xs">{art.style}</Badge>
-                              <Badge className="bg-cyan-600/50 text-cyan-100 text-xs">{art.generator}</Badge>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
+
             <TabsContent value="gallery" className="mt-8">
               <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl">
                 <CardHeader>
