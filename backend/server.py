@@ -2377,25 +2377,51 @@ class SmartConsistencyEngine:
 smart_consistency_engine = SmartConsistencyEngine()
 style_preset_manager = StylePresetManager()
 
-def enhance_furry_prompt(prompt: str, style: str, weight_category: str, rendering_preset: str = None) -> str:
-    """Enhanced prompt generation with rendering preset support"""
-    style_modifiers = {
-        "furry": "anthropomorphic furry character, detailed fur texture",
-        "anthropomorphic": "anthropomorphic animal character, humanoid features",
-        "fat_furs": "chubby anthropomorphic furry character, soft round features, cute and cuddly"
-    }
+def enhance_furry_prompt(prompt: str, style: str, weight_category: str, rendering_preset: str = None, mature_settings: MatureContentSettings = None) -> str:
+    """Enhanced prompt generation with rendering preset support and mature content options"""
     
-    weight_modifiers = {
-        "slim": "athletic build",
-        "overweight": "chubby, soft curves, round belly",
-        "heavy": "very chubby, large belly, thick thighs",
-        "extra_heavy": "extremely chubby, very large belly, very thick build"
-    }
+    # Default mature settings for adult users
+    if mature_settings is None:
+        mature_settings = MatureContentSettings()
+    
+    # Enhanced style modifiers for mature adult content
+    if mature_settings.mature_content_enabled and mature_settings.enhanced_prompt_mode:
+        style_modifiers = {
+            "furry": "anthropomorphic furry character, detailed fur texture, mature adult content, detailed anatomy",
+            "anthropomorphic": "anthropomorphic animal character, humanoid features, mature adult themes, detailed body structure",
+            "fat_furs": "chubby anthropomorphic furry character, soft round features, cute and cuddly, detailed fat distribution, realistic weight gain, mature themes"
+        }
+        
+        # More explicit weight descriptions for adult content
+        weight_modifiers = {
+            "slim": "athletic build, toned muscles, lean physique",
+            "overweight": "chubby, soft curves, round belly, thick thighs, love handles, pudgy appearance",
+            "heavy": "very chubby, large protruding belly, thick thighs, wide hips, substantial weight gain, soft fat rolls",
+            "extra_heavy": "extremely chubby, massive belly, very thick build, heavy weight gain, substantial fat, wide proportions, immobile size"
+        }
+    else:
+        # Standard modifiers
+        style_modifiers = {
+            "furry": "anthropomorphic furry character, detailed fur texture",
+            "anthropomorphic": "anthropomorphic animal character, humanoid features",
+            "fat_furs": "chubby anthropomorphic furry character, soft round features, cute and cuddly"
+        }
+        
+        weight_modifiers = {
+            "slim": "athletic build",
+            "overweight": "chubby, soft curves, round belly",
+            "heavy": "very chubby, large belly, thick thighs",
+            "extra_heavy": "extremely chubby, very large belly, very thick build"
+        }
     
     base_style = style_modifiers.get(style, style_modifiers["furry"])
     weight_desc = weight_modifiers.get(weight_category, weight_modifiers["overweight"])
     
-    enhanced_prompt = f"{prompt}, {base_style}, {weight_desc}, high quality digital art, detailed shading, vibrant colors, professional artwork style similar to DeviantArt bassxx"
+    # Enhanced prompt construction for mature content
+    if mature_settings.mature_content_enabled:
+        enhanced_prompt = f"{prompt}, {base_style}, {weight_desc}, high quality digital art, detailed shading, vibrant colors, professional artwork style similar to DeviantArt bassxx, mature adult content, detailed anatomy, realistic proportions, uncensored art"
+    else:
+        enhanced_prompt = f"{prompt}, {base_style}, {weight_desc}, high quality digital art, detailed shading, vibrant colors, professional artwork style similar to DeviantArt bassxx"
     
     # Apply rendering preset if specified
     if rendering_preset:
