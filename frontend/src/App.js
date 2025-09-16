@@ -75,11 +75,19 @@ function App() {
   const [preferredStyle, setPreferredStyle] = useState("fat_furs");
   const [trainingSessions, setTrainingSessions] = useState([]);
   
+  // Enhanced states with rendering presets
+  const [renderingPresets, setRenderingPresets] = useState([]);
+  const [selectedPreset, setSelectedPreset] = useState("octane_ultra");
+  const [presetCategory, setPresetCategory] = useState("photorealistic");
+  const [showPresetDetails, setShowPresetDetails] = useState(false);
+  const [presetSettings, setPresetSettings] = useState({});
+
   useEffect(() => {
     fetchGallery();
     fetchMorphingSequences();
     fetchGeneratedVideos();
     fetchTrainingSessions();
+    fetchRenderingPresets();
     loadOfflineCache();
     
     // Set up online/offline detection
@@ -94,6 +102,105 @@ function App() {
       window.removeEventListener('offline', handleOffline);
     };
   }, []);
+
+  const fetchRenderingPresets = async () => {
+    try {
+      if (isOnline) {
+        const response = await axios.get(`${API}/rendering-presets`);
+        setRenderingPresets(response.data.presets);
+        localStorage.setItem('presets_cache', JSON.stringify(response.data.presets));
+      } else {
+        const cachedPresets = localStorage.getItem('presets_cache');
+        if (cachedPresets) {
+          setRenderingPresets(JSON.parse(cachedPresets));
+        }
+      }
+    } catch (error) {
+      console.error("Failed to fetch rendering presets:", error);
+    }
+  };
+
+  const generateArtWithPreset = async () => {
+    if (!prompt.trim()) return;
+    
+    setLoading(true);
+    try {
+      const response = await axios.post(`${API}/generate-art-with-preset`, {
+        prompt,
+        style,
+        generator,
+        weight_category: weightCategory
+      }, {
+        params: { rendering_preset: selectedPreset }
+      });
+      
+      setGeneratedArt(response.data);
+      fetchGallery(); // Refresh gallery
+    } catch (error) {
+      console.error("Preset art generation failed:", error);
+      alert("Art generation failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const createMorphingWithPreset = async () => {
+    if (!selectedArtForMorph) return;
+    
+    setMorphingLoading(true);
+    try {
+      const response = await axios.post(`${API}/create-morphing-with-preset`, {
+        base_art_id: selectedArtForMorph.id,
+        target_weight: morphTargetWeight,
+        morph_steps: morphSteps,
+        maintain_character: true
+      }, {
+        params: { rendering_preset: selectedPreset }
+      });
+      
+      setActiveMorphing(response.data);
+      setCurrentMorphFrame(0);
+      fetchMorphingSequences(); // Refresh morphing sequences
+      alert("Enhanced morphing sequence created with " + selectedPreset + " preset!");
+    } catch (error) {
+      console.error("Preset morphing creation failed:", error);
+      alert("Morphing creation failed. Please try again.");
+    } finally {
+      setMorphingLoading(false);
+    }
+  };
+
+  const createVideoWithPreset = async () => {
+    if (!selectedMorphForVideo) return;
+    
+    setVideoLoading(true);
+    try {
+      const response = await axios.post(`${API}/create-video-with-preset`, {
+        morphing_sequence_id: selectedMorphForVideo.id,
+        animation_type: "weight_gain",
+        video_settings: videoSettings
+      }, {
+        params: { rendering_preset: selectedPreset }
+      });
+      
+      setActiveVideo(response.data);
+      fetchGeneratedVideos(); // Refresh videos
+      alert("Professional video created with " + selectedPreset + " rendering!");
+    } catch (error) {
+      console.error("Preset video creation failed:", error);
+      alert("Video creation failed. Please try again.");
+    } finally {
+      setVideoLoading(false);
+    }
+  };
+
+  const getPresetsByCategory = (category) => {
+    return renderingPresets.filter(preset => preset.style_category === category);
+  };
+
+  const getCurrentPreset = () => {
+    return renderingPresets.find(preset => preset.name.toLowerCase().replace(/\s+/g, '_') === selectedPreset) || {};
+  };
 
   // Auto-play morphing animation
   useEffect(() => {
