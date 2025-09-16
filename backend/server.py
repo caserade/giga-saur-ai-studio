@@ -60,6 +60,41 @@ class MorphingSequence(BaseModel):
     status: str = "generating"  # "generating", "completed", "failed"
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
+class CharacterAnalysis(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    art_id: str
+    body_composition: Dict[str, float] = {}  # belly_size, limb_thickness, etc.
+    character_features: Dict[str, Any] = {}  # species, clothing, colors, etc.
+    weight_analysis: Dict[str, float] = {}  # current_weight_level, fat_distribution, etc.
+    anatomy_points: List[Dict[str, float]] = []  # key body landmarks
+    animation_potential: Dict[str, float] = {}  # breathing, jiggle, bounce factors
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class VideoGenerationRequest(BaseModel):
+    morphing_sequence_id: str
+    animation_type: str = "weight_gain"  # "weight_gain", "breathing", "bounce", "jiggle"
+    video_settings: Dict[str, Any] = {
+        "fps": 24,
+        "duration": 3.0,
+        "loop": True,
+        "smooth_transitions": True,
+        "breathing_effect": True,
+        "jiggle_physics": True
+    }
+
+class WeightGainVideo(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    morphing_sequence_id: str
+    character_analysis_id: Optional[str] = None
+    animation_type: str
+    video_settings: Dict[str, Any] = {}
+    video_data: Optional[str] = None  # base64 encoded video
+    video_url: Optional[str] = None
+    frame_count: int = 0
+    duration: float = 0.0
+    status: str = "generating"  # "generating", "completed", "failed"
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
 class ArtGenerationResponse(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     prompt: str
