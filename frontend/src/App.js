@@ -567,6 +567,47 @@ function App() {
                       ))}
                     </div>
                   ) : (
+            <TabsContent value="gallery" className="mt-8">
+              <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl">
+                <CardHeader>
+                  <CardTitle className="text-blue-100">Art Gallery</CardTitle>
+                  <CardDescription className="text-blue-200/70">
+                    Recent creations from the community
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {gallery.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {gallery.map((art, index) => (
+                        <div key={art.id || index} className="space-y-3">
+                          <div className="relative group">
+                            {renderImage(art)}
+                            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
+                              <Button
+                                onClick={() => setSelectedArtForMorph(art)}
+                                className="bg-green-600 hover:bg-green-700 text-white"
+                              >
+                                <TrendingUp className="w-4 h-4 mr-2" />
+                                Morph This
+                              </Button>
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            <p className="text-blue-200 text-sm line-clamp-2">{art.prompt}</p>
+                            <div className="flex gap-2">
+                              <Badge className="bg-blue-600/50 text-blue-100 text-xs">{art.style}</Badge>
+                              <Badge className="bg-cyan-600/50 text-cyan-100 text-xs">{art.generator}</Badge>
+                              {art.morphing_sequences && art.morphing_sequences.length > 0 && (
+                                <Badge className="bg-green-600/50 text-green-100 text-xs">
+                                  {art.morphing_sequences.length} morphs
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
                     <div className="text-center py-12">
                       <Palette className="w-16 h-16 text-blue-400/50 mx-auto mb-4" />
                       <p className="text-blue-300/70">No artworks in gallery yet. Create your first piece!</p>
