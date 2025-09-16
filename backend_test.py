@@ -585,7 +585,11 @@ class FurGenAPITester:
         # Test morphing sequences endpoint
         initial_morphing = self.test_morphing_sequences_endpoint()
         
+        # Test videos endpoint
+        initial_videos = self.test_all_videos()
+        
         # Test art generation endpoints
+        print("\n🎨 Testing Art Generation System...")
         gemini_result = self.test_art_generation_gemini()
         fal_result = self.test_art_generation_fal()
         
@@ -593,16 +597,42 @@ class FurGenAPITester:
         self.test_invalid_generator()
         self.test_empty_prompt()
         
+        # Test character analysis if we have art
+        if gemini_result:
+            print("\n🔍 Testing Character Analysis System...")
+            self.test_character_analysis(gemini_result['id'])
+        
         # Test morphing functionality if we have art to work with
         if gemini_result:
             print("\n🔄 Testing Weight Gain Morphing System...")
             
             # Test creating morphing sequence
             morphing_result = self.test_create_morphing_sequence(gemini_result['id'])
+            self.created_morph_id = morphing_result['id'] if morphing_result else None
             
             # Test retrieving specific morphing sequence
             if morphing_result:
                 self.test_get_specific_morphing_sequence(morphing_result['id'])
+                
+                # Test video generation system
+                print("\n🎬 Testing Weight Gain Video Generation System...")
+                
+                # Wait a moment for morphing to potentially complete
+                print("⏳ Waiting for morphing sequence to process...")
+                time.sleep(5)
+                
+                # Test video generation
+                video_result = self.test_video_generation(morphing_result['id'])
+                
+                # Test video retrieval
+                if video_result:
+                    self.test_get_specific_video(video_result['id'])
+                    
+                    # Test video settings variations
+                    self.test_video_settings_variations(morphing_result['id'])
+                
+                # Test all videos endpoint again
+                self.test_all_videos()
             
             # Test morphing with different target weights
             self.test_morphing_weight_progression()
@@ -615,6 +645,14 @@ class FurGenAPITester:
             
             if morphing_result:
                 self.test_get_specific_morphing_sequence(morphing_result['id'])
+                
+                # Test video generation with existing morphing
+                print("\n🎬 Testing video generation with existing morphing...")
+                time.sleep(5)  # Wait for processing
+                video_result = self.test_video_generation(morphing_result['id'])
+                
+                if video_result:
+                    self.test_get_specific_video(video_result['id'])
         
         # Test morphing error handling
         self.test_morphing_with_invalid_art_id()
@@ -634,18 +672,49 @@ class FurGenAPITester:
         if len(final_morphing) > len(initial_morphing):
             self.log_test("Morphing Database Storage", True, f"Morphing sequences grew from {len(initial_morphing)} to {len(final_morphing)} items")
         
+        # Check videos after tests
+        final_videos = self.test_all_videos()
+        if len(final_videos) > len(initial_videos):
+            self.log_test("Video Database Storage", True, f"Videos grew from {len(initial_videos)} to {len(final_videos)} items")
+        
         # Print summary
         print("\n" + "=" * 60)
         print("📊 TEST SUMMARY")
         print("=" * 60)
         
-        for result in self.test_results:
-            status = "✅ PASS" if result["success"] else "❌ FAIL"
-            print(f"{status} - {result['name']}")
-            if not result["success"] and result["details"]:
-                print(f"    Details: {result['details']}")
+        passed_tests = []
+        failed_tests = []
         
-        print(f"\n🎯 Overall: {self.tests_passed}/{self.tests_run} tests passed")
+        for result in self.test_results:
+            if result["success"]:
+                passed_tests.append(result)
+            else:
+                failed_tests.append(result)
+        
+        # Show failed tests first (more important)
+        if failed_tests:
+            print("\n❌ FAILED TESTS:")
+            for result in failed_tests:
+                print(f"   • {result['name']}")
+                if result["details"]:
+                    print(f"     Details: {result['details']}")
+        
+        if passed_tests:
+            print(f"\n✅ PASSED TESTS ({len(passed_tests)}):")
+            for result in passed_tests:
+                print(f"   • {result['name']}")
+        
+        print(f"\n🎯 Overall: {self.tests_passed}/{self.tests_run} tests passed ({(self.tests_passed/self.tests_run*100):.1f}%)")
+        
+        # Summary of created resources
+        if self.created_art_id or self.created_morph_id or self.created_video_id:
+            print(f"\n🎨 Created Resources:")
+            if self.created_art_id:
+                print(f"   Art ID: {self.created_art_id}")
+            if self.created_morph_id:
+                print(f"   Morphing Sequence ID: {self.created_morph_id}")
+            if self.created_video_id:
+                print(f"   Video ID: {self.created_video_id}")
         
         if self.tests_passed == self.tests_run:
             print("🎉 All tests passed! Backend is working correctly.")
