@@ -771,6 +771,259 @@ function App() {
               </div>
             </TabsContent>
 
+            <TabsContent value="presets" className="mt-8">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {/* Preset Categories */}
+                <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="flex items-center text-blue-100">
+                      <Settings className="w-5 h-5 mr-2 text-cyan-400" />
+                      Professional Rendering Presets
+                    </CardTitle>
+                    <CardDescription className="text-blue-200/70">
+                      Industry-standard rendering styles optimized for fat fur weight gain animations
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    {/* Category Tabs */}
+                    <div className="grid grid-cols-2 gap-2">
+                      {["photorealistic", "stylized", "cinematic", "anime"].map((category) => (
+                        <Button
+                          key={category}
+                          variant={presetCategory === category ? "default" : "outline"}
+                          onClick={() => setPresetCategory(category)}
+                          className={`${presetCategory === category ? "bg-blue-600 hover:bg-blue-700" : "border-blue-500/30 text-blue-200 hover:bg-blue-600/20"} capitalize`}
+                        >
+                          {category}
+                        </Button>
+                      ))}
+                    </div>
+
+                    {/* Preset List */}
+                    <div className="space-y-3 max-h-96 overflow-y-auto">
+                      {getPresetsByCategory(presetCategory).map((preset) => (
+                        <div 
+                          key={preset.id}
+                          onClick={() => setSelectedPreset(preset.name.toLowerCase().replace(/\s+/g, '_'))}
+                          className={`cursor-pointer border-2 rounded-lg p-4 transition-all ${
+                            selectedPreset === preset.name.toLowerCase().replace(/\s+/g, '_')
+                              ? 'border-cyan-400 bg-cyan-500/20' 
+                              : 'border-blue-500/30 hover:border-cyan-400/60'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between mb-2">
+                            <h3 className="font-semibold text-blue-100">{preset.name}</h3>
+                            <div className="flex gap-2">
+                              <Badge className={`${
+                                preset.quality_level === "ultra" ? "bg-purple-600/50 text-purple-100" :
+                                preset.quality_level === "high" ? "bg-blue-600/50 text-blue-100" :
+                                "bg-green-600/50 text-green-100"
+                              } text-xs`}>
+                                {preset.quality_level}
+                              </Badge>
+                              <Badge className="bg-orange-600/50 text-orange-100 text-xs">
+                                {preset.render_time_estimate}s
+                              </Badge>
+                            </div>
+                          </div>
+                          <p className="text-blue-200/80 text-sm mb-2">{preset.render_engine} • {preset.style_category}</p>
+                          {preset.best_for_weight_gain && (
+                            <div className="flex items-center text-green-400 text-xs">
+                              <Target className="w-3 h-3 mr-1" />
+                              Weight Gain Optimized
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Preset Details */}
+                <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl">
+                  <CardHeader>
+                    <CardTitle className="text-blue-100">
+                      {getCurrentPreset().name || "Select a Preset"}
+                    </CardTitle>
+                    <CardDescription className="text-blue-200/70">
+                      Detailed preset information and optimizations
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {getCurrentPreset().name ? (
+                      <div className="space-y-6">
+                        {/* Preset Overview */}
+                        <div className="bg-slate-800/50 rounded-lg p-4 space-y-3">
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <Label className="text-blue-300 text-sm">Render Engine</Label>
+                              <p className="text-blue-100 font-semibold">{getCurrentPreset().render_engine}</p>
+                            </div>
+                            <div>
+                              <Label className="text-blue-300 text-sm">Quality Level</Label>
+                              <p className="text-blue-100 font-semibold">{getCurrentPreset().quality_level}</p>
+                            </div>
+                            <div>
+                              <Label className="text-blue-300 text-sm">Render Time</Label>
+                              <p className="text-blue-100 font-semibold">{getCurrentPreset().render_time_estimate}s per frame</p>
+                            </div>
+                            <div>
+                              <Label className="text-blue-300 text-sm">Category</Label>
+                              <p className="text-blue-100 font-semibold capitalize">{getCurrentPreset().style_category}</p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Weight Gain Optimizations */}
+                        {getCurrentPreset().weight_gain_optimizations && (
+                          <div className="space-y-3">
+                            <h3 className="text-blue-200 font-semibold flex items-center">
+                              <TrendingUp className="w-4 h-4 mr-2" />
+                              Weight Gain Optimizations
+                            </h3>
+                            <div className="bg-green-900/20 rounded-lg p-4 space-y-2">
+                              {Object.entries(getCurrentPreset().weight_gain_optimizations || {}).map(([key, value]) => (
+                                <div key={key} className="flex items-start space-x-2">
+                                  <CheckCircle className="w-4 h-4 text-green-400 mt-0.5 flex-shrink-0" />
+                                  <div>
+                                    <span className="text-green-300 font-medium capitalize">{key.replace(/_/g, ' ')}: </span>
+                                    <span className="text-green-100 text-sm">{value}</span>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Animation Settings */}
+                        {getCurrentPreset().animation_settings && (
+                          <div className="space-y-3">
+                            <h3 className="text-blue-200 font-semibold flex items-center">
+                              <Video className="w-4 h-4 mr-2" />
+                              Animation Features
+                            </h3>
+                            <div className="bg-purple-900/20 rounded-lg p-4 space-y-2">
+                              {Object.entries(getCurrentPreset().animation_settings || {}).map(([key, value]) => (
+                                <div key={key} className="flex items-center justify-between">
+                                  <span className="text-purple-200 capitalize">{key.replace(/_/g, ' ')}</span>
+                                  <Badge className={`${value ? 'bg-green-600/50 text-green-100' : 'bg-red-600/50 text-red-100'} text-xs`}>
+                                    {value ? 'Enabled' : 'Disabled'}
+                                  </Badge>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Quick Actions */}
+                        <div className="flex gap-2">
+                          <Button
+                            onClick={() => setSelectedPreset(getCurrentPreset().name.toLowerCase().replace(/\s+/g, '_'))}
+                            className="flex-1 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700"
+                          >
+                            <Target className="w-4 h-4 mr-2" />
+                            Use This Preset
+                          </Button>
+                          <Button
+                            variant="outline"
+                            onClick={() => setShowPresetDetails(!showPresetDetails)}
+                            className="border-blue-500/30 text-blue-200 hover:bg-blue-600/20"
+                          >
+                            <Eye className="w-4 h-4 mr-2" />
+                            {showPresetDetails ? 'Hide' : 'Show'} Details
+                          </Button>
+                        </div>
+
+                        {/* Extended Details */}
+                        {showPresetDetails && (
+                          <div className="space-y-4 border-t border-blue-500/30 pt-4">
+                            <div>
+                              <Label className="text-blue-300 font-semibold">Lighting Setup</Label>
+                              <div className="bg-slate-800/50 rounded p-3 mt-2">
+                                {Object.entries(getCurrentPreset().lighting_setup || {}).map(([key, value]) => (
+                                  <div key={key} className="text-sm text-blue-200 mb-1">
+                                    <span className="font-medium capitalize">{key.replace(/_/g, ' ')}: </span>
+                                    <span className="text-blue-100">{value}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                            
+                            <div>
+                              <Label className="text-blue-300 font-semibold">Material Properties</Label>
+                              <div className="bg-slate-800/50 rounded p-3 mt-2">
+                                {Object.entries(getCurrentPreset().material_properties || {}).map(([key, value]) => (
+                                  <div key={key} className="text-sm text-blue-200 mb-1">
+                                    <span className="font-medium capitalize">{key.replace(/_/g, ' ')}: </span>
+                                    <span className="text-blue-100">{typeof value === 'object' ? JSON.stringify(value) : value}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="h-64 bg-gradient-to-br from-slate-800/50 to-slate-700/50 rounded-lg flex items-center justify-center border-2 border-dashed border-blue-500/30">
+                        <div className="text-center">
+                          <Settings className="w-12 h-12 text-blue-400/50 mx-auto mb-2" />
+                          <p className="text-blue-300/70">Select a rendering preset to view details</p>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Preset Comparison */}
+              <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl mt-8">
+                <CardHeader>
+                  <CardTitle className="text-blue-100">Rendering Performance Comparison</CardTitle>
+                  <CardDescription className="text-blue-200/70">
+                    Compare render times and quality levels across different presets
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {renderingPresets.slice(0, 8).map((preset) => (
+                      <div key={preset.id} className="bg-slate-800/50 rounded-lg p-4 space-y-2">
+                        <h4 className="font-semibold text-blue-100 text-sm">{preset.name}</h4>
+                        <div className="space-y-1">
+                          <div className="flex justify-between text-xs">
+                            <span className="text-blue-300">Speed</span>
+                            <span className="text-blue-100">
+                              {preset.render_time_estimate < 10 ? 'Very Fast' : 
+                               preset.render_time_estimate < 30 ? 'Fast' :
+                               preset.render_time_estimate < 50 ? 'Medium' : 'Slow'}
+                            </span>
+                          </div>
+                          <Progress 
+                            value={Math.max(10, 100 - (preset.render_time_estimate * 1.5))} 
+                            className="h-2" 
+                          />
+                          <div className="flex justify-between text-xs">
+                            <span className="text-blue-300">Quality</span>
+                            <span className="text-blue-100 capitalize">{preset.quality_level}</span>
+                          </div>
+                          <Progress 
+                            value={preset.quality_level === 'ultra' ? 100 : 
+                                   preset.quality_level === 'high' ? 80 : 
+                                   preset.quality_level === 'standard' ? 60 : 40} 
+                            className="h-2" 
+                          />
+                        </div>
+                        {preset.best_for_weight_gain && (
+                          <Badge className="bg-green-600/50 text-green-100 text-xs w-full justify-center">
+                            Weight Gain Optimized
+                          </Badge>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
             <TabsContent value="morphing" className="mt-8">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {/* Morphing Controls */}
