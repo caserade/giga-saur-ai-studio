@@ -1,6 +1,7 @@
 import requests
 import sys
 import json
+import time
 from datetime import datetime
 
 class FurGenAPITester:
@@ -10,6 +11,9 @@ class FurGenAPITester:
         self.tests_run = 0
         self.tests_passed = 0
         self.test_results = []
+        self.created_art_id = None
+        self.created_morph_id = None
+        self.created_video_id = None
 
     def log_test(self, name, success, details=""):
         """Log test results"""
