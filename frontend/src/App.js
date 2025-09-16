@@ -730,11 +730,6 @@ function App() {
       </div>
     );
   };
-  const [videoFrameIndex, setVideoFrameIndex] = useState(0);
-  const [videoPlaying, setVideoPlaying] = useState(false);
-  const [videoFrames, setVideoFrames] = useState([]);
-  const [videoDuration, setVideoDuration] = useState(0);
-  const [videoFps, setVideoFps] = useState(24);
 
   // Auto-play video animation
   useEffect(() => {
