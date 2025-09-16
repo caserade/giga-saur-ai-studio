@@ -1170,6 +1170,410 @@ class BatchOperationManager:
         except Exception as e:
             return {"success": False, "error": str(e)}
 
+class RenderingPreset(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    style_category: str = "photorealistic"  # "photorealistic", "stylized", "anime", "cinematic"
+    render_engine: str = "octane"  # "octane", "cycles", "unreal", "arnold", etc.
+    prompt_modifiers: Dict[str, str] = {}
+    lighting_setup: Dict[str, Any] = {}
+    material_properties: Dict[str, Any] = {}
+    animation_settings: Dict[str, Any] = {}
+    weight_gain_optimizations: Dict[str, Any] = {}
+    quality_level: str = "ultra"  # "draft", "standard", "high", "ultra"
+    render_time_estimate: float = 30.0  # seconds per frame
+    best_for_weight_gain: bool = True
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class StylePresetManager:
+    """Advanced rendering style preset system optimized for fat fur weight gain animations"""
+    
+    def __init__(self):
+        self.presets = self._initialize_rendering_presets()
+    
+    def _initialize_rendering_presets(self) -> Dict[str, RenderingPreset]:
+        """Initialize all rendering style presets"""
+        presets = {}
+        
+        # Octane Render - Ultra-realistic with perfect lighting
+        presets["octane_ultra"] = RenderingPreset(
+            name="Octane Ultra Realistic",
+            style_category="photorealistic",
+            render_engine="octane",
+            prompt_modifiers={
+                "base": "rendered in Octane Render, ultra-realistic, photorealistic, ray-traced lighting, subsurface scattering",
+                "lighting": "volumetric lighting, HDRI environment, global illumination, caustics",
+                "materials": "physically-based materials, realistic fur shader, soft subsurface scattering",
+                "quality": "8K resolution, ultra-high detail, professional photography quality",
+                "animation": "motion blur, realistic physics simulation, dynamic lighting"
+            },
+            lighting_setup={
+                "primary_light": "HDRI environment with soft key light",
+                "fill_light": "bounced ambient lighting",
+                "rim_light": "subtle rim lighting for fur definition",
+                "ambient": "realistic environment lighting"
+            },
+            material_properties={
+                "fur_shader": "realistic fur with subsurface scattering",
+                "skin_shader": "soft skin with realistic translucency",
+                "clothing_shader": "fabric with realistic texture and wrinkles",
+                "roughness": 0.3,
+                "metallic": 0.0,
+                "subsurface": 0.8
+            },
+            animation_settings={
+                "motion_blur": True,
+                "temporal_denoising": True,
+                "frame_blending": True,
+                "realistic_physics": True
+            },
+            weight_gain_optimizations={
+                "belly_subsurface": "enhanced for roundness and softness",
+                "fur_density": "adaptive density based on body expansion",
+                "stretch_marks": "subtle realistic skin stretching",
+                "clothing_tension": "realistic fabric stretching and wrinkles",
+                "jiggle_physics": "realistic soft body dynamics"
+            },
+            quality_level="ultra",
+            render_time_estimate=45.0,
+            best_for_weight_gain=True
+        )
+        
+        # Blender Cycles - Professional 3D rendering
+        presets["cycles_professional"] = RenderingPreset(
+            name="Cycles Professional",
+            style_category="photorealistic",
+            render_engine="cycles",
+            prompt_modifiers={
+                "base": "rendered in Blender Cycles, professional 3D rendering, realistic lighting",
+                "lighting": "three-point lighting setup, area lights, realistic shadows",
+                "materials": "Principled BSDF, realistic material nodes, detailed textures",
+                "quality": "high sampling, denoised, professional quality",
+                "animation": "interpolated frames, smooth animation, realistic motion"
+            },
+            lighting_setup={
+                "key_light": "strong directional light with soft shadows",
+                "fill_light": "area light for ambient illumination",
+                "back_light": "rim lighting for depth",
+                "environment": "HDRI world lighting"
+            },
+            material_properties={
+                "fur_shader": "hair BSDF with realistic scattering",
+                "skin_shader": "principled BSDF with subsurface",
+                "base_color": "realistic skin tones",
+                "roughness": 0.4,
+                "subsurface_radius": [1.0, 0.2, 0.1]
+            },
+            weight_gain_optimizations={
+                "adaptive_topology": "mesh subdivision for smooth expansion",
+                "realistic_deformation": "proper weight distribution",
+                "fur_grooming": "adaptive fur length and density",
+                "soft_body_sim": "realistic jiggle and bounce physics"
+            },
+            render_time_estimate=30.0
+        )
+        
+        # Unreal Engine - Real-time cinematic quality
+        presets["unreal_cinematic"] = RenderingPreset(
+            name="Unreal Engine Cinematic",
+            style_category="cinematic",
+            render_engine="unreal",
+            prompt_modifiers={
+                "base": "Unreal Engine 5, real-time rendering, cinematic quality, Lumen lighting",
+                "lighting": "dynamic global illumination, ray-traced reflections, volumetric fog",
+                "materials": "PBR materials, Nanite virtualized geometry, detailed textures",
+                "quality": "cinematic post-processing, temporal upsampling, motion vectors",
+                "animation": "real-time physics, fluid animation, cinematic camera work"
+            },
+            lighting_setup={
+                "lumen_gi": "real-time global illumination",
+                "ray_tracing": "ray-traced reflections and shadows",
+                "atmosphere": "realistic sky and atmosphere",
+                "post_process": "cinematic color grading"
+            },
+            material_properties={
+                "fur_material": "real-time fur with strand-based rendering",
+                "skin_material": "realistic skin with SSS",
+                "metallic": 0.0,
+                "roughness": 0.5,
+                "normal_intensity": 1.2
+            },
+            animation_settings={
+                "real_time_physics": True,
+                "fluid_simulation": True,
+                "particle_effects": True,
+                "temporal_aa": True
+            },
+            weight_gain_optimizations={
+                "morphing_system": "real-time blend shapes for weight gain",
+                "physics_constraints": "realistic body physics",
+                "fur_optimization": "LOD system for performance",
+                "animation_bp": "blueprint system for weight gain animations"
+            },
+            render_time_estimate=5.0,  # Real-time
+            best_for_weight_gain=True
+        )
+        
+        # Disney/Pixar Style - Stylized but professional
+        presets["disney_stylized"] = RenderingPreset(
+            name="Disney Pixar Style",
+            style_category="stylized",
+            render_engine="renderman",
+            prompt_modifiers={
+                "base": "Disney Pixar animation style, stylized 3D rendering, warm lighting",
+                "lighting": "soft cartoon lighting, warm color palette, appealing shadows",
+                "materials": "stylized materials, soft textures, appealing surfaces",
+                "quality": "animation movie quality, smooth surfaces, appealing aesthetics",
+                "animation": "squash and stretch animation, appealing motion, cartoon physics"
+            },
+            lighting_setup={
+                "warm_key": "warm key light with soft shadows",
+                "cool_fill": "cool fill light for contrast",
+                "rim_accent": "subtle rim lighting",
+                "environment": "stylized environment lighting"
+            },
+            material_properties={
+                "fur_style": "stylized fur with soft, appealing look",
+                "skin_style": "smooth, appealing skin tones",
+                "cartoon_shading": "stylized shading with soft transitions",
+                "color_saturation": 1.2,
+                "contrast_boost": 1.1
+            },
+            weight_gain_optimizations={
+                "appealing_shapes": "maintain appealing silhouettes during weight gain",
+                "soft_deformation": "appealing, non-realistic deformation",
+                "cartoon_physics": "exaggerated but appealing physics",
+                "style_consistency": "maintain Disney style throughout morphing"
+            },
+            render_time_estimate=20.0,
+            best_for_weight_gain=True
+        )
+        
+        # Arnold Render - Film industry standard
+        presets["arnold_film"] = RenderingPreset(
+            name="Arnold Film Quality",
+            style_category="photorealistic",
+            render_engine="arnold",
+            prompt_modifiers={
+                "base": "rendered with Arnold Renderer, film industry quality, photorealistic",
+                "lighting": "film-quality lighting, realistic shadows, global illumination",
+                "materials": "Arnold standard surface, realistic material properties",
+                "quality": "film resolution, high sampling, production quality",
+                "animation": "motion blur, realistic animation, film-standard timing"
+            },
+            lighting_setup={
+                "area_lights": "large area lights for soft shadows",
+                "skydome": "HDRI skydome lighting",
+                "bounce_lighting": "multiple light bounces",
+                "color_temperature": "realistic color temperature"
+            },
+            material_properties={
+                "standard_surface": "Arnold standard surface shader",
+                "fur_arnold": "Arnold fur shader with realistic properties",
+                "subsurface_weight": 0.7,
+                "specular_roughness": 0.6
+            },
+            weight_gain_optimizations={
+                "film_quality_deformation": "realistic weight distribution",
+                "professional_fur": "film-quality fur rendering",
+                "realistic_physics": "accurate soft body simulation"
+            },
+            render_time_estimate=60.0
+        )
+        
+        # Studio Ghibli - Anime film quality
+        presets["ghibli_anime"] = RenderingPreset(
+            name="Studio Ghibli Anime",
+            style_category="anime",
+            render_engine="toon",
+            prompt_modifiers={
+                "base": "Studio Ghibli animation style, hand-drawn aesthetic, soft anime rendering",
+                "lighting": "anime lighting, soft cel-shading, warm atmospheric lighting",
+                "materials": "cel-shaded materials, anime textures, hand-painted look",
+                "quality": "anime movie quality, smooth gradients, artistic shading",
+                "animation": "anime animation timing, fluid motion, artistic movement"
+            },
+            lighting_setup={
+                "anime_key": "directional anime-style key light",
+                "soft_fill": "soft ambient lighting",
+                "atmospheric": "atmospheric perspective",
+                "color_mood": "warm, inviting color mood"
+            },
+            material_properties={
+                "cel_shading": "anime cel-shading with soft transitions",
+                "anime_fur": "stylized fur with anime aesthetics",
+                "hand_painted": "hand-painted texture appearance",
+                "soft_edges": "soft edge rendering"
+            },
+            weight_gain_optimizations={
+                "anime_proportions": "maintain appealing anime proportions",
+                "stylized_growth": "anime-style weight gain progression",
+                "cute_aesthetics": "maintain cute, appealing look",
+                "soft_expansion": "gentle, appealing expansion animation"
+            },
+            render_time_estimate=15.0,
+            best_for_weight_gain=True
+        )
+        
+        # Redshift - GPU-accelerated photorealism
+        presets["redshift_gpu"] = RenderingPreset(
+            name="Redshift GPU Photorealistic",
+            style_category="photorealistic",
+            render_engine="redshift",
+            prompt_modifiers={
+                "base": "rendered with Redshift, GPU-accelerated photorealistic rendering",
+                "lighting": "GPU-accelerated global illumination, realistic lighting",
+                "materials": "Redshift materials, realistic surface properties",
+                "quality": "high-quality GPU rendering, fast photorealistic results",
+                "animation": "GPU-accelerated animation, smooth motion blur"
+            },
+            lighting_setup={
+                "gpu_gi": "GPU global illumination",
+                "area_lighting": "efficient area light sampling",
+                "environment": "HDRI environment with importance sampling"
+            },
+            material_properties={
+                "redshift_material": "Redshift standard material",
+                "gpu_fur": "GPU-optimized fur shader",
+                "fast_sss": "optimized subsurface scattering"
+            },
+            weight_gain_optimizations={
+                "gpu_physics": "GPU-accelerated soft body physics",
+                "fast_rendering": "optimized for animation rendering",
+                "memory_efficient": "efficient memory usage for large scenes"
+            },
+            render_time_estimate=10.0
+        )
+        
+        # V-Ray - Architectural visualization quality
+        presets["vray_arch"] = RenderingPreset(
+            name="V-Ray Architectural",
+            style_category="photorealistic",
+            render_engine="vray",
+            prompt_modifiers={
+                "base": "rendered with V-Ray, architectural visualization quality, photorealistic",
+                "lighting": "V-Ray lighting, realistic interior/exterior lighting",
+                "materials": "V-Ray materials, physically accurate properties",
+                "quality": "architectural visualization quality, pristine rendering",
+                "animation": "architectural walkthrough quality animation"
+            },
+            lighting_setup={
+                "vray_sun": "V-Ray sun and sky system",
+                "interior_lighting": "realistic interior lighting",
+                "bounce_light": "accurate light bouncing"
+            },
+            material_properties={
+                "vray_material": "V-Ray material with realistic properties",
+                "accurate_colors": "color-accurate rendering",
+                "realistic_reflection": "physically accurate reflections"
+            },
+            weight_gain_optimizations={
+                "precise_modeling": "accurate geometric deformation",
+                "realistic_materials": "maintain material accuracy during morphing"
+            },
+            render_time_estimate=40.0
+        )
+        
+        # Substance Painter Style - Detailed texturing
+        presets["substance_detailed"] = RenderingPreset(
+            name="Substance Detailed Texturing",
+            style_category="photorealistic",
+            render_engine="iray",
+            prompt_modifiers={
+                "base": "Substance Painter style, highly detailed textures, realistic materials",
+                "lighting": "studio lighting for texture detail, material showcase lighting",
+                "materials": "Substance materials, PBR workflow, detailed surface textures",
+                "quality": "texture showcase quality, material detail focus",
+                "animation": "texture detail preservation during animation"
+            },
+            lighting_setup={
+                "studio_setup": "controlled studio lighting",
+                "material_showcase": "lighting optimized for material detail",
+                "texture_clarity": "even lighting for texture visibility"
+            },
+            material_properties={
+                "pbr_workflow": "full PBR material workflow",
+                "detailed_textures": "high-resolution detailed textures",
+                "surface_detail": "micro-surface detail rendering",
+                "material_layers": "layered material system"
+            },
+            weight_gain_optimizations={
+                "texture_stretching": "realistic texture stretching during expansion",
+                "detail_preservation": "maintain texture detail during morphing",
+                "material_consistency": "consistent material properties"
+            },
+            render_time_estimate=35.0
+        )
+        
+        return presets
+    
+    def get_preset(self, preset_name: str) -> Optional[RenderingPreset]:
+        """Get a specific rendering preset"""
+        return self.presets.get(preset_name)
+    
+    def get_presets_by_category(self, category: str) -> List[RenderingPreset]:
+        """Get all presets in a specific category"""
+        return [preset for preset in self.presets.values() if preset.style_category == category]
+    
+    def get_weight_gain_optimized_presets(self) -> List[RenderingPreset]:
+        """Get presets optimized for weight gain animations"""
+        return [preset for preset in self.presets.values() if preset.best_for_weight_gain]
+    
+    def enhance_prompt_with_preset(self, base_prompt: str, preset_name: str, weight_category: str) -> str:
+        """Enhance a prompt with rendering preset optimizations"""
+        preset = self.get_preset(preset_name)
+        if not preset:
+            return base_prompt
+        
+        # Build enhanced prompt
+        enhanced_parts = [base_prompt]
+        
+        # Add base rendering style
+        enhanced_parts.append(preset.prompt_modifiers.get("base", ""))
+        
+        # Add lighting enhancements
+        enhanced_parts.append(preset.prompt_modifiers.get("lighting", ""))
+        
+        # Add material enhancements
+        enhanced_parts.append(preset.prompt_modifiers.get("materials", ""))
+        
+        # Add quality enhancements
+        enhanced_parts.append(preset.prompt_modifiers.get("quality", ""))
+        
+        # Add weight-specific optimizations
+        weight_opts = preset.weight_gain_optimizations
+        if weight_category in ["heavy", "extra_heavy", "extreme"]:
+            if "belly_subsurface" in weight_opts:
+                enhanced_parts.append(weight_opts["belly_subsurface"])
+            if "soft_body_sim" in weight_opts:
+                enhanced_parts.append("realistic soft body physics, natural jiggle and bounce")
+        
+        # Add animation enhancements for video generation
+        if preset.prompt_modifiers.get("animation"):
+            enhanced_parts.append(preset.prompt_modifiers["animation"])
+        
+        # Combine all parts
+        enhanced_prompt = ", ".join([part.strip() for part in enhanced_parts if part.strip()])
+        
+        return enhanced_prompt
+    
+    def get_optimal_settings_for_weight_gain(self, preset_name: str) -> Dict[str, Any]:
+        """Get optimal settings for weight gain animation with specific preset"""
+        preset = self.get_preset(preset_name)
+        if not preset:
+            return {}
+        
+        settings = {
+            "render_quality": preset.quality_level,
+            "estimated_time_per_frame": preset.render_time_estimate,
+            "animation_settings": preset.animation_settings,
+            "material_settings": preset.material_properties,
+            "lighting_setup": preset.lighting_setup,
+            "weight_gain_optimizations": preset.weight_gain_optimizations
+        }
+        
+        return settings
+
 # Initialize enhanced systems
 ai_trainer = FurGenAITrainer()
 cache_manager = OfflineCacheManager()
