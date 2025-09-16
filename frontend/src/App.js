@@ -12,7 +12,13 @@ import { Separator } from "./components/ui/separator";
 import { Slider } from "./components/ui/slider";
 import { Progress } from "./components/ui/progress";
 import { Switch } from "./components/ui/switch";
-import { Loader2, Sparkles, Zap, Palette, Play, Pause, RotateCcw, TrendingUp, Video, Camera, Download, Eye } from "lucide-react";
+import { Alert, AlertDescription } from "./components/ui/alert";
+import { 
+  Loader2, Sparkles, Zap, Palette, Play, Pause, RotateCcw, TrendingUp, 
+  Video, Camera, Download, Eye, Trash2, Star, Upload, Settings, 
+  Wifi, WifiOff, Rocket, Brain, Target, CheckCircle, Clock,
+  BarChart3, Users, Layers, Gauge
+} from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -52,10 +58,41 @@ function App() {
   const [characterAnalysis, setCharacterAnalysis] = useState(null);
   const [analyzingCharacter, setAnalyzingCharacter] = useState(false);
   
+  // New enhanced features states
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [offlineCache, setOfflineCache] = useState([]);
+  const [trainingData, setTrainingData] = useState([]);
+  const [trainingLoading, setTrainingLoading] = useState(false);
+  const [showFeedbackDialog, setShowFeedbackDialog] = useState(null);
+  const [userRating, setUserRating] = useState(5);
+  const [userFeedback, setUserFeedback] = useState("");
+  const [batchOperations, setBatchOperations] = useState([]);
+  const [selectedItems, setSelectedItems] = useState(new Set());
+  const [bulkMode, setBulkMode] = useState(false);
+  const [pipelineLoading, setPipelineLoading] = useState(false);
+  const [customTrainingImage, setCustomTrainingImage] = useState(null);
+  const [trainingTags, setTrainingTags] = useState("");
+  const [preferredStyle, setPreferredStyle] = useState("fat_furs");
+  const [trainingSessions, setTrainingSessions] = useState([]);
+  
   useEffect(() => {
     fetchGallery();
     fetchMorphingSequences();
     fetchGeneratedVideos();
+    fetchTrainingSessions();
+    loadOfflineCache();
+    
+    // Set up online/offline detection
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
   }, []);
 
   // Auto-play morphing animation
@@ -71,10 +108,21 @@ function App() {
     return () => clearInterval(interval);
   }, [morphPlaying, activeMorphing]);
 
+  // Enhanced fetch functions with offline fallback
   const fetchGallery = async () => {
     try {
-      const response = await axios.get(`${API}/gallery`);
-      setGallery(response.data);
+      if (isOnline) {
+        const response = await axios.get(`${API}/gallery`);
+        setGallery(response.data);
+        // Cache for offline use
+        localStorage.setItem('gallery_cache', JSON.stringify(response.data));
+      } else {
+        // Load from cache when offline
+        const cachedGallery = localStorage.getItem('gallery_cache');
+        if (cachedGallery) {
+          setGallery(JSON.parse(cachedGallery));
+        }
+      }
     } catch (error) {
       console.error("Failed to fetch gallery:", error);
     }
@@ -82,8 +130,16 @@ function App() {
 
   const fetchMorphingSequences = async () => {
     try {
-      const response = await axios.get(`${API}/morphing`);
-      setMorphingSequences(response.data);
+      if (isOnline) {
+        const response = await axios.get(`${API}/morphing`);
+        setMorphingSequences(response.data);
+        localStorage.setItem('morphing_cache', JSON.stringify(response.data));
+      } else {
+        const cachedMorphing = localStorage.getItem('morphing_cache');
+        if (cachedMorphing) {
+          setMorphingSequences(JSON.parse(cachedMorphing));
+        }
+      }
     } catch (error) {
       console.error("Failed to fetch morphing sequences:", error);
     }
@@ -91,23 +147,40 @@ function App() {
 
   const fetchGeneratedVideos = async () => {
     try {
-      const response = await axios.get(`${API}/weight-gain-videos`);
-      setGeneratedVideos(response.data);
+      if (isOnline) {
+        const response = await axios.get(`${API}/weight-gain-videos`);
+        setGeneratedVideos(response.data);
+        localStorage.setItem('videos_cache', JSON.stringify(response.data));
+      } else {
+        const cachedVideos = localStorage.getItem('videos_cache');
+        if (cachedVideos) {
+          setGeneratedVideos(JSON.parse(cachedVideos));
+        }
+      }
     } catch (error) {
       console.error("Failed to fetch generated videos:", error);
     }
   };
 
-  const analyzeCharacter = async (artId) => {
-    setAnalyzingCharacter(true);
+  const fetchTrainingSessions = async () => {
     try {
-      const response = await axios.post(`${API}/analyze-character?art_id=${artId}`);
-      setCharacterAnalysis(response.data);
+      if (isOnline) {
+        const response = await axios.get(`${API}/training-sessions`);
+        setTrainingSessions(response.data);
+      }
     } catch (error) {
-      console.error("Character analysis failed:", error);
-      alert("Character analysis failed. Please try again.");
-    } finally {
-      setAnalyzingCharacter(false);
+      console.error("Failed to fetch training sessions:", error);
+    }
+  };
+
+  const loadOfflineCache = async () => {
+    try {
+      if (isOnline) {
+        const response = await axios.get(`${API}/offline-cache/generated_art`);
+        setOfflineCache(response.data);
+      }
+    } catch (error) {
+      console.error("Failed to load offline cache:", error);
     }
   };
 
