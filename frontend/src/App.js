@@ -11,7 +11,8 @@ import { Badge } from "./components/ui/badge";
 import { Separator } from "./components/ui/separator";
 import { Slider } from "./components/ui/slider";
 import { Progress } from "./components/ui/progress";
-import { Loader2, Sparkles, Zap, Palette, Play, Pause, RotateCcw, TrendingUp } from "lucide-react";
+import { Switch } from "./components/ui/switch";
+import { Loader2, Sparkles, Zap, Palette, Play, Pause, RotateCcw, TrendingUp, Video, Camera, Download, Eye } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
