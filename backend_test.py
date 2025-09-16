@@ -376,6 +376,9 @@ class FurGenAPITester:
         # Test gallery endpoint
         initial_gallery = self.test_gallery_endpoint()
         
+        # Test morphing sequences endpoint
+        initial_morphing = self.test_morphing_sequences_endpoint()
+        
         # Test art generation endpoints
         gemini_result = self.test_art_generation_gemini()
         fal_result = self.test_art_generation_fal()
@@ -383,6 +386,32 @@ class FurGenAPITester:
         # Test error handling
         self.test_invalid_generator()
         self.test_empty_prompt()
+        
+        # Test morphing functionality if we have art to work with
+        if gemini_result:
+            print("\n🔄 Testing Weight Gain Morphing System...")
+            
+            # Test creating morphing sequence
+            morphing_result = self.test_create_morphing_sequence(gemini_result['id'])
+            
+            # Test retrieving specific morphing sequence
+            if morphing_result:
+                self.test_get_specific_morphing_sequence(morphing_result['id'])
+            
+            # Test morphing with different target weights
+            self.test_morphing_weight_progression()
+            
+        elif initial_gallery:
+            # Try to use existing gallery art for morphing tests
+            print("\n🔄 Testing morphing with existing gallery art...")
+            first_art = initial_gallery[0]
+            morphing_result = self.test_create_morphing_sequence(first_art['id'])
+            
+            if morphing_result:
+                self.test_get_specific_morphing_sequence(morphing_result['id'])
+        
+        # Test morphing error handling
+        self.test_morphing_with_invalid_art_id()
         
         # Test gallery again to see if new items were added
         if gemini_result or fal_result:
@@ -393,6 +422,11 @@ class FurGenAPITester:
                 self.log_test("Database Storage", True, f"Gallery grew from {len(initial_gallery)} to {len(final_gallery)} items")
             else:
                 self.log_test("Database Storage", False, "Gallery size didn't increase after generation")
+        
+        # Check morphing sequences after tests
+        final_morphing = self.test_morphing_sequences_endpoint()
+        if len(final_morphing) > len(initial_morphing):
+            self.log_test("Morphing Database Storage", True, f"Morphing sequences grew from {len(initial_morphing)} to {len(final_morphing)} items")
         
         # Print summary
         print("\n" + "=" * 60)
