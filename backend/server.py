@@ -15,7 +15,7 @@ import uuid
 from datetime import datetime
 import fal_client
 from emergentintegrations.llm.chat import LlmChat, UserMessage
-from moviepy.editor import ImageSequenceClip, concatenate_videoclips
+# from moviepy.editor import ImageSequenceClip, concatenate_videoclips
 from PIL import Image, ImageEnhance, ImageFilter
 import io
 import json
