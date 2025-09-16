@@ -184,25 +184,78 @@ function App() {
     }
   };
 
-  const generateArt = async () => {
-    if (!prompt.trim()) return;
-    
-    setLoading(true);
+  const analyzeCharacter = async (artId) => {
+    setAnalyzingCharacter(true);
     try {
-      const response = await axios.post(`${API}/generate-art`, {
-        prompt,
-        style,
-        generator,
-        weight_category: weightCategory
-      });
-      
-      setGeneratedArt(response.data);
-      fetchGallery(); // Refresh gallery
+      const response = await axios.post(`${API}/analyze-character?art_id=${artId}`);
+      setCharacterAnalysis(response.data);
     } catch (error) {
-      console.error("Art generation failed:", error);
-      alert("Art generation failed. Please try again.");
+      console.error("Character analysis failed:", error);
+      alert("Character analysis failed. Please try again.");
     } finally {
-      setLoading(false);
+      setAnalyzingCharacter(false);
+    }
+  };
+
+  // Enhanced functions with offline support and new features
+  const submitFeedback = async (artId, rating, feedback) => {
+    if (!isOnline) {
+      alert("Feedback submission requires internet connection.");
+      return;
+    }
+    
+    try {
+      await axios.post(`${API}/submit-feedback`, null, {
+        params: { art_id: artId, rating, feedback: JSON.stringify(feedback) }
+      });
+      alert("Thank you for your feedback! This helps improve our AI.");
+      setShowFeedbackDialog(null);
+    } catch (error) {
+      console.error("Feedback submission failed:", error);
+      alert("Feedback submission failed. Please try again.");
+    }
+  };
+
+  const deleteArtwork = async (artId) => {
+    if (!confirm("Are you sure you want to delete this artwork? This action cannot be undone.")) {
+      return;
+    }
+    
+    try {
+      await axios.delete(`${API}/art/${artId}`);
+      fetchGallery(); // Refresh gallery
+      fetchMorphingSequences(); // Refresh morphing sequences
+      alert("Artwork deleted successfully.");
+    } catch (error) {
+      console.error("Delete failed:", error);
+      alert("Delete failed. Please try again.");
+    }
+  };
+
+  const downloadItem = async (itemType, itemId, filename) => {
+    try {
+      const response = await axios.get(`${API}/download/${itemType}/${itemId}`);
+      const data = response.data;
+      
+      if (data.data || data.url) {
+        // Create download link
+        const link = document.createElement('a');
+        if (data.data) {
+          // Base64 data
+          const blob = new Blob([atob(data.data)], { type: data.content_type });
+          link.href = URL.createObjectURL(blob);
+        } else {
+          // URL
+          link.href = data.url;
+        }
+        link.download = filename || data.filename || `download_${itemId}`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+    } catch (error) {
+      console.error("Download failed:", error);
+      alert("Download failed. Please try again.");
     }
   };
 
