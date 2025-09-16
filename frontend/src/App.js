@@ -831,15 +831,30 @@ function App() {
         {/* Header with Wolf Logo */}
         <header className="bg-black/40 backdrop-blur-lg border-b border-blue-500/30">
           <div className="container mx-auto px-6 py-4">
-            <div className="flex items-center space-x-4">
-              <div className="w-16 h-16 bg-gradient-to-br from-blue-400 to-cyan-300 rounded-lg flex items-center justify-center shadow-lg shadow-blue-500/50">
-                <span className="text-2xl font-bold text-white">G</span>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-4">
+                <div className="w-16 h-16 bg-gradient-to-br from-blue-400 to-cyan-300 rounded-lg flex items-center justify-center shadow-lg shadow-blue-500/50">
+                  <span className="text-2xl font-bold text-white">G</span>
+                </div>
+                <div>
+                  <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-400 via-cyan-300 to-blue-200 bg-clip-text text-transparent">
+                    FurGen Studio
+                  </h1>
+                  <p className="text-blue-200/80 text-sm">Advanced Anthropomorphic Art Generator with Weight Morphing</p>
+                </div>
               </div>
-              <div>
-                <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-400 via-cyan-300 to-blue-200 bg-clip-text text-transparent">
-                  FurGen Studio
-                </h1>
-                <p className="text-blue-200/80 text-sm">Advanced Anthropomorphic Art Generator with Weight Morphing</p>
+              
+              {/* Mature Content Settings */}
+              <div className="flex items-center space-x-4">
+                <div className="bg-green-900/20 border border-green-500/30 rounded-lg px-4 py-2">
+                  <div className="flex items-center space-x-2">
+                    <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                    <div className="text-sm">
+                      <span className="text-green-300 font-semibold">Mature Content: Enabled</span>
+                      <p className="text-green-200/70 text-xs">Safety filters disabled for adult users</p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
