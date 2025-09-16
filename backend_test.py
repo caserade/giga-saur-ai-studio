@@ -327,6 +327,208 @@ class FurGenAPITester:
         except Exception as e:
             self.log_test("Invalid Art ID Error Handling", False, f"Exception: {str(e)}")
 
+    def test_character_analysis(self, art_id):
+        """Test character analysis functionality"""
+        if not art_id:
+            self.log_test("Character Analysis", False, "No art ID provided")
+            return None
+            
+        try:
+            print(f"🔄 Analyzing character for art ID: {art_id}...")
+            response = requests.post(
+                f"{self.api_url}/analyze-character",
+                params={"art_id": art_id},
+                timeout=30,
+                headers={'Content-Type': 'application/json'}
+            )
+            
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                # Check if response has expected analysis sections
+                required_sections = ['body_composition', 'character_features', 'weight_analysis', 'anatomy_points', 'animation_potential']
+                missing_sections = [section for section in required_sections if section not in data]
+                
+                if missing_sections:
+                    self.log_test("Character Analysis", False, f"Missing analysis sections: {missing_sections}")
+                else:
+                    # Check specific analysis values
+                    animation_potential = data.get('animation_potential', {})
+                    jiggle_potential = animation_potential.get('jiggle_potential', 0)
+                    breathing_potential = animation_potential.get('breathing_potential', 0)
+                    
+                    self.log_test("Character Analysis", True, f"Analysis complete - Jiggle: {jiggle_potential:.2f}, Breathing: {breathing_potential:.2f}")
+                    return data
+            else:
+                self.log_test("Character Analysis", False, f"Status: {response.status_code}, Response: {response.text}")
+                
+        except Exception as e:
+            self.log_test("Character Analysis", False, f"Exception: {str(e)}")
+        
+        return None
+
+    def test_video_generation(self, morphing_id):
+        """Test weight gain video generation"""
+        if not morphing_id:
+            self.log_test("Video Generation", False, "No morphing sequence ID provided")
+            return None
+            
+        payload = {
+            "morphing_sequence_id": morphing_id,
+            "animation_type": "weight_gain",
+            "video_settings": {
+                "fps": 24,
+                "duration": 3.0,
+                "loop": True,
+                "smooth_transitions": True,
+                "breathing_effect": True,
+                "jiggle_physics": True
+            }
+        }
+        
+        try:
+            print(f"🔄 Creating weight gain video for morphing sequence: {morphing_id}...")
+            response = requests.post(
+                f"{self.api_url}/create-weight-gain-video",
+                json=payload,
+                timeout=120,  # Longer timeout for video generation
+                headers={'Content-Type': 'application/json'}
+            )
+            
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                # Check if response has expected fields
+                required_fields = ['id', 'morphing_sequence_id', 'animation_type', 'video_settings', 'status']
+                missing_fields = [field for field in required_fields if field not in data]
+                
+                if missing_fields:
+                    self.log_test("Video Generation", False, f"Missing fields: {missing_fields}")
+                elif data.get('morphing_sequence_id') != morphing_id:
+                    self.log_test("Video Generation", False, f"Wrong morphing_sequence_id in response")
+                elif data.get('animation_type') != 'weight_gain':
+                    self.log_test("Video Generation", False, f"Wrong animation_type in response")
+                else:
+                    self.created_video_id = data.get('id')
+                    video_settings = data.get('video_settings', {})
+                    self.log_test("Video Generation", True, f"Created video with ID: {self.created_video_id}, FPS: {video_settings.get('fps')}, Duration: {video_settings.get('duration')}s")
+                    return data
+            else:
+                self.log_test("Video Generation", False, f"Status: {response.status_code}, Response: {response.text}")
+                
+        except Exception as e:
+            self.log_test("Video Generation", False, f"Exception: {str(e)}")
+        
+        return None
+
+    def test_get_specific_video(self, video_id):
+        """Test retrieving a specific weight gain video"""
+        if not video_id:
+            self.log_test("Get Specific Video", False, "No video ID provided")
+            return None
+            
+        try:
+            response = requests.get(f"{self.api_url}/weight-gain-video/{video_id}", timeout=15)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                if data.get('id') == video_id:
+                    status = data.get('status', 'unknown')
+                    has_video_data = bool(data.get('video_data'))
+                    self.log_test("Get Specific Video", True, f"Retrieved video: {video_id}, Status: {status}, Has data: {has_video_data}")
+                    return data
+                else:
+                    self.log_test("Get Specific Video", False, f"ID mismatch: expected {video_id}, got {data.get('id')}")
+            else:
+                self.log_test("Get Specific Video", False, f"Status: {response.status_code}, Response: {response.text}")
+                
+        except Exception as e:
+            self.log_test("Get Specific Video", False, f"Exception: {str(e)}")
+        
+        return None
+
+    def test_all_videos(self):
+        """Test getting all weight gain videos"""
+        try:
+            response = requests.get(f"{self.api_url}/weight-gain-videos", timeout=15)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                self.log_test("All Videos Retrieval", True, f"Found {len(data)} videos")
+                
+                # Check if our created video is in the list
+                if self.created_video_id:
+                    video_found = any(video.get('id') == self.created_video_id for video in data)
+                    if video_found:
+                        self.log_test("Video Database Storage", True, "Created video found in videos list")
+                    else:
+                        self.log_test("Video Database Storage", False, "Created video not found in videos list")
+                
+                return data
+            else:
+                self.log_test("All Videos Retrieval", False, f"Status: {response.status_code}, Response: {response.text}")
+                return []
+                
+        except Exception as e:
+            self.log_test("All Videos Retrieval", False, f"Exception: {str(e)}")
+            return []
+
+    def test_video_settings_variations(self, morphing_id):
+        """Test video generation with different settings"""
+        if not morphing_id:
+            self.log_test("Video Settings Variations", False, "No morphing sequence ID provided")
+            return
+            
+        # Test different video settings
+        settings_variations = [
+            {
+                "name": "High FPS",
+                "settings": {"fps": 60, "duration": 2.0, "loop": False, "smooth_transitions": False, "breathing_effect": False, "jiggle_physics": False}
+            },
+            {
+                "name": "All Effects",
+                "settings": {"fps": 30, "duration": 5.0, "loop": True, "smooth_transitions": True, "breathing_effect": True, "jiggle_physics": True}
+            }
+        ]
+        
+        for variation in settings_variations:
+            payload = {
+                "morphing_sequence_id": morphing_id,
+                "animation_type": "weight_gain",
+                "video_settings": variation["settings"]
+            }
+            
+            try:
+                print(f"🔄 Testing video generation with {variation['name']} settings...")
+                response = requests.post(
+                    f"{self.api_url}/create-weight-gain-video",
+                    json=payload,
+                    timeout=90,
+                    headers={'Content-Type': 'application/json'}
+                )
+                
+                success = response.status_code == 200
+                
+                if success:
+                    data = response.json()
+                    returned_settings = data.get('video_settings', {})
+                    expected_fps = variation["settings"]["fps"]
+                    returned_fps = returned_settings.get('fps')
+                    
+                    if returned_fps == expected_fps:
+                        self.log_test(f"Video Settings: {variation['name']}", True, f"Settings applied correctly - FPS: {returned_fps}")
+                    else:
+                        self.log_test(f"Video Settings: {variation['name']}", False, f"FPS mismatch: expected {expected_fps}, got {returned_fps}")
+                else:
+                    self.log_test(f"Video Settings: {variation['name']}", False, f"Status: {response.status_code}")
+                    
+            except Exception as e:
+                self.log_test(f"Video Settings: {variation['name']}", False, f"Exception: {str(e)}")
+
     def test_morphing_weight_progression(self):
         """Test different target weights for morphing"""
         # This test requires an existing art piece, so we'll create one first
