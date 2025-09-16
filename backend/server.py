@@ -2512,28 +2512,37 @@ def enhance_furry_prompt(prompt: str, style: str, weight_category: str, renderin
             "extra_heavy": "extremely chubby, massive belly, very thick build, heavy weight gain, substantial fat, wide proportions, immobile size"
         }
     else:
-        # Standard modifiers
+        # Teen-safe modifiers with explicit chest restrictions
         style_modifiers = {
-            "furry": "anthropomorphic furry character, detailed fur texture",
-            "anthropomorphic": "anthropomorphic animal character, humanoid features",
-            "fat_furs": "chubby anthropomorphic furry character, soft round features, cute and cuddly"
+            "furry": "anthropomorphic furry character, detailed fur texture, featureless chest, no visible nipples, family-friendly",
+            "anthropomorphic": "anthropomorphic animal character, humanoid features, smooth featureless torso, appropriate for all ages",
+            "fat_furs": "chubby anthropomorphic furry character, soft round features, cute and cuddly, featureless chest area, wholesome"
         }
         
         weight_modifiers = {
-            "slim": "athletic build",
-            "overweight": "chubby, soft curves, round belly",
-            "heavy": "very chubby, large belly, thick thighs",
-            "extra_heavy": "extremely chubby, very large belly, very thick build"
+            "slim": "athletic build, featureless smooth chest",
+            "overweight": "chubby, soft curves, round belly, featureless torso",
+            "heavy": "very chubby, large belly, thick build, smooth featureless chest",
+            "extra_heavy": "extremely chubby, very large belly, very thick build, completely featureless torso"
         }
     
     base_style = style_modifiers.get(style, style_modifiers["furry"])
     weight_desc = weight_modifiers.get(weight_category, weight_modifiers["overweight"])
     
-    # Enhanced prompt construction for mature content
+    # Enhanced prompt construction with anatomical filtering
     if mature_settings.mature_content_enabled:
         enhanced_prompt = f"{prompt}, {base_style}, {weight_desc}, high quality digital art, detailed shading, vibrant colors, professional artwork style similar to DeviantArt bassxx, mature adult content, detailed anatomy, realistic proportions, uncensored art"
     else:
-        enhanced_prompt = f"{prompt}, {base_style}, {weight_desc}, high quality digital art, detailed shading, vibrant colors, professional artwork style similar to DeviantArt bassxx"
+        # Teen mode with explicit anatomical restrictions
+        enhanced_prompt = f"{prompt}, {base_style}, {weight_desc}, high quality digital art, detailed shading, vibrant colors, professional artwork style similar to DeviantArt bassxx, completely featureless chest, no nipples visible, smooth torso, family-friendly content, appropriate for teens, wholesome character design"
+        
+        # Additional filtering for teen mode - remove any adult-oriented terms
+        adult_terms = ["nipples", "breast", "chest detail", "anatomical", "mature", "adult", "explicit", "detailed anatomy", "realistic anatomy"]
+        for term in adult_terms:
+            enhanced_prompt = enhanced_prompt.replace(term.lower(), "").replace(term.capitalize(), "")
+        
+        # Add positive teen-safe terms
+        enhanced_prompt += ", cartoon-style, clean art, suitable for all audiences, no anatomical details"
     
     # Apply rendering preset if specified
     if rendering_preset:
