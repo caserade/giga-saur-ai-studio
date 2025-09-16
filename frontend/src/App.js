@@ -835,6 +835,47 @@ function App() {
     );
   };
 
+  // Mature content lock functions
+  const handleUnlockCode = () => {
+    const correctCode = 'londenxme';
+    if (unlockCode === correctCode) {
+      setMatureContentLocked(false);
+      setShowUnlockModal(false);
+      setUnlockCode('');
+      setUnlockAttempts(0);
+      toast({
+        title: "Mature Content Unlocked",
+        description: "Adult content mode is now active",
+      });
+    } else {
+      setUnlockAttempts(prev => prev + 1);
+      setUnlockCode('');
+      toast({
+        title: "Invalid Code",
+        description: `Incorrect unlock code. Attempts: ${unlockAttempts + 1}/3`,
+        variant: "destructive",
+      });
+      
+      if (unlockAttempts >= 2) {
+        setShowUnlockModal(false);
+        setUnlockAttempts(0);
+        toast({
+          title: "Access Denied",
+          description: "Too many failed attempts. Try again later.",
+          variant: "destructive",
+        });
+      }
+    }
+  };
+
+  const lockMatureContent = () => {
+    setMatureContentLocked(true);
+    toast({
+      title: "Switched to Teen Mode",
+      description: "Content filters are now active",
+    });
+  };
+
   // Training system functions
   const loadTrainingInsights = async () => {
     try {
