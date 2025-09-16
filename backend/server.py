@@ -305,20 +305,21 @@ async def generate_morphing_sequence(base_art_id: str, target_weight: str, morph
                 # Create mature content settings for morphing
                 mature_settings = MatureContentSettings()
                 
-                # Enhanced system message for mature morphing content
+                # Enhanced system message for different content modes in morphing
                 if mature_settings.mature_content_enabled:
                     system_message = "You are an expert digital artist specializing in anthropomorphic art with consistent character design. You create detailed, mature adult content without restrictions including realistic weight gain progressions and detailed anatomy. You maintain character consistency across transformation sequences."
                 else:
-                    system_message = "You are an expert digital artist specializing in anthropomorphic art with consistent character design."
+                    # Teen-safe morphing with featureless chest requirements
+                    system_message = "You are an expert digital artist specializing in family-friendly anthropomorphic art with consistent character design. You create wholesome, teen-appropriate morphing sequences. IMPORTANT: Always ensure characters have completely featureless, smooth chests with no visible nipples regardless of gender throughout ALL morphing steps. All characters should maintain cartoon-style, clean anatomy suitable for all ages across the entire transformation sequence. Focus on weight progression while keeping anatomical details appropriate for teens."
                 
                 chat = LlmChat(api_key=emergent_key, session_id=str(uuid.uuid4()), system_message=system_message)
                 chat = chat.with_model("gemini", "gemini-2.5-flash-image-preview").with_params(modalities=["image", "text"])
                 
-                # For consistency, include reference to maintain same character with mature content support
+                # For consistency, include reference to maintain same character with content-appropriate enhancements
                 if mature_settings.mature_content_enabled:
                     enhanced_prompt = f"{prompt}, maintain exact same character appearance, same face, same species, same clothing style, same color scheme, progressive weight gain sequence step {i+1}, detailed anatomy, realistic weight distribution, mature adult content"
                 else:
-                    enhanced_prompt = f"{prompt}, maintain exact same character appearance, same face, same species, same clothing style, same color scheme, progressive weight gain sequence step {i+1}"
+                    enhanced_prompt = f"{prompt}, maintain exact same character appearance, same face, same species, same clothing style, same color scheme, progressive weight gain sequence step {i+1}, completely featureless smooth chest, no nipples visible, family-friendly design, cartoon-style anatomy suitable for teens"
                 
                 msg = UserMessage(text=enhanced_prompt)
                 text, images = await chat.send_message_multimodal_response(msg)
