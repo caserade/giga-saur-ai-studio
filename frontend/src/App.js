@@ -30,6 +30,16 @@ function App() {
   const [weightCategory, setWeightCategory] = useState("overweight");
   const [loading, setLoading] = useState(false);
   const [generatedArt, setGeneratedArt] = useState(null);
+  
+  // Training system state
+  const [trainingInsights, setTrainingInsights] = useState(null);
+  const [trainingUploads, setTrainingUploads] = useState([]);
+  const [uploadingTraining, setUploadingTraining] = useState(false);
+  const [trainingFile, setTrainingFile] = useState(null);
+  const [trainingLabels, setTrainingLabels] = useState([]);
+  const [trainingAnnotations, setTrainingAnnotations] = useState('');
+
+  // Gallery state
   const [gallery, setGallery] = useState([]);
   
   // Enhanced morphing states with new weight categories and body types
