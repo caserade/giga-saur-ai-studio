@@ -2185,6 +2185,209 @@ function App() {
               )}
             </TabsContent>
 
+            <TabsContent value="training" className="mt-8">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {/* Training Upload */}
+                <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="flex items-center text-blue-100">
+                      <Brain className="w-5 h-5 mr-2 text-purple-400" />
+                      AI Training Upload
+                    </CardTitle>
+                    <CardDescription className="text-blue-200/70">
+                      Upload images and videos to improve AI weight gain understanding and morphing accuracy
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    {/* File Upload */}
+                    <div className="space-y-2">
+                      <Label className="text-blue-200">Training Content</Label>
+                      <Input
+                        type="file"
+                        accept="image/*,video/*"
+                        onChange={(e) => setTrainingFile(e.target.files[0])}
+                        className="bg-slate-800/50 border-blue-500/30 text-blue-100 file:bg-blue-600 file:text-white file:border-0 file:rounded file:px-4 file:py-2 file:mr-4"
+                      />
+                      {trainingFile && (
+                        <p className="text-blue-300 text-sm">
+                          Selected: {trainingFile.name} ({(trainingFile.size / 1024 / 1024).toFixed(2)} MB)
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Training Labels */}
+                    <div className="space-y-2">
+                      <Label className="text-blue-200">Training Labels</Label>
+                      <div className="flex flex-wrap gap-2">
+                        {['weight_gain', 'morphing', 'character_consistency', 'video_physics', 'fat_distribution', 'breathing', 'jiggle'].map((label) => (
+                          <Button
+                            key={label}
+                            variant={trainingLabels.includes(label) ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => toggleTrainingLabel(label)}
+                            className={trainingLabels.includes(label) 
+                              ? "bg-purple-600 hover:bg-purple-700" 
+                              : "border-blue-500/30 text-blue-200 hover:bg-purple-600/20"}
+                          >
+                            {label.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Annotations */}
+                    <div className="space-y-2">
+                      <Label className="text-blue-200">Annotations & Description</Label>
+                      <textarea
+                        value={trainingAnnotations}
+                        onChange={(e) => setTrainingAnnotations(e.target.value)}
+                        placeholder="Describe the weight gain progression, character features, or animation techniques..."
+                        className="w-full h-24 bg-slate-800/50 border border-blue-500/30 text-blue-100 placeholder:text-blue-300/50 rounded px-3 py-2 focus:border-blue-400 resize-none"
+                      />
+                    </div>
+
+                    {/* Upload Button */}
+                    <Button 
+                      onClick={uploadTrainingContent}
+                      disabled={uploadingTraining || !trainingFile}
+                      className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold py-3 shadow-lg shadow-purple-500/30"
+                    >
+                      {uploadingTraining ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Processing Training Data...
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="w-4 h-4 mr-2" />
+                          Upload for AI Training
+                        </>
+                      )}
+                    </Button>
+
+                    {/* Enhanced Generation */}
+                    <div className="border-t border-blue-500/30 pt-4">
+                      <Button 
+                        onClick={generateWithTrainingEnhancement}
+                        disabled={loading}
+                        className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold py-3 shadow-lg shadow-emerald-500/30"
+                      >
+                        {loading ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            Generating with AI Training...
+                          </>
+                        ) : (
+                          <>
+                            <Brain className="w-4 h-4 mr-2" />
+                            Generate with Training Enhancement
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Training Insights */}
+                <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl">
+                  <CardHeader>
+                    <CardTitle className="flex items-center text-blue-100">
+                      <BarChart3 className="w-5 h-5 mr-2 text-green-400" />
+                      Training Insights
+                    </CardTitle>
+                    <CardDescription className="text-blue-200/70">
+                      AI learning progress and performance metrics
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {trainingInsights ? (
+                      <div className="space-y-6">
+                        {/* Learning Progress */}
+                        <div className="space-y-4">
+                          <h3 className="text-blue-200 font-semibold flex items-center">
+                            <Activity className="w-4 h-4 mr-2" />
+                            Learning Progress
+                          </h3>
+                          <div className="space-y-3">
+                            {Object.entries(trainingInsights.learning_progress || {}).map(([key, value]) => (
+                              <div key={key} className="space-y-1">
+                                <div className="flex justify-between text-sm">
+                                  <span className="text-blue-200 capitalize">{key.replace('_', ' ')}</span>
+                                  <span className="text-blue-100">{(value * 100).toFixed(1)}%</span>
+                                </div>
+                                <Progress value={value * 100} className="h-2" />
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Training Statistics */}
+                        <div className="bg-slate-800/50 rounded-lg p-4 space-y-3">
+                          <h3 className="text-blue-200 font-semibold flex items-center">
+                            <Database className="w-4 h-4 mr-2" />
+                            Training Statistics
+                          </h3>
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="text-center">
+                              <div className="text-2xl font-bold text-blue-100">
+                                {trainingInsights.total_training_samples || 0}
+                              </div>
+                              <div className="text-sm text-blue-300">Training Samples</div>
+                            </div>
+                            <div className="text-center">
+                              <div className="text-2xl font-bold text-green-400">
+                                {((trainingInsights.model_accuracy || 0) * 100).toFixed(1)}%
+                              </div>
+                              <div className="text-sm text-blue-300">Model Accuracy</div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Recent Improvements */}
+                        {trainingInsights.recent_improvements && (
+                          <div className="space-y-3">
+                            <h3 className="text-blue-200 font-semibold">Recent Improvements</h3>
+                            <div className="space-y-2">
+                              {Object.entries(trainingInsights.recent_improvements).map(([key, value]) => (
+                                <div key={key} className="flex items-center justify-between bg-green-900/20 rounded p-2">
+                                  <span className="text-green-300 capitalize text-sm">{key.replace('_', ' ')}</span>
+                                  <Badge className="bg-green-600/50 text-green-100">
+                                    +{(value * 100).toFixed(1)}%
+                                  </Badge>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Recommendations */}
+                        {trainingInsights.training_recommendations && (
+                          <div className="space-y-3">
+                            <h3 className="text-blue-200 font-semibold">Training Recommendations</h3>
+                            <div className="space-y-2">
+                              {trainingInsights.training_recommendations.map((rec, index) => (
+                                <div key={index} className="flex items-start space-x-2">
+                                  <CheckCircle className="w-4 h-4 text-yellow-400 mt-0.5 flex-shrink-0" />
+                                  <span className="text-blue-200 text-sm">{rec}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="h-64 bg-gradient-to-br from-slate-800/50 to-slate-700/50 rounded-lg flex items-center justify-center border-2 border-dashed border-blue-500/30">
+                        <div className="text-center">
+                          <Brain className="w-12 h-12 text-blue-400/50 mx-auto mb-2" />
+                          <p className="text-blue-300/70">Loading training insights...</p>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
+
             <TabsContent value="gallery" className="mt-8">
               <Card className="bg-black/40 backdrop-blur-lg border border-blue-500/30 shadow-2xl">
                 <CardHeader>
