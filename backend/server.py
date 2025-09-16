@@ -2481,6 +2481,214 @@ async def generate_art(request: ArtGenerationRequest):
         logging.error(f"Art generation error: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Art generation failed: {str(e)}")
 
+@api_router.get("/weight-categories")
+async def get_weight_categories():
+    """Get all available weight categories with detailed information"""
+    try:
+        categories = smart_consistency_engine.weight_system.weight_categories
+        return {"weight_categories": categories}
+    except Exception as e:
+        logging.error(f"Weight categories fetch error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch weight categories")
+
+@api_router.get("/body-types")
+async def get_body_types():
+    """Get all available body types with characteristics"""
+    try:
+        body_types = smart_consistency_engine.weight_system.body_types
+        return {"body_types": body_types}
+    except Exception as e:
+        logging.error(f"Body types fetch error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch body types")
+
+@api_router.post("/smart-character-analysis", response_model=SmartCharacterAnalysis)
+async def create_smart_character_analysis(art_id: str):
+    """Create enhanced character analysis with clothing and style awareness"""
+    try:
+        # Get artwork from database
+        artwork = await db.art_generations.find_one({"id": art_id})
+        if not artwork:
+            raise HTTPException(status_code=404, detail="Artwork not found")
+        
+        if not artwork.get("image_data"):
+            raise HTTPException(status_code=400, detail="Artwork has no image data")
+        
+        # Perform smart analysis
+        analysis = smart_consistency_engine.analyze_character_smart(
+            artwork["image_data"], 
+            artwork.get("prompt", "")
+        )
+        analysis.art_id = art_id
+        
+        # Store in database
+        await db.smart_character_analyses.insert_one(analysis.dict())
+        
+        return analysis
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Smart character analysis error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Smart character analysis failed: {str(e)}")
+
+@api_router.post("/create-enhanced-morphing", response_model=MorphingSequence)
+async def create_enhanced_morphing_sequence(request: EnhancedWeightMorphRequest):
+    """Create enhanced morphing sequence with smart character consistency"""
+    try:
+        # Get the base artwork
+        base_art = await db.art_generations.find_one({"id": request.base_art_id})
+        if not base_art:
+            raise HTTPException(status_code=404, detail="Base artwork not found")
+        
+        # Perform smart character analysis
+        analysis = smart_consistency_engine.analyze_character_smart(
+            base_art["image_data"], 
+            base_art.get("prompt", "")
+        )
+        
+        # Create enhanced morphing sequence
+        morphing_seq = MorphingSequence(
+            base_art_id=request.base_art_id,
+            target_weight=request.target_weight,
+            morph_steps=request.morph_steps,
+            status="generating"
+        )
+        
+        # Store initial sequence in database
+        await db.morphing_sequences.insert_one(morphing_seq.dict())
+        
+        # Generate enhanced morphing prompts
+        enhanced_prompts = smart_consistency_engine.create_enhanced_morphing_prompts(
+            analysis,
+            request.target_weight,
+            request.target_body_type,
+            request.morph_steps,
+            request.progressive_intensity
+        )
+        
+        emergent_key = os.environ.get('EMERGENT_LLM_KEY')
+        if not emergent_key:
+            raise HTTPException(status_code=500, detail="EMERGENT_LLM_KEY not found")
+        
+        generated_images = []
+        
+        # Generate each step with enhanced consistency
+        for i, enhanced_prompt in enumerate(enhanced_prompts):
+            try:
+                chat = LlmChat(
+                    api_key=emergent_key, 
+                    session_id=str(uuid.uuid4()), 
+                    system_message="You are an expert digital artist specializing in consistent anthropomorphic character transformation with attention to clothing behavior and style consistency."
+                )
+                chat = chat.with_model("gemini", "gemini-2.5-flash-image-preview").with_params(modalities=["image", "text"])
+                
+                msg = UserMessage(text=enhanced_prompt)
+                text, images = await chat.send_message_multimodal_response(msg)
+                
+                if images and len(images) > 0:
+                    generated_images.append(images[0]['data'])
+                    morphing_seq.current_step = i + 1
+                    
+                    # Update progress in database
+                    await db.morphing_sequences.update_one(
+                        {"id": morphing_seq.id},
+                        {"$set": {"current_step": i + 1, "sequence_images": generated_images}}
+                    )
+                else:
+                    logging.warning(f"No image generated for enhanced morph step {i+1}")
+                    
+            except Exception as e:
+                logging.error(f"Error generating enhanced morph step {i+1}: {str(e)}")
+                continue
+        
+        # Update final status with enhanced information
+        morphing_seq.sequence_images = generated_images
+        morphing_seq.status = "completed" if generated_images else "failed"
+        
+        await db.morphing_sequences.update_one(
+            {"id": morphing_seq.id},
+            {"$set": {
+                "sequence_images": generated_images, 
+                "status": morphing_seq.status,
+                "enhanced_morphing": True,
+                "target_body_type": request.target_body_type,
+                "clothing_aware": request.clothing_aware,
+                "style_consistency": request.style_consistency,
+                "progressive_intensity": request.progressive_intensity,
+                "enhanced_prompts": enhanced_prompts,
+                "character_analysis": analysis.dict()
+            }}
+        )
+        
+        return morphing_seq
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Enhanced morphing sequence generation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Enhanced morphing generation failed: {str(e)}")
+
+@api_router.get("/clothing-types")
+async def get_clothing_types():
+    """Get information about clothing types and their morphing behavior"""
+    try:
+        clothing_types = smart_consistency_engine.weight_system.clothing_types
+        return {"clothing_types": clothing_types}
+    except Exception as e:
+        logging.error(f"Clothing types fetch error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch clothing types")
+
+@api_router.post("/preview-morph-behavior")
+async def preview_morph_behavior(art_id: str, target_weight: str, target_body_type: str):
+    """Preview how morphing will affect the character and clothing"""
+    try:
+        # Get artwork
+        artwork = await db.art_generations.find_one({"id": art_id})
+        if not artwork:
+            raise HTTPException(status_code=404, detail="Artwork not found")
+        
+        # Analyze character
+        analysis = smart_consistency_engine.analyze_character_smart(
+            artwork["image_data"], 
+            artwork.get("prompt", "")
+        )
+        
+        # Get weight and body type information
+        weight_info = smart_consistency_engine.weight_system.weight_categories.get(target_weight, {})
+        body_type_info = smart_consistency_engine.weight_system.body_types.get(target_body_type, {})
+        
+        # Predict morphing behavior
+        preview = {
+            "character_analysis": {
+                "species": analysis.character_details.get("species", "unknown"),
+                "detected_clothing": analysis.clothing_analysis.get("detected_items", []),
+                "current_weight_level": analysis.weight_distribution.get("overall_weight_level", 3.0),
+                "morph_compatibility": analysis.morph_compatibility
+            },
+            "target_information": {
+                "weight_category": target_weight,
+                "weight_description": weight_info.get("description", ""),
+                "body_type": target_body_type,
+                "body_type_description": body_type_info.get("description", ""),
+                "emphasis_areas": {
+                    "belly": body_type_info.get("belly_emphasis", 1.0),
+                    "chest": body_type_info.get("chest_emphasis", 1.0),
+                    "hips": body_type_info.get("hip_emphasis", 1.0)
+                }
+            },
+            "clothing_behavior": analysis.clothing_behavior,
+            "predicted_challenges": analysis.clothing_analysis.get("morph_challenges", []),
+            "consistency_features": [marker["type"] + ": " + marker["value"] for marker in analysis.consistency_markers[:5]]
+        }
+        
+        return preview
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Morph behavior preview error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Preview generation failed: {str(e)}")
+
 @api_router.post("/submit-feedback", response_model=TrainingData)
 async def submit_user_feedback(art_id: str, rating: float, feedback: Dict[str, Any]):
     """Submit user feedback for AI training"""
