@@ -70,7 +70,140 @@ class StatusCheck(BaseModel):
 class StatusCheckCreate(BaseModel):
     client_name: str
 
-# Helper function to enhance prompts for fat furry art
+# Helper function to analyze character from image and create morphing prompts
+def create_morphing_prompts(original_prompt: str, current_weight: str, target_weight: str, steps: int) -> List[str]:
+    """Generate progressive weight gain prompts for morphing sequence"""
+    
+    weight_progression = {
+        "slim": 1,
+        "overweight": 2, 
+        "heavy": 3,
+        "extra_heavy": 4,
+        "extreme": 5
+    }
+    
+    weight_descriptions = {
+        1: "slim, athletic build, lean physique",
+        2: "slightly chubby, soft curves, small belly", 
+        3: "chubby, round belly, thick thighs, soft body",
+        4: "very chubby, large belly, very thick build, heavy set",
+        5: "extremely chubby, massive belly, very heavy build, immobile size"
+    }
+    
+    current_level = weight_progression.get(current_weight, 2)
+    target_level = weight_progression.get(target_weight, 4)
+    
+    if target_level <= current_level:
+        target_level = current_level + 2  # Ensure we're gaining weight
+    
+    prompts = []
+    step_size = (target_level - current_level) / steps
+    
+    for i in range(steps + 1):
+        weight_level = current_level + (step_size * i)
+        weight_level = min(5, max(1, weight_level))  # Clamp between 1-5
+        
+        # Interpolate between weight descriptions
+        lower_level = int(weight_level)
+        upper_level = min(5, lower_level + 1)
+        
+        if lower_level == upper_level:
+            weight_desc = weight_descriptions[lower_level]
+        else:
+            # Blend descriptions for smoother transitions
+            blend_factor = weight_level - lower_level
+            if blend_factor < 0.5:
+                weight_desc = weight_descriptions[lower_level]
+            else:
+                weight_desc = weight_descriptions[upper_level]
+        
+        # Extract character details from original prompt (remove weight-related terms)
+        clean_prompt = original_prompt
+        for weight_term in ["slim", "chubby", "fat", "heavy", "overweight", "thick", "large belly", "round belly"]:
+            clean_prompt = clean_prompt.replace(weight_term, "").strip()
+        
+        morphed_prompt = f"{clean_prompt}, {weight_desc}, anthropomorphic furry character, detailed fur texture, high quality digital art, consistent character design, same character appearance"
+        prompts.append(morphed_prompt)
+    
+    return prompts
+
+# Generate morphing sequence using Gemini
+async def generate_morphing_sequence(base_art_id: str, target_weight: str, morph_steps: int) -> MorphingSequence:
+    try:
+        # Get base artwork from database
+        base_art = await db.art_generations.find_one({"id": base_art_id})
+        if not base_art:
+            raise HTTPException(status_code=404, detail="Base artwork not found")
+        
+        morphing_seq = MorphingSequence(
+            base_art_id=base_art_id,
+            target_weight=target_weight,
+            morph_steps=morph_steps,
+            status="generating"
+        )
+        
+        # Store initial sequence in database
+        await db.morphing_sequences.insert_one(morphing_seq.dict())
+        
+        # Create morphing prompts
+        original_prompt = base_art.get("prompt", "anthropomorphic character")
+        current_weight = "overweight"  # Default assumption
+        morph_prompts = create_morphing_prompts(original_prompt, current_weight, target_weight, morph_steps)
+        
+        emergent_key = os.environ.get('EMERGENT_LLM_KEY')
+        if not emergent_key:
+            raise HTTPException(status_code=500, detail="EMERGENT_LLM_KEY not found")
+        
+        generated_images = []
+        
+        # Generate each step in the morphing sequence
+        for i, prompt in enumerate(morph_prompts):
+            try:
+                chat = LlmChat(api_key=emergent_key, session_id=str(uuid.uuid4()), system_message="You are an expert digital artist specializing in anthropomorphic art with consistent character design.")
+                chat = chat.with_model("gemini", "gemini-2.5-flash-image-preview").with_params(modalities=["image", "text"])
+                
+                # For consistency, include reference to maintain same character
+                enhanced_prompt = f"{prompt}, maintain exact same character appearance, same face, same species, same clothing style, same color scheme, progressive weight gain sequence step {i+1}"
+                
+                msg = UserMessage(text=enhanced_prompt)
+                text, images = await chat.send_message_multimodal_response(msg)
+                
+                if images and len(images) > 0:
+                    generated_images.append(images[0]['data'])
+                    morphing_seq.current_step = i + 1
+                    
+                    # Update progress in database
+                    await db.morphing_sequences.update_one(
+                        {"id": morphing_seq.id},
+                        {"$set": {"current_step": i + 1, "sequence_images": generated_images}}
+                    )
+                else:
+                    logging.warning(f"No image generated for morph step {i+1}")
+                    
+            except Exception as e:
+                logging.error(f"Error generating morph step {i+1}: {str(e)}")
+                continue
+        
+        # Update final status
+        morphing_seq.sequence_images = generated_images
+        morphing_seq.status = "completed" if generated_images else "failed"
+        
+        await db.morphing_sequences.update_one(
+            {"id": morphing_seq.id},
+            {"$set": {"sequence_images": generated_images, "status": morphing_seq.status}}
+        )
+        
+        # Update base artwork to reference this morphing sequence
+        await db.art_generations.update_one(
+            {"id": base_art_id},
+            {"$push": {"morphing_sequences": morphing_seq.id}}
+        )
+        
+        return morphing_seq
+        
+    except Exception as e:
+        logging.error(f"Morphing sequence generation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Morphing generation failed: {str(e)}")
 def enhance_furry_prompt(prompt: str, style: str, weight_category: str) -> str:
     style_modifiers = {
         "furry": "anthropomorphic furry character, detailed fur texture",
