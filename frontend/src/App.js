@@ -40,6 +40,12 @@ function App() {
   const [trainingLabels, setTrainingLabels] = useState([]);
   const [trainingAnnotations, setTrainingAnnotations] = useState('');
 
+  // Mature content lock system
+  const [matureContentLocked, setMatureContentLocked] = useState(true);
+  const [showUnlockModal, setShowUnlockModal] = useState(false);
+  const [unlockCode, setUnlockCode] = useState('');
+  const [unlockAttempts, setUnlockAttempts] = useState(0);
+
   // Gallery state
   const [gallery, setGallery] = useState([]);
   
