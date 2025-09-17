@@ -2696,18 +2696,7 @@ function App() {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {gallery.map((art, index) => (
                         <div key={art.id || index} className="space-y-3">
-                          <div className="relative group">
-                            {renderImage(art)}
-                            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
-                              <Button
-                                onClick={() => setSelectedArtForMorph(art)}
-                                className="bg-green-600 hover:bg-green-700 text-white"
-                              >
-                                <TrendingUp className="w-4 h-4 mr-2" />
-                                Morph This
-                              </Button>
-                            </div>
-                          </div>
+                          {renderImage(art)}
                           <div className="space-y-2">
                             <p className="text-blue-200 text-sm line-clamp-2">{art.prompt}</p>
                             <div className="flex gap-2">
@@ -2718,6 +2707,46 @@ function App() {
                                   {art.morphing_sequences.length} morphs
                                 </Badge>
                               )}
+                            </div>
+                            
+                            {/* Gallery item actions */}
+                            <div className="flex flex-wrap gap-1">
+                              <Button
+                                onClick={() => openFullView(art)}
+                                size="sm"
+                                variant="outline"
+                                className="border-blue-500/30 text-blue-200 hover:bg-blue-600/20 text-xs px-2 py-1 h-7"
+                              >
+                                <Eye className="w-3 h-3 mr-1" />
+                                View
+                              </Button>
+                              <Button
+                                onClick={() => saveImageToDevice(art)}
+                                size="sm"
+                                variant="outline"
+                                className="border-green-500/30 text-green-200 hover:bg-green-600/20 text-xs px-2 py-1 h-7"
+                              >
+                                <Download className="w-3 h-3 mr-1" />
+                                Save
+                              </Button>
+                              <Button
+                                onClick={() => uploadImageForTraining(art)}
+                                size="sm"
+                                variant="outline"
+                                className="border-purple-500/30 text-purple-200 hover:bg-purple-600/20 text-xs px-2 py-1 h-7"
+                              >
+                                <Upload className="w-3 h-3 mr-1" />
+                                Train
+                              </Button>
+                              <Button
+                                onClick={() => setSelectedArtForMorph(art)}
+                                size="sm"
+                                variant="outline"
+                                className="border-orange-500/30 text-orange-200 hover:bg-orange-600/20 text-xs px-2 py-1 h-7"
+                              >
+                                <TrendingUp className="w-3 h-3 mr-1" />
+                                Morph
+                              </Button>
                             </div>
                           </div>
                         </div>
