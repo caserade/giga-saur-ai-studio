@@ -1515,6 +1515,20 @@ function App() {
                       )}
                     </div>
 
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-blue-200">Save to Gallery</Label>
+                        <Switch
+                          checked={saveToGallery}
+                          onCheckedChange={setSaveToGallery}
+                          className="data-[state=checked]:bg-blue-600"
+                        />
+                      </div>
+                      <p className="text-xs text-blue-300/70">
+                        Automatically save generated images to your gallery
+                      </p>
+                    </div>
+
                     <Button 
                       onClick={generateArtWithPreset}
                       disabled={loading || !prompt.trim()}
