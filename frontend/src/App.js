@@ -775,25 +775,91 @@ function App() {
     return () => clearInterval(interval);
   }, [videoPlaying, videoFrames, videoFps]);
 
-  const renderImage = (art) => {
-    if (art.image_data) {
-      return (
+  // Updated image rendering with action buttons
+  const renderImage = (art, showActions = true) => {
+    const imageData = art.image_data || art.image_url;
+    if (!imageData) return null;
+
+    const imageSrc = art.image_data 
+      ? `data:image/png;base64,${art.image_data}`
+      : art.image_url;
+
+    return (
+      <div className="relative group">
         <img 
-          src={`data:image/png;base64,${art.image_data}`}
-          alt={art.prompt}
-          className="w-full h-auto rounded-lg shadow-lg"
+          src={imageSrc} 
+          alt={art.prompt || "Generated art"}
+          className="w-full h-auto rounded-lg shadow-lg cursor-pointer hover:shadow-xl transition-shadow"
+          onClick={() => openFullView(art)}
         />
-      );
-    } else if (art.image_url) {
-      return (
-        <img 
-          src={art.image_url}
-          alt={art.prompt}
-          className="w-full h-auto rounded-lg shadow-lg"
-        />
-      );
-    }
-    return <div className="w-full h-64 bg-gray-800 rounded-lg flex items-center justify-center">No image available</div>;
+        
+        {showActions && (
+          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
+            <div className="flex space-x-2">
+              <Button
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openFullView(art);
+                }}
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                <Eye className="w-4 h-4 mr-1" />
+                View
+              </Button>
+              <Button
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  saveImageToDevice(art);
+                }}
+                className="bg-green-600 hover:bg-green-700 text-white"
+              >
+                <Download className="w-4 h-4 mr-1" />
+                Save
+              </Button>
+              <Button
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  uploadImageForTraining(art);
+                }}
+                className="bg-purple-600 hover:bg-purple-700 text-white"
+              >
+                <Upload className="w-4 h-4 mr-1" />
+                Train
+              </Button>
+            </div>
+          </div>
+        )}
+        
+        {/* Quick action buttons for mobile */}
+        <div className="absolute top-2 right-2 flex space-x-1 opacity-80 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={(e) => {
+              e.stopPropagation();
+              saveImageToDevice(art);
+            }}
+            className="bg-white/20 border-white/30 text-white hover:bg-white/30 p-1 h-8 w-8"
+          >
+            <Download className="w-3 h-3" />
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={(e) => {
+              e.stopPropagation();
+              uploadImageForTraining(art);
+            }}
+            className="bg-white/20 border-white/30 text-white hover:bg-white/30 p-1 h-8 w-8"
+          >
+            <Upload className="w-3 h-3" />
+          </Button>
+        </div>
+      </div>
+    );
   };
 
   const renderMorphingPlayer = (morphSeq) => {
