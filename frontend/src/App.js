@@ -1068,6 +1068,56 @@ function App() {
     }
   };
 
+  const addToGallery = (art) => {
+    try {
+      // Check if the image is already in gallery
+      const alreadyInGallery = gallery.some(galleryItem => 
+        galleryItem.id === art.id || 
+        (galleryItem.prompt === art.prompt && galleryItem.generator === art.generator)
+      );
+
+      if (alreadyInGallery) {
+        toast({
+          title: "Already in Gallery",
+          description: "This image is already saved in your gallery",
+        });
+        return;
+      }
+
+      // Add to gallery
+      setGallery(prev => [art, ...prev]);
+      
+      toast({
+        title: "Added to Gallery",
+        description: "Image successfully saved to your gallery",
+      });
+    } catch (error) {
+      console.error('Failed to add to gallery:', error);
+      toast({
+        title: "Gallery Save Failed",
+        description: "Could not add image to gallery",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const removeFromGallery = (artIndex) => {
+    try {
+      setGallery(prev => prev.filter((_, index) => index !== artIndex));
+      toast({
+        title: "Removed from Gallery",
+        description: "Image removed from your gallery",
+      });
+    } catch (error) {
+      console.error('Failed to remove from gallery:', error);
+      toast({
+        title: "Remove Failed",
+        description: "Could not remove image from gallery",
+        variant: "destructive",
+      });
+    }
+  };
+
   // Training system functions
   const loadTrainingInsights = async () => {
     try {
