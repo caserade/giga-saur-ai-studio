@@ -1122,23 +1122,6 @@ function App() {
     }
   };
 
-  const removeFromGallery = (artIndex) => {
-    try {
-      setGallery(prev => prev.filter((_, index) => index !== artIndex));
-      toast({
-        title: "Removed from Gallery",
-        description: "Image removed from your gallery",
-      });
-    } catch (error) {
-      console.error('Failed to remove from gallery:', error);
-      toast({
-        title: "Remove Failed",
-        description: "Could not remove image from gallery",
-        variant: "destructive",
-      });
-    }
-  };
-
   // Training system functions
   const loadTrainingInsights = async () => {
     try {
