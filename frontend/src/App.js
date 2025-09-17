@@ -588,7 +588,11 @@ function App() {
       });
       
       setGeneratedArt(response.data);
-      fetchGallery(); // Refresh gallery
+      
+      // Add to gallery if option is enabled
+      if (saveToGallery) {
+        setGallery(prev => [response.data, ...prev]);
+      }
     } catch (error) {
       console.error("Art generation failed:", error);
       alert("Art generation failed. Please try again.");
