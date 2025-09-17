@@ -1584,6 +1584,34 @@ function App() {
                               Save to Device
                             </Button>
                             <Button
+                              onClick={() => {
+                                // Add to gallery manually
+                                const alreadyInGallery = gallery.some(galleryItem => 
+                                  galleryItem.id === generatedArt.id || 
+                                  (galleryItem.prompt === generatedArt.prompt && galleryItem.generator === generatedArt.generator)
+                                );
+
+                                if (alreadyInGallery) {
+                                  toast({
+                                    title: "Already in Gallery",
+                                    description: "This image is already saved in your gallery",
+                                  });
+                                  return;
+                                }
+
+                                setGallery(prev => [generatedArt, ...prev]);
+                                toast({
+                                  title: "Added to Gallery",
+                                  description: "Image successfully saved to your gallery",
+                                });
+                              }}
+                              size="sm"
+                              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                            >
+                              <Star className="w-4 h-4 mr-2" />
+                              Add to Gallery
+                            </Button>
+                            <Button
                               onClick={() => uploadImageForTraining(generatedArt)}
                               size="sm"
                               className="bg-purple-600 hover:bg-purple-700 text-white"
