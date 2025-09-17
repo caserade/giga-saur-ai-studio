@@ -54,6 +54,10 @@ function App() {
   const [unlockCode, setUnlockCode] = useState('');
   const [unlockAttempts, setUnlockAttempts] = useState(0);
 
+  // Full view image modal
+  const [fullViewImage, setFullViewImage] = useState(null);
+  const [showFullView, setShowFullView] = useState(false);
+
   // Gallery state
   const [gallery, setGallery] = useState([]);
   
