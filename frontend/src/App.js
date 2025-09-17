@@ -1491,13 +1491,42 @@ function App() {
                             <Badge className="bg-blue-600/50 text-blue-100">{generatedArt.style}</Badge>
                             <Badge className="bg-cyan-600/50 text-cyan-100">{generatedArt.generator}</Badge>
                           </div>
-                          <Button
-                            onClick={() => setSelectedArtForMorph(generatedArt)}
-                            className="w-full bg-green-600 hover:bg-green-700 text-white mt-2"
-                          >
-                            <TrendingUp className="w-4 h-4 mr-2" />
-                            Create Weight Morph
-                          </Button>
+                          
+                          {/* Action buttons for generated art */}
+                          <div className="flex flex-wrap gap-2 mt-4">
+                            <Button
+                              onClick={() => openFullView(generatedArt)}
+                              size="sm"
+                              className="bg-blue-600 hover:bg-blue-700 text-white"
+                            >
+                              <Eye className="w-4 h-4 mr-2" />
+                              Full View
+                            </Button>
+                            <Button
+                              onClick={() => saveImageToDevice(generatedArt)}
+                              size="sm"
+                              className="bg-green-600 hover:bg-green-700 text-white"
+                            >
+                              <Download className="w-4 h-4 mr-2" />
+                              Save to Device
+                            </Button>
+                            <Button
+                              onClick={() => uploadImageForTraining(generatedArt)}
+                              size="sm"
+                              className="bg-purple-600 hover:bg-purple-700 text-white"
+                            >
+                              <Upload className="w-4 h-4 mr-2" />
+                              Upload for Training
+                            </Button>
+                            <Button
+                              onClick={() => setSelectedArtForMorph(generatedArt)}
+                              size="sm"
+                              className="bg-orange-600 hover:bg-orange-700 text-white"
+                            >
+                              <TrendingUp className="w-4 h-4 mr-2" />
+                              Create Weight Morph
+                            </Button>
+                          </div>
                         </div>
                       </div>
                     ) : (
