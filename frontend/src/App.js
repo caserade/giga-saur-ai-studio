@@ -2757,6 +2757,96 @@ function App() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Full View Image Modal */}
+      <Dialog open={showFullView} onOpenChange={setShowFullView}>
+        <DialogContent className="max-w-screen-lg w-full h-full md:max-w-4xl md:h-auto bg-black/95 border-none p-0 overflow-hidden">
+          <div className="relative w-full h-full flex items-center justify-center">
+            {fullViewImage && (
+              <>
+                {/* Close button */}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={closeFullView}
+                  className="absolute top-4 right-4 z-10 bg-black/50 border-white/30 text-white hover:bg-black/70"
+                >
+                  ✕
+                </Button>
+                
+                {/* Image */}
+                <div className="w-full h-full flex items-center justify-center p-4">
+                  <img
+                    src={fullViewImage.image_data 
+                      ? `data:image/png;base64,${fullViewImage.image_data}`
+                      : fullViewImage.image_url}
+                    alt={fullViewImage.prompt || "Generated art"}
+                    className="max-w-full max-h-full object-contain rounded-lg"
+                    style={{
+                      maxHeight: 'calc(100vh - 8rem)',
+                      maxWidth: 'calc(100vw - 2rem)'
+                    }}
+                  />
+                </div>
+                
+                {/* Action buttons bar */}
+                <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black/70 backdrop-blur-sm rounded-full px-6 py-3 flex space-x-4">
+                  <Button
+                    size="sm"
+                    onClick={() => saveImageToDevice(fullViewImage)}
+                    className="bg-green-600 hover:bg-green-700 text-white rounded-full"
+                  >
+                    <Download className="w-4 h-4 mr-2" />
+                    Save
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      uploadImageForTraining(fullViewImage);
+                      closeFullView();
+                    }}
+                    className="bg-purple-600 hover:bg-purple-700 text-white rounded-full"
+                  >
+                    <Upload className="w-4 h-4 mr-2" />
+                    Train
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      navigator.share && navigator.share({
+                        title: 'FurGen Studio Art',
+                        text: fullViewImage.prompt,
+                        url: window.location.href
+                      }).catch(() => {
+                        // Fallback to clipboard
+                        navigator.clipboard.writeText(window.location.href);
+                        toast({
+                          title: "Link Copied",
+                          description: "Art link copied to clipboard",
+                        });
+                      });
+                    }}
+                    className="bg-blue-600 hover:bg-blue-700 text-white rounded-full"
+                  >
+                    <Camera className="w-4 h-4 mr-2" />
+                    Share
+                  </Button>
+                </div>
+                
+                {/* Image info */}
+                <div className="absolute top-4 left-4 bg-black/70 backdrop-blur-sm rounded-lg px-4 py-2 max-w-md">
+                  <p className="text-white text-sm font-medium mb-1">
+                    {fullViewImage.style} • {fullViewImage.generator}
+                  </p>
+                  <p className="text-gray-300 text-xs line-clamp-2">
+                    {fullViewImage.prompt}
+                  </p>
+                </div>
+              </>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
