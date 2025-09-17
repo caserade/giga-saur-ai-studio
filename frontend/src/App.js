@@ -890,6 +890,117 @@ function App() {
     });
   };
 
+  // Full view and save/upload functions
+  const openFullView = (art) => {
+    setFullViewImage(art);
+    setShowFullView(true);
+  };
+
+  const closeFullView = () => {
+    setFullViewImage(null);
+    setShowFullView(false);
+  };
+
+  const saveImageToDevice = async (art) => {
+    try {
+      const imageData = art.image_data || art.image_url;
+      if (!imageData) {
+        toast({
+          title: "Save Failed",
+          description: "No image data available",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Create download link
+      let downloadUrl;
+      let filename = `furgen_art_${art.id || Date.now()}.png`;
+
+      if (art.image_data) {
+        // Base64 data
+        downloadUrl = `data:image/png;base64,${art.image_data}`;
+      } else {
+        // URL data - we'll need to fetch and convert
+        try {
+          const response = await fetch(art.image_url);
+          const blob = await response.blob();
+          downloadUrl = URL.createObjectURL(blob);
+        } catch (error) {
+          downloadUrl = art.image_url;
+        }
+      }
+
+      // Create and trigger download
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Clean up object URL if created
+      if (downloadUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(downloadUrl);
+      }
+
+      toast({
+        title: "Image Saved",
+        description: `Saved as ${filename}`,
+      });
+    } catch (error) {
+      console.error('Save failed:', error);
+      toast({
+        title: "Save Failed",
+        description: "Could not save image to device",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const uploadImageForTraining = (art) => {
+    try {
+      const imageData = art.image_data;
+      if (!imageData) {
+        toast({
+          title: "Upload Failed",
+          description: "No image data available for training",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Set the training file data and switch to training tab
+      setTrainingFile({
+        name: `furgen_art_${art.id}.png`,
+        size: Math.round(imageData.length * 0.75), // Approximate size from base64
+        type: 'image/png'
+      });
+
+      // Pre-fill training data
+      setTrainingLabels(['weight_gain', 'character_consistency']);
+      setTrainingAnnotations(`Generated art: ${art.prompt.substring(0, 100)}...`);
+
+      // Switch to training tab
+      const trainingTab = document.querySelector('[value="training"]');
+      if (trainingTab) {
+        trainingTab.click();
+      }
+
+      toast({
+        title: "Ready for Training Upload",
+        description: "Image prepared for AI training. Review and upload in the Training tab.",
+      });
+    } catch (error) {
+      console.error('Training upload preparation failed:', error);
+      toast({
+        title: "Upload Preparation Failed",
+        description: "Could not prepare image for training",
+        variant: "destructive",
+      });
+    }
+  };
+
   // Training system functions
   const loadTrainingInsights = async () => {
     try {
