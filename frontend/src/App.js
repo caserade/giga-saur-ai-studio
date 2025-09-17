@@ -2848,6 +2848,21 @@ function App() {
                                 <TrendingUp className="w-3 h-3 mr-1" />
                                 Morph
                               </Button>
+                              <Button
+                                onClick={() => {
+                                  setGallery(prev => prev.filter((_, i) => i !== index));
+                                  toast({
+                                    title: "Removed from Gallery",
+                                    description: "Image removed from your gallery",
+                                  });
+                                }}
+                                size="sm"
+                                variant="outline"
+                                className="border-red-500/30 text-red-200 hover:bg-red-600/20 text-xs px-2 py-1 h-7"
+                              >
+                                <Trash2 className="w-3 h-3 mr-1" />
+                                Delete
+                              </Button>
                             </div>
                           </div>
                         </div>
