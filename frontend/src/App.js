@@ -39,6 +39,7 @@ function App() {
   const [weightCategory, setWeightCategory] = useState("overweight");
   const [loading, setLoading] = useState(false);
   const [generatedArt, setGeneratedArt] = useState(null);
+  const [saveToGallery, setSaveToGallery] = useState(true); // New state for gallery saving
   
   // Training system state
   const [trainingInsights, setTrainingInsights] = useState(null);
